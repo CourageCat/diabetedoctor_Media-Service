@@ -1,0 +1,40 @@
+[
+  {
+    "ContainingType": "MediaService.Web.DependencyInjection.Extensions.SwaggerExtensions\u002B\u003C\u003Ec",
+    "Method": "\u003CConfigureSwagger\u003Eb__1_1",
+    "RelativePath": "",
+    "HttpMethod": "GET",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ],
+    "Tags": [
+      ""
+    ]
+  },
+  {
+    "ContainingType": "MediaService.Presentation.Endpoints.V1.TestEndpoint",
+    "Method": "HandleCreateUserAsync",
+    "RelativePath": "api/v1/tests/test",
+    "HttpMethod": "GET",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ],
+    "Tags": [
+      "User"
+    ]
+  }
+]

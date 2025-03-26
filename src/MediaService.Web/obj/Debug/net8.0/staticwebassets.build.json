@@ -1,0 +1,12 @@
+{
+  "Version": 1,
+  "Hash": "J1Tgcdp77MHCDVzmithS77vLthj3vipiJ6+jlbdbg2s=",
+  "Source": "MediaService.Web",
+  "BasePath": "_content/MediaService.Web",
+  "Mode": "Default",
+  "ManifestType": "Build",
+  "ReferencedProjectsConfiguration": [],
+  "DiscoveryPatterns": [],
+  "Assets": [],
+  "Endpoints": []
+}

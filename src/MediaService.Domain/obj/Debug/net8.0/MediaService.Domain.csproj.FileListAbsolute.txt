@@ -1,0 +1,11 @@
+D:\capstone_project\backend\Services\diabetedoctor_Media-Service\src\MediaService.Domain\bin\Debug\net8.0\MediaService.Domain.deps.json
+D:\capstone_project\backend\Services\diabetedoctor_Media-Service\src\MediaService.Domain\bin\Debug\net8.0\MediaService.Domain.dll
+D:\capstone_project\backend\Services\diabetedoctor_Media-Service\src\MediaService.Domain\bin\Debug\net8.0\MediaService.Domain.pdb
+D:\capstone_project\backend\Services\diabetedoctor_Media-Service\src\MediaService.Domain\obj\Debug\net8.0\MediaService.Domain.GeneratedMSBuildEditorConfig.editorconfig
+D:\capstone_project\backend\Services\diabetedoctor_Media-Service\src\MediaService.Domain\obj\Debug\net8.0\MediaService.Domain.AssemblyInfoInputs.cache
+D:\capstone_project\backend\Services\diabetedoctor_Media-Service\src\MediaService.Domain\obj\Debug\net8.0\MediaService.Domain.AssemblyInfo.cs
+D:\capstone_project\backend\Services\diabetedoctor_Media-Service\src\MediaService.Domain\obj\Debug\net8.0\MediaService.Domain.csproj.CoreCompileInputs.cache
+D:\capstone_project\backend\Services\diabetedoctor_Media-Service\src\MediaService.Domain\obj\Debug\net8.0\MediaService.Domain.dll
+D:\capstone_project\backend\Services\diabetedoctor_Media-Service\src\MediaService.Domain\obj\Debug\net8.0\refint\MediaService.Domain.dll
+D:\capstone_project\backend\Services\diabetedoctor_Media-Service\src\MediaService.Domain\obj\Debug\net8.0\MediaService.Domain.pdb
+D:\capstone_project\backend\Services\diabetedoctor_Media-Service\src\MediaService.Domain\obj\Debug\net8.0\ref\MediaService.Domain.dll

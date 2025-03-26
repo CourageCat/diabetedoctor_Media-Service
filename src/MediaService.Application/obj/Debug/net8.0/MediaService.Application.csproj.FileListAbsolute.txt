@@ -1,0 +1,17 @@
+D:\capstone_project\backend\Services\diabetedoctor_Media-Service\src\MediaService.Application\bin\Debug\net8.0\MediaService.Application.deps.json
+D:\capstone_project\backend\Services\diabetedoctor_Media-Service\src\MediaService.Application\bin\Debug\net8.0\MediaService.Application.dll
+D:\capstone_project\backend\Services\diabetedoctor_Media-Service\src\MediaService.Application\bin\Debug\net8.0\MediaService.Application.pdb
+D:\capstone_project\backend\Services\diabetedoctor_Media-Service\src\MediaService.Application\bin\Debug\net8.0\MediaService.Contract.dll
+D:\capstone_project\backend\Services\diabetedoctor_Media-Service\src\MediaService.Application\bin\Debug\net8.0\MediaService.Domain.dll
+D:\capstone_project\backend\Services\diabetedoctor_Media-Service\src\MediaService.Application\bin\Debug\net8.0\MediaService.Contract.pdb
+D:\capstone_project\backend\Services\diabetedoctor_Media-Service\src\MediaService.Application\bin\Debug\net8.0\MediaService.Domain.pdb
+D:\capstone_project\backend\Services\diabetedoctor_Media-Service\src\MediaService.Application\obj\Debug\net8.0\MediaService.Application.csproj.AssemblyReference.cache
+D:\capstone_project\backend\Services\diabetedoctor_Media-Service\src\MediaService.Application\obj\Debug\net8.0\MediaService.Application.GeneratedMSBuildEditorConfig.editorconfig
+D:\capstone_project\backend\Services\diabetedoctor_Media-Service\src\MediaService.Application\obj\Debug\net8.0\MediaService.Application.AssemblyInfoInputs.cache
+D:\capstone_project\backend\Services\diabetedoctor_Media-Service\src\MediaService.Application\obj\Debug\net8.0\MediaService.Application.AssemblyInfo.cs
+D:\capstone_project\backend\Services\diabetedoctor_Media-Service\src\MediaService.Application\obj\Debug\net8.0\MediaService.Application.csproj.CoreCompileInputs.cache
+D:\capstone_project\backend\Services\diabetedoctor_Media-Service\src\MediaService.Application\obj\Debug\net8.0\MediaSer.A9FE97E8.Up2Date
+D:\capstone_project\backend\Services\diabetedoctor_Media-Service\src\MediaService.Application\obj\Debug\net8.0\MediaService.Application.dll
+D:\capstone_project\backend\Services\diabetedoctor_Media-Service\src\MediaService.Application\obj\Debug\net8.0\refint\MediaService.Application.dll
+D:\capstone_project\backend\Services\diabetedoctor_Media-Service\src\MediaService.Application\obj\Debug\net8.0\MediaService.Application.pdb
+D:\capstone_project\backend\Services\diabetedoctor_Media-Service\src\MediaService.Application\obj\Debug\net8.0\ref\MediaService.Application.dll
