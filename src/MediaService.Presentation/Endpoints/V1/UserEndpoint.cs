@@ -1,24 +1,26 @@
-﻿using MediaService.Contract.Abstractions.Shared;
-using MediaService.Contract.Services.Test;
-
+﻿using MediaService.Contract.Services.User;
+using MediatR;
 namespace MediaService.Presentation.Endpoints.V1;
 
-public static class TestEndpoint
+public static class UserEndpoint
 {
-    private const string BaseUrl = "/api/v{version:apiVersion}/tests";
+    public const string ApiName = "users";
+    private const string BaseUrl = $"/api/v{{version:apiVersion}}/{ApiName}";
 
     public static IVersionedEndpointRouteBuilder MapUserApiV1(this IVersionedEndpointRouteBuilder builder)
     {
         var group = builder.MapGroup(BaseUrl).HasApiVersion(1);
+        group.DisableAntiforgery();
 
-        group.MapGet("test", HandleCreateUserAsync);
+        group.MapPost("create-user", HandleCreatePostAsync);
 
         return builder;
     }
 
-    private static async Task<IResult> HandleCreateUserAsync(ISender sender)
+    private static async Task<IResult> HandleCreatePostAsync(ISender sender,
+        [FromForm] CreateUserCommand request)
     {
-        var result = await sender.Send(new TestCommand());
+        var result = await sender.Send(request);
         if (result.IsFailure)
             return HandlerFailure(result);
 

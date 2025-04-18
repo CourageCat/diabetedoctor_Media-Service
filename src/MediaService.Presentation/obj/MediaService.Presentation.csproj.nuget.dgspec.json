@@ -1,23 +1,23 @@
 {
   "format": 1,
   "restore": {
-    "D:\\capstone_project\\backend\\Services\\diabetedoctor_Media-Service\\src\\MediaService.Presentation\\MediaService.Presentation.csproj": {}
+    "E:\\FPT\\Capstone\\Server\\diabetedoctor_Media-Service\\src\\MediaService.Presentation\\MediaService.Presentation.csproj": {}
   },
   "projects": {
-    "D:\\capstone_project\\backend\\Services\\diabetedoctor_Media-Service\\src\\MediaService.Contract\\MediaService.Contract.csproj": {
+    "E:\\FPT\\Capstone\\Server\\diabetedoctor_Media-Service\\src\\MediaService.Contract\\MediaService.Contract.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "D:\\capstone_project\\backend\\Services\\diabetedoctor_Media-Service\\src\\MediaService.Contract\\MediaService.Contract.csproj",
+        "projectUniqueName": "E:\\FPT\\Capstone\\Server\\diabetedoctor_Media-Service\\src\\MediaService.Contract\\MediaService.Contract.csproj",
         "projectName": "MediaService.Contract",
-        "projectPath": "D:\\capstone_project\\backend\\Services\\diabetedoctor_Media-Service\\src\\MediaService.Contract\\MediaService.Contract.csproj",
-        "packagesPath": "C:\\Users\\vietv\\.nuget\\packages\\",
-        "outputPath": "D:\\capstone_project\\backend\\Services\\diabetedoctor_Media-Service\\src\\MediaService.Contract\\obj\\",
+        "projectPath": "E:\\FPT\\Capstone\\Server\\diabetedoctor_Media-Service\\src\\MediaService.Contract\\MediaService.Contract.csproj",
+        "packagesPath": "C:\\Users\\Admin\\.nuget\\packages\\",
+        "outputPath": "E:\\FPT\\Capstone\\Server\\diabetedoctor_Media-Service\\src\\MediaService.Contract\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
         ],
         "configFilePaths": [
-          "C:\\Users\\vietv\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Users\\Admin\\AppData\\Roaming\\NuGet\\NuGet.Config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
         ],
@@ -107,24 +107,24 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.201/PortableRuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.203/PortableRuntimeIdentifierGraph.json"
         }
       }
     },
-    "D:\\capstone_project\\backend\\Services\\diabetedoctor_Media-Service\\src\\MediaService.Presentation\\MediaService.Presentation.csproj": {
+    "E:\\FPT\\Capstone\\Server\\diabetedoctor_Media-Service\\src\\MediaService.Presentation\\MediaService.Presentation.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "D:\\capstone_project\\backend\\Services\\diabetedoctor_Media-Service\\src\\MediaService.Presentation\\MediaService.Presentation.csproj",
+        "projectUniqueName": "E:\\FPT\\Capstone\\Server\\diabetedoctor_Media-Service\\src\\MediaService.Presentation\\MediaService.Presentation.csproj",
         "projectName": "MediaService.Presentation",
-        "projectPath": "D:\\capstone_project\\backend\\Services\\diabetedoctor_Media-Service\\src\\MediaService.Presentation\\MediaService.Presentation.csproj",
-        "packagesPath": "C:\\Users\\vietv\\.nuget\\packages\\",
-        "outputPath": "D:\\capstone_project\\backend\\Services\\diabetedoctor_Media-Service\\src\\MediaService.Presentation\\obj\\",
+        "projectPath": "E:\\FPT\\Capstone\\Server\\diabetedoctor_Media-Service\\src\\MediaService.Presentation\\MediaService.Presentation.csproj",
+        "packagesPath": "C:\\Users\\Admin\\.nuget\\packages\\",
+        "outputPath": "E:\\FPT\\Capstone\\Server\\diabetedoctor_Media-Service\\src\\MediaService.Presentation\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
         ],
         "configFilePaths": [
-          "C:\\Users\\vietv\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Users\\Admin\\AppData\\Roaming\\NuGet\\NuGet.Config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
         ],
@@ -139,8 +139,8 @@
           "net8.0": {
             "targetAlias": "net8.0",
             "projectReferences": {
-              "D:\\capstone_project\\backend\\Services\\diabetedoctor_Media-Service\\src\\MediaService.Contract\\MediaService.Contract.csproj": {
-                "projectPath": "D:\\capstone_project\\backend\\Services\\diabetedoctor_Media-Service\\src\\MediaService.Contract\\MediaService.Contract.csproj"
+              "E:\\FPT\\Capstone\\Server\\diabetedoctor_Media-Service\\src\\MediaService.Contract\\MediaService.Contract.csproj": {
+                "projectPath": "E:\\FPT\\Capstone\\Server\\diabetedoctor_Media-Service\\src\\MediaService.Contract\\MediaService.Contract.csproj"
               }
             }
           }
@@ -190,7 +190,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.201/PortableRuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.203/PortableRuntimeIdentifierGraph.json"
         }
       }
     }

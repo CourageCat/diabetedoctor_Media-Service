@@ -9,13 +9,10 @@
 	<ItemGroup>
 		<PackageReference Include="MongoDB.Driver" Version="3.2.0" />
 	</ItemGroup>
-	
-  <ItemGroup>
-    <ProjectReference Include="..\MediaService.Application\MediaService.Application.csproj" />
-  </ItemGroup>
-	
-  <ItemGroup>
-    <Folder Include="Repositories\" />
-  </ItemGroup>
+
+	<ItemGroup>
+	  <ProjectReference Include="..\MediaService.Contract\MediaService.Contract.csproj" />
+	  <ProjectReference Include="..\MediaService.Domain\MediaService.Domain.csproj" />
+	</ItemGroup>
 
 </Project>

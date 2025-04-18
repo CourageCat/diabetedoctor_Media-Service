@@ -9,7 +9,8 @@
       "MediaService.Application/1.0.0": {
         "dependencies": {
           "MediaService.Contract": "1.0.0",
-          "MediaService.Domain": "1.0.0"
+          "MediaService.Domain": "1.0.0",
+          "MediaService.Persistence": "1.0.0"
         },
         "runtime": {
           "MediaService.Application.dll": {}
@@ -545,8 +546,24 @@
         }
       },
       "MediaService.Domain/1.0.0": {
+        "dependencies": {
+          "MongoDB.Bson": "3.2.0"
+        },
         "runtime": {
           "MediaService.Domain.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      },
+      "MediaService.Persistence/1.0.0": {
+        "dependencies": {
+          "MediaService.Contract": "1.0.0",
+          "MediaService.Domain": "1.0.0",
+          "MongoDB.Driver": "3.2.0"
+        },
+        "runtime": {
+          "MediaService.Persistence.dll": {
             "assemblyVersion": "1.0.0.0",
             "fileVersion": "1.0.0.0"
           }
@@ -860,6 +877,11 @@
       "sha512": ""
     },
     "MediaService.Domain/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "MediaService.Persistence/1.0.0": {
       "type": "project",
       "serviceable": false,
       "sha512": ""

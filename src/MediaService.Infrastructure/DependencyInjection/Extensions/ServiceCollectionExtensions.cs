@@ -16,6 +16,7 @@ public static class ServiceCollectionExtensions
         builder.Services.AddSingleton(typeof(IntegrationEventFactory<>));
 
         builder.Services
-          .AddSingleton<ICurrentTimeService, CurrentTimeService>();
+          .AddSingleton<ICurrentTimeService, CurrentTimeService>()
+          .AddSingleton<IMediaService, MediaService.Infrastructure.Services.MediaService>();
     }
 }

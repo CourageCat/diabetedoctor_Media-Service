@@ -9,6 +9,7 @@
   <ItemGroup>
     <ProjectReference Include="..\MediaService.Contract\MediaService.Contract.csproj" />
     <ProjectReference Include="..\MediaService.Domain\MediaService.Domain.csproj" />
+    <ProjectReference Include="..\MediaService.Persistence\MediaService.Persistence.csproj" />
   </ItemGroup>
 
   <ItemGroup>

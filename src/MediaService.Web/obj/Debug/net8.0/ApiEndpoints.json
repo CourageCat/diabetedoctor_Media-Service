@@ -19,9 +19,9 @@
     ]
   },
   {
-    "ContainingType": "MediaService.Presentation.Endpoints.V1.TestEndpoint",
-    "Method": "HandleCreateUserAsync",
-    "RelativePath": "api/v1/tests/test",
+    "ContainingType": "MediaService.Presentation.Endpoints.V1.BookMarkEndpoint",
+    "Method": "HandleGetAllPostsFromBookMarkAsync",
+    "RelativePath": "api/v1/bookmarks/get-all-posts-from-bookmark",
     "HttpMethod": "GET",
     "IsController": false,
     "Order": 0,
@@ -34,7 +34,380 @@
       }
     ],
     "Tags": [
-      "User"
+      "bookmarks"
+    ]
+  },
+  {
+    "ContainingType": "MediaService.Presentation.Endpoints.V1.BookMarkEndpoint",
+    "Method": "HandleRemoveAllPostsFromBookMarkAsync",
+    "RelativePath": "api/v1/bookmarks/remove-all-from-bookmark",
+    "HttpMethod": "DELETE",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ],
+    "Tags": [
+      "bookmarks"
+    ]
+  },
+  {
+    "ContainingType": "MediaService.Presentation.Endpoints.V1.BookMarkEndpoint",
+    "Method": "HandleUpdateBookMarkAsync",
+    "RelativePath": "api/v1/bookmarks/update-bookmark",
+    "HttpMethod": "POST",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "postId",
+        "Type": "System.String",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ],
+    "Tags": [
+      "bookmarks"
+    ]
+  },
+  {
+    "ContainingType": "MediaService.Presentation.Endpoints.V1.CategoryEndpoint",
+    "Method": "HandleCreateCategoryAsync",
+    "RelativePath": "api/v1/categories/create-category",
+    "HttpMethod": "POST",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "request",
+        "Type": "MediaService.Contract.Services.Category.CreateCategoryCommand",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ],
+    "Tags": [
+      "categories"
+    ]
+  },
+  {
+    "ContainingType": "MediaService.Presentation.Endpoints.V1.CategoryEndpoint",
+    "Method": "HandleGetAllCategoriesAsync",
+    "RelativePath": "api/v1/categories/get-all-categories",
+    "HttpMethod": "GET",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ],
+    "Tags": [
+      "categories"
+    ]
+  },
+  {
+    "ContainingType": "MediaService.Presentation.Endpoints.V1.CategoryEndpoint",
+    "Method": "HandleGetCategoryByIdAsync",
+    "RelativePath": "api/v1/categories/get-category-by-id",
+    "HttpMethod": "GET",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "Id",
+        "Type": "System.String",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ],
+    "Tags": [
+      "categories"
+    ]
+  },
+  {
+    "ContainingType": "MediaService.Presentation.Endpoints.V1.CategoryEndpoint",
+    "Method": "HandleUpdateCategoryAsync",
+    "RelativePath": "api/v1/categories/update-category",
+    "HttpMethod": "PUT",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "Id",
+        "Type": "System.String",
+        "IsRequired": true
+      },
+      {
+        "Name": "updateDTO",
+        "Type": "MediaService.Contract.DTOs.CategoryDTOs.UpdateCategoryRequestDTO",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ],
+    "Tags": [
+      "categories"
+    ]
+  },
+  {
+    "ContainingType": "MediaService.Presentation.Endpoints.V1.PostEndpoint",
+    "Method": "HandleCreatePostAsync",
+    "RelativePath": "api/v1/posts/create-post",
+    "HttpMethod": "POST",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "request",
+        "Type": "MediaService.Contract.DTOs.PostDTOs.CreatePostRequestDTO",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ],
+    "Tags": [
+      "posts"
+    ]
+  },
+  {
+    "ContainingType": "MediaService.Presentation.Endpoints.V1.PostEndpoint",
+    "Method": "HandleGetAllPostsAsync",
+    "RelativePath": "api/v1/posts/get-all-posts",
+    "HttpMethod": "GET",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "Title",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "Content",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "CategoryId",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "UserCreatedId",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "pageIndex",
+        "Type": "System.Int32",
+        "IsRequired": false
+      },
+      {
+        "Name": "pageSize",
+        "Type": "System.Int32",
+        "IsRequired": false
+      },
+      {
+        "Name": "sortType",
+        "Type": "MediaService.Contract.Enumarations.Post.SortType",
+        "IsRequired": false
+      },
+      {
+        "Name": "isSortASC",
+        "Type": "System.Boolean",
+        "IsRequired": false
+      },
+      {
+        "Name": "selectedColumns",
+        "Type": "System.String[]",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ],
+    "Tags": [
+      "posts"
+    ]
+  },
+  {
+    "ContainingType": "MediaService.Presentation.Endpoints.V1.PostEndpoint",
+    "Method": "HandleGetAllPostsByUserAsync",
+    "RelativePath": "api/v1/posts/get-all-posts-by-user",
+    "HttpMethod": "GET",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "Title",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "Content",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "CategoryId",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "UserCreatedId",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "pageIndex",
+        "Type": "System.Int32",
+        "IsRequired": false
+      },
+      {
+        "Name": "pageSize",
+        "Type": "System.Int32",
+        "IsRequired": false
+      },
+      {
+        "Name": "sortType",
+        "Type": "MediaService.Contract.Enumarations.Post.SortType",
+        "IsRequired": false
+      },
+      {
+        "Name": "isSortASC",
+        "Type": "System.Boolean",
+        "IsRequired": false
+      },
+      {
+        "Name": "selectedColumns",
+        "Type": "System.String[]",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ],
+    "Tags": [
+      "posts"
+    ]
+  },
+  {
+    "ContainingType": "MediaService.Presentation.Endpoints.V1.PostEndpoint",
+    "Method": "HandleGetPostByIdAsync",
+    "RelativePath": "api/v1/posts/get-post-by-id",
+    "HttpMethod": "GET",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "Id",
+        "Type": "System.String",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ],
+    "Tags": [
+      "posts"
+    ]
+  },
+  {
+    "ContainingType": "MediaService.Presentation.Endpoints.V1.PostEndpoint",
+    "Method": "HandleGetPostByIdByUserAsync",
+    "RelativePath": "api/v1/posts/get-post-by-id-by-user",
+    "HttpMethod": "GET",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "Id",
+        "Type": "System.String",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ],
+    "Tags": [
+      "posts"
+    ]
+  },
+  {
+    "ContainingType": "MediaService.Presentation.Endpoints.V1.UserEndpoint",
+    "Method": "HandleCreatePostAsync",
+    "RelativePath": "api/v1/users/create-user",
+    "HttpMethod": "POST",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "request",
+        "Type": "MediaService.Contract.Services.User.CreateUserCommand",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ],
+    "Tags": [
+      "users"
     ]
   }
 ]

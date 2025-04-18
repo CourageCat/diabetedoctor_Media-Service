@@ -5,13 +5,13 @@ using MediaService.Contract.Settings;
 
 namespace MediaService.Infrastructure.EventBus.Kafka;
 
-public abstract class KafkaSubscriberBase<T> : BackgroundService
+public abstract class KafkaSubscriberBase : BackgroundService
 {
     private readonly IConsumer<string, EventEnvelope> _consumer;
-    private readonly ILogger<KafkaSubscriberBase<T>> _logger;
+    private readonly ILogger<KafkaSubscriberBase> _logger;
     private readonly string _topicName;
     
-    protected KafkaSubscriberBase(ILogger<KafkaSubscriberBase<T>> logger, IOptions<KafkaSetting> kafkaSetting, string topicName, string groupId)
+    protected KafkaSubscriberBase(ILogger<KafkaSubscriberBase> logger, IOptions<KafkaSetting> kafkaSetting, string topicName, string groupId)
     {
         _logger = logger;
         _topicName = topicName;

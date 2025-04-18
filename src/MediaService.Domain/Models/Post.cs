@@ -1,0 +1,42 @@
+﻿using MediaService.Domain.Abstractions.Entities;
+using MediaService.Domain.ValueObjects;
+using MongoDB.Bson;
+using MongoDB.Bson.Serialization.Attributes;
+
+namespace MediaService.Domain.Models;
+
+public class Post : DomainEntity<ObjectId>
+{
+    [BsonElement("title"), BsonRepresentation(MongoDB.Bson.BsonType.String)]
+    public string Title { get; private set; } = default!;
+    [BsonElement("content"), BsonRepresentation(MongoDB.Bson.BsonType.String)]
+    public string Content { get; private set; } = default!;
+    [BsonElement("image")]
+    public Image Image { get; private set; } = default!;
+    [BsonElement("references")]
+    public List<string> References {  get; private set; }
+    [BsonElement("category_id"), BsonRepresentation(MongoDB.Bson.BsonType.ObjectId)]
+    public ObjectId CategoryId { get; private set; }
+    [BsonElement("user_id"), BsonRepresentation(MongoDB.Bson.BsonType.String)]
+    public string UserId { get; private set; }
+
+    public static Post Create(string title, string content, Image image, List<string>? references, ObjectId categoryId, string userId)
+    {
+        var post =  new Post
+        {
+            Title = title,
+            Content = content,
+            Image = image,
+            CategoryId = categoryId,
+            UserId = userId,
+            CreatedDate = DateTime.Now,
+            ModifiedDate = DateTime.Now,
+            IsDeleted = false,
+        };
+        if(references != null )
+        {
+            post.References = references;
+        }
+        return post;
+    }
+}

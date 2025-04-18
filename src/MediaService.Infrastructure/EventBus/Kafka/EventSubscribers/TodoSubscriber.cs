@@ -4,12 +4,12 @@ using MediaService.Infrastructure.EventBus;
 namespace MediaService.Infrastructure.EventBus.Kafka.EventSubscribers;
 
 public class TodoSubscriber(
-    ILogger<KafkaSubscriberBase<TodoExampleIntegrationEvent>> logger,
+    ILogger<KafkaSubscriberBase> logger,
     IOptions<KafkaSetting> kafkaSetting,
-    IntegrationEventFactory<TodoExampleIntegrationEvent> integrationEventFactory,
+    IntegrationEventFactory integrationEventFactory,
     IServiceScopeFactory serviceScopeFactory
 )
-    : KafkaSubscriberBase<TodoExampleIntegrationEvent>(logger, kafkaSetting, "todo", "todo-group")
+    : KafkaSubscriberBase(logger, kafkaSetting, "chat_topic", "todo_group")
 {
     protected override async Task ProcessMessageAsync(EventEnvelope messageValue, CancellationToken stoppingToken)
     {

@@ -1,0 +1,27 @@
+﻿namespace MediaService.Web.DependencyInjection.Extensions;
+
+public static class MiddlewareExtensions
+{
+    public static void ConfigureMiddleware(this WebApplication app)
+    {
+        if (app.Environment.IsDevelopment())
+        {
+            app.ConfigureSwagger();
+        }
+
+        app.UseHttpsRedirection();
+
+        app.MapCarter();
+
+        app.UseMiddleware<ExceptionHandlingMiddleware>();
+
+        app.NewVersionedApi(CategoryEndpoint.ApiName)
+            .MapCategoryApiV1();
+        app.NewVersionedApi(PostEndpoint.ApiName)
+            .MapPostApiV1();
+        app.NewVersionedApi(UserEndpoint.ApiName)
+            .MapUserApiV1();
+        app.NewVersionedApi(BookMarkEndpoint.ApiName)
+            .MapBookMarkApiV1();
+    }
+}

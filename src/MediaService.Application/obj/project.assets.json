@@ -780,11 +780,29 @@
       "MediaService.Domain/1.0.0": {
         "type": "project",
         "framework": ".NETCoreApp,Version=v8.0",
+        "dependencies": {
+          "MongoDB.Bson": "3.2.0"
+        },
         "compile": {
           "bin/placeholder/MediaService.Domain.dll": {}
         },
         "runtime": {
           "bin/placeholder/MediaService.Domain.dll": {}
+        }
+      },
+      "MediaService.Persistence/1.0.0": {
+        "type": "project",
+        "framework": ".NETCoreApp,Version=v8.0",
+        "dependencies": {
+          "MediaService.Contract": "1.0.0",
+          "MediaService.Domain": "1.0.0",
+          "MongoDB.Driver": "3.2.0"
+        },
+        "compile": {
+          "bin/placeholder/MediaService.Persistence.dll": {}
+        },
+        "runtime": {
+          "bin/placeholder/MediaService.Persistence.dll": {}
         }
       }
     }
@@ -2029,32 +2047,38 @@
       "type": "project",
       "path": "../MediaService.Domain/MediaService.Domain.csproj",
       "msbuildProject": "../MediaService.Domain/MediaService.Domain.csproj"
+    },
+    "MediaService.Persistence/1.0.0": {
+      "type": "project",
+      "path": "../MediaService.Persistence/MediaService.Persistence.csproj",
+      "msbuildProject": "../MediaService.Persistence/MediaService.Persistence.csproj"
     }
   },
   "projectFileDependencyGroups": {
     "net8.0": [
       "MediaService.Contract >= 1.0.0",
-      "MediaService.Domain >= 1.0.0"
+      "MediaService.Domain >= 1.0.0",
+      "MediaService.Persistence >= 1.0.0"
     ]
   },
   "packageFolders": {
-    "C:\\Users\\vietv\\.nuget\\packages\\": {},
+    "C:\\Users\\Admin\\.nuget\\packages\\": {},
     "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages": {}
   },
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "D:\\capstone_project\\backend\\Services\\diabetedoctor_Media-Service\\src\\MediaService.Application\\MediaService.Application.csproj",
+      "projectUniqueName": "E:\\FPT\\Capstone\\Server\\diabetedoctor_Media-Service\\src\\MediaService.Application\\MediaService.Application.csproj",
       "projectName": "MediaService.Application",
-      "projectPath": "D:\\capstone_project\\backend\\Services\\diabetedoctor_Media-Service\\src\\MediaService.Application\\MediaService.Application.csproj",
-      "packagesPath": "C:\\Users\\vietv\\.nuget\\packages\\",
-      "outputPath": "D:\\capstone_project\\backend\\Services\\diabetedoctor_Media-Service\\src\\MediaService.Application\\obj\\",
+      "projectPath": "E:\\FPT\\Capstone\\Server\\diabetedoctor_Media-Service\\src\\MediaService.Application\\MediaService.Application.csproj",
+      "packagesPath": "C:\\Users\\Admin\\.nuget\\packages\\",
+      "outputPath": "E:\\FPT\\Capstone\\Server\\diabetedoctor_Media-Service\\src\\MediaService.Application\\obj\\",
       "projectStyle": "PackageReference",
       "fallbackFolders": [
         "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
       ],
       "configFilePaths": [
-        "C:\\Users\\vietv\\AppData\\Roaming\\NuGet\\NuGet.Config",
+        "C:\\Users\\Admin\\AppData\\Roaming\\NuGet\\NuGet.Config",
         "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
         "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
       ],
@@ -2069,11 +2093,14 @@
         "net8.0": {
           "targetAlias": "net8.0",
           "projectReferences": {
-            "D:\\capstone_project\\backend\\Services\\diabetedoctor_Media-Service\\src\\MediaService.Contract\\MediaService.Contract.csproj": {
-              "projectPath": "D:\\capstone_project\\backend\\Services\\diabetedoctor_Media-Service\\src\\MediaService.Contract\\MediaService.Contract.csproj"
+            "E:\\FPT\\Capstone\\Server\\diabetedoctor_Media-Service\\src\\MediaService.Contract\\MediaService.Contract.csproj": {
+              "projectPath": "E:\\FPT\\Capstone\\Server\\diabetedoctor_Media-Service\\src\\MediaService.Contract\\MediaService.Contract.csproj"
             },
-            "D:\\capstone_project\\backend\\Services\\diabetedoctor_Media-Service\\src\\MediaService.Domain\\MediaService.Domain.csproj": {
-              "projectPath": "D:\\capstone_project\\backend\\Services\\diabetedoctor_Media-Service\\src\\MediaService.Domain\\MediaService.Domain.csproj"
+            "E:\\FPT\\Capstone\\Server\\diabetedoctor_Media-Service\\src\\MediaService.Domain\\MediaService.Domain.csproj": {
+              "projectPath": "E:\\FPT\\Capstone\\Server\\diabetedoctor_Media-Service\\src\\MediaService.Domain\\MediaService.Domain.csproj"
+            },
+            "E:\\FPT\\Capstone\\Server\\diabetedoctor_Media-Service\\src\\MediaService.Persistence\\MediaService.Persistence.csproj": {
+              "projectPath": "E:\\FPT\\Capstone\\Server\\diabetedoctor_Media-Service\\src\\MediaService.Persistence\\MediaService.Persistence.csproj"
             }
           }
         }
@@ -2109,7 +2136,7 @@
             "privateAssets": "all"
           }
         },
-        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.201/PortableRuntimeIdentifierGraph.json"
+        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.203/PortableRuntimeIdentifierGraph.json"
       }
     }
   }

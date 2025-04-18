@@ -1,4 +1,6 @@
+using MediaService.Domain.Abstractions.Repositories;
 using MediaService.Persistence;
+using MediaService.Persistence.Repositories;
 using Microsoft.Extensions.Hosting;
 
 namespace MediaService.Persistence.DependencyInjection.Extensions;
@@ -13,5 +15,11 @@ public static class ServiceCollectionExtensions
     public static void AddPersistenceServices(this IHostApplicationBuilder builder)
     {
         builder.Services.AddDatabaseConfiguration(builder.Configuration);
+        builder.Services
+            .AddScoped(typeof(IRepositoryBase<>), typeof(RepositoryBase<>))
+            .AddScoped(typeof(ICategoryRepository), typeof(CategoryRepository))
+            .AddScoped(typeof(IPostRepository), typeof(PostRepository))
+            .AddScoped(typeof(IUserRepository), typeof(UserRepository))
+            .AddScoped(typeof(IBookMarkRepository), typeof(BookMarkRepository));
     }
 }

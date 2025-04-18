@@ -1,3 +1,7 @@
 ﻿namespace MediaService.Contract.DTOs.MediaDTOs;
 
-public record ImageDTO(string? PublicUrl = null);
+public class ImageDTO
+{
+    public string ImageUrl { get; set; }
+    public string PublicImageId { get; set; }
+}

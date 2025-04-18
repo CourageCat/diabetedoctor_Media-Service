@@ -1,0 +1,9 @@
+﻿namespace MediaService.Contract.DTOs.PostDTOs;
+public class CreatePostRequestDTO
+{
+    public string Title { get; set; }
+    public string Content { get; set; }
+    public IFormFile Image { get; set; }
+    public List<string>? References { get; set; }
+    public string CategoryId { get; set; }
+}

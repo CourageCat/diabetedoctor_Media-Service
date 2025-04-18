@@ -7,7 +7,8 @@ public static class ServiceCollectionExtensions
     {
         services
             .Configure<KafkaSetting>(configuration.GetSection(KafkaSetting.SectionName))
-            .Configure<MongoDbSetting>(configuration.GetSection(MongoDbSetting.SectionName));
+            .Configure<MongoDbSetting>(configuration.GetSection(MongoDbSetting.SectionName))
+            .Configure<CloudinarySetting>(configuration.GetSection(CloudinarySetting.SectionName));
 
         return services;
     }
