@@ -297,27 +297,27 @@
         "IsRequired": false
       },
       {
-        "Name": "pageIndex",
+        "Name": "PageIndex",
         "Type": "System.Int32",
         "IsRequired": false
       },
       {
-        "Name": "pageSize",
+        "Name": "PageSize",
         "Type": "System.Int32",
         "IsRequired": false
       },
       {
-        "Name": "sortType",
-        "Type": "MediaService.Contract.Enumarations.Post.SortType",
+        "Name": "SortType",
+        "Type": "System.String",
         "IsRequired": false
       },
       {
-        "Name": "isSortASC",
+        "Name": "IsSortASC",
         "Type": "System.Boolean",
         "IsRequired": false
       },
       {
-        "Name": "selectedColumns",
+        "Name": "SelectedColumns",
         "Type": "System.String[]",
         "IsRequired": false
       }
@@ -362,27 +362,27 @@
         "IsRequired": false
       },
       {
-        "Name": "pageIndex",
+        "Name": "PageIndex",
         "Type": "System.Int32",
         "IsRequired": false
       },
       {
-        "Name": "pageSize",
+        "Name": "PageSize",
         "Type": "System.Int32",
         "IsRequired": false
       },
       {
-        "Name": "sortType",
-        "Type": "MediaService.Contract.Enumarations.Post.SortType",
+        "Name": "SortType",
+        "Type": "System.String",
         "IsRequired": false
       },
       {
-        "Name": "isSortASC",
+        "Name": "IsSortASC",
         "Type": "System.Boolean",
         "IsRequired": false
       },
       {
-        "Name": "selectedColumns",
+        "Name": "SelectedColumns",
         "Type": "System.String[]",
         "IsRequired": false
       }

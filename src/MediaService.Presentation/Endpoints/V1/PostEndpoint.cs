@@ -38,14 +38,14 @@ public static class PostEndpoint
         return Results.Ok(result);
     }
     private static async Task<IResult> HandleGetAllPostsAsync(ISender sender, [AsParameters] GetAllPostsRequestDTO request,
-    [FromQuery] int pageIndex = 1,
-    [FromQuery] int pageSize = 10,
-    [FromQuery] SortType sortType = SortType.CreatedDate,
-    [FromQuery] bool isSortASC = false,
-    [FromQuery] string[] selectedColumns = null)
+    [FromQuery] int PageIndex = 1,
+    [FromQuery] int PageSize = 10,
+    [FromQuery] string SortType = "CreatedDate",
+    [FromQuery] bool IsSortASC = false,
+    [FromQuery] string[] SelectedColumns = null)
     {
         var filterParams = new PostFilter(request.Title, request.Content, request.CategoryId, request.UserCreatedId ,null);
-        var result = await sender.Send(new GetAllPostsQuery(pageIndex, pageSize, filterParams, sortType, isSortASC, selectedColumns));
+        var result = await sender.Send(new GetAllPostsQuery(PageIndex, PageSize, filterParams, SortType, IsSortASC, SelectedColumns));
         if (result.IsFailure)
             return HandlerFailure(result);
 
@@ -62,15 +62,15 @@ public static class PostEndpoint
     }
 
     private static async Task<IResult> HandleGetAllPostsByUserAsync(ISender sender, [AsParameters] GetAllPostsRequestDTO request,
-    [FromQuery] int pageIndex = 1,
-    [FromQuery] int pageSize = 10,
-    [FromQuery] SortType sortType = SortType.CreatedDate,
-    [FromQuery] bool isSortASC = false,
-    [FromQuery] string[] selectedColumns = null)
+    [FromQuery] int PageIndex = 1,
+    [FromQuery] int PageSize = 10,
+    [FromQuery] string SortType = "CreatedDate",
+    [FromQuery] bool IsSortASC = false,
+    [FromQuery] string[] SelectedColumns = null)
     {
         var userBookMarkedId = MediaConstant.UserId;
         var filterParams = new PostFilter(request.Title, request.Content, request.CategoryId, request.UserCreatedId, userBookMarkedId);
-        var result = await sender.Send(new GetAllPostsByUserQuery(pageIndex, pageSize, filterParams, sortType, isSortASC, selectedColumns));
+        var result = await sender.Send(new GetAllPostsByUserQuery(PageIndex, PageSize, filterParams, SortType, IsSortASC, SelectedColumns));
         if (result.IsFailure)
             return HandlerFailure(result);
 

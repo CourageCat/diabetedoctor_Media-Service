@@ -1,12 +1,12 @@
 {
   "version": 2,
-  "dgSpecHash": "WNRcYNjIKDU=",
+  "dgSpecHash": "jR3r9kUeUnA=",
   "success": true,
-  "projectFilePath": "E:\\FPT\\Capstone\\Server\\diabetedoctor_Media-Service\\src\\MediaService.Domain\\MediaService.Domain.csproj",
+  "projectFilePath": "F:\\Documents\\FPT\\Capstone\\diabetedoctor_Media-Service\\src\\MediaService.Domain\\MediaService.Domain.csproj",
   "expectedPackageFiles": [
-    "C:\\Users\\Admin\\.nuget\\packages\\mongodb.bson\\3.2.0\\mongodb.bson.3.2.0.nupkg.sha512",
-    "C:\\Users\\Admin\\.nuget\\packages\\system.memory\\4.5.5\\system.memory.4.5.5.nupkg.sha512",
-    "C:\\Users\\Admin\\.nuget\\packages\\system.runtime.compilerservices.unsafe\\5.0.0\\system.runtime.compilerservices.unsafe.5.0.0.nupkg.sha512"
+    "C:\\Users\\PC\\.nuget\\packages\\mongodb.bson\\3.2.0\\mongodb.bson.3.2.0.nupkg.sha512",
+    "C:\\Users\\PC\\.nuget\\packages\\system.memory\\4.5.5\\system.memory.4.5.5.nupkg.sha512",
+    "C:\\Users\\PC\\.nuget\\packages\\system.runtime.compilerservices.unsafe\\5.0.0\\system.runtime.compilerservices.unsafe.5.0.0.nupkg.sha512"
   ],
   "logs": []
 }

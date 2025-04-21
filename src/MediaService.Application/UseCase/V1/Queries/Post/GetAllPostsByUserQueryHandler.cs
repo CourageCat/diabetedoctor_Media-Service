@@ -169,11 +169,11 @@ public sealed class GetAllPostsByUserQueryHandler : IQueryHandler<GetAllPostsByU
         return pagedItems;
     }
 
-    public IEnumerable<PostResponse> SortingPosts(IEnumerable<PostResponse> posts, SortType sortType, bool isASC )
+    public IEnumerable<PostResponse> SortingPosts(IEnumerable<PostResponse> posts, string sortType, bool isASC )
     {
         var postsSorted = sortType switch
         {
-            SortType.CreatedDate => !isASC ? posts.OrderByDescending(x => x.CreatedDate) : posts.OrderBy(p => p.CreatedDate),
+            "CreatedDate" => !isASC ? posts.OrderByDescending(x => x.CreatedDate) : posts.OrderBy(p => p.CreatedDate),
             _ => !isASC ? posts.OrderByDescending(p => p.Id) : posts.OrderBy(p => p.Id)
         };
         return postsSorted;
