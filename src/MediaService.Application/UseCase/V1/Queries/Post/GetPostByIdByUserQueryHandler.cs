@@ -24,14 +24,14 @@ public sealed class GetPostByIdByUserQueryHandler : IQueryHandler<GetPostByIdByU
     public async Task<Result<Success<PostResponse>>> Handle(GetPostByIdByUserQuery request, CancellationToken cancellationToken)
     {
         // Check Post existed and join query
-        var document = await GetPostWithJoinQueryAsync(request.Id, request.UserId, cancellationToken) ?? throw new PostException.PostNotFoundException();
+        var document = await GetPostWithFilterAndJoinQueryAsync(request.Id, request.UserId, cancellationToken) ?? throw new PostException.PostNotFoundException();
         // Map BsonDocument to PostResponse
         var result = MapBsonDocumentToPostResponse(document);
         // Mapping Post Model to Post Response
         return Result.Success(new Success<PostResponse>(PostMessage.GetPostByIdSuccessfully.GetMessage().Code, PostMessage.GetPostByIdSuccessfully.GetMessage().Message, result));
     }
 
-    public async Task<BsonDocument> GetPostWithJoinQueryAsync(string id, string userId, CancellationToken cancellationToken)
+    public async Task<BsonDocument> GetPostWithFilterAndJoinQueryAsync(string id, string userId, CancellationToken cancellationToken)
     {
         var document = await DbSet.Aggregate()
             // Filter
@@ -124,13 +124,13 @@ public sealed class GetPostByIdByUserQueryHandler : IQueryHandler<GetPostByIdByU
             {
                 Id = document["category"]?["_id"]?.AsObjectId.ToString() ?? "",
                 Name = document["category"]?["name"]?.AsString ?? "",
-                PublicUrl = document["category"]?["image"]?["public_url"]?.AsString ?? ""
+                ImageUrl = document["category"]?["image"]?["public_url"]?.AsString ?? ""
             },
             new UserDTO
             {
                 Id = document["user"]?["_id"]?.AsString ?? "",
                 FullName = document["user"]?["full_name"]?.AsString ?? "",
-                PublicUrl = document["user"]?["public_url"]?.AsString ?? ""
+                ImageUrl = document["user"]?["public_url"]?.AsString ?? ""
             },
             document["is_bookmarked"].AsBoolean
         );

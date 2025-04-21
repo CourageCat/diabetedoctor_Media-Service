@@ -43,7 +43,7 @@ public sealed class GetAllCategoriesQueryHandler : IQueryHandler<GetAllCategorie
         var categoriesResponse = new List<CategoryResponse>();
         categories.ForEach(c =>
         {
-            categoriesResponse.Add(new CategoryResponse(c.Id.ToString(), c.Name, c.Description, c.Image.PublicUrl, c.CreatedDate.Value));
+            categoriesResponse.Add(new CategoryResponse(c.Id.ToString(), c.Name, c.Description, c.Image.PublicUrl, c.CreatedDate.Value, false));
         });
         return categoriesResponse;
     }

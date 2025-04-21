@@ -1,5 +1,6 @@
 ﻿using MediaService.Contract.Services.BookMark;
 using MediaService.Domain.Abstractions.Repositories;
+using MediatR;
 
 namespace MediaService.Application.UseCase.V1.Commands.BookMark;
 public sealed class RemoveAllPostsFromBookMarkCommandHandler : ICommandHandler<RemoveAllPostsFromBookMarkCommand>
@@ -17,13 +18,19 @@ public sealed class RemoveAllPostsFromBookMarkCommandHandler : ICommandHandler<R
     {
         // Check User existed
         var userFound = await _userRepository.FindSingleAsync(x => x.Id.ToString() == request.UserId) ?? throw new UserException.UserNotFoundException();
-        // Find all posts from bookmark of user
-        var postsFromBookMark = await _bookMarkRepository.FindListAsync(x => x.UserId == request.UserId);
-        // Get all Ids from posts
-        var ids = postsFromBookMark.Select(x => x.Id).ToList();
-        // Remove all posts from bookmark
-        await _bookMarkRepository.DeleteManyAsync(ids, cancellationToken);
+        // Remove all posts from bookmark of user
+        await RemoveAllPostsFromBookMarkOfUserAsync(userFound.Id, cancellationToken);
         // Return Result
         return Result.Success(new Success(BookMarkMessage.RemoveAllPostsFromBookMarkSuccessfully.GetMessage().Code, BookMarkMessage.RemoveAllPostsFromBookMarkSuccessfully.GetMessage().Message));
+    }
+
+    public async Task RemoveAllPostsFromBookMarkOfUserAsync(string userId, CancellationToken cancellationToken)
+    {
+        // Find all posts from bookmark of user
+        var postsFromBookMark = await _bookMarkRepository.FindListAsync(x => x.UserId == userId, cancellationToken);
+        // Get all Ids from posts
+        var ids = postsFromBookMark.Select(x => x.Id).ToList();
+        // Remove all posts from bookmark of user
+        await _bookMarkRepository.DeleteManyAsync(ids, cancellationToken);
     }
 }

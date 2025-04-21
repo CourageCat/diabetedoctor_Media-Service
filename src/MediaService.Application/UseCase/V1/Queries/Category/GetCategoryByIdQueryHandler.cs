@@ -30,7 +30,7 @@ public sealed class GetCategoryByIdQueryHandler : IQueryHandler<GetCategoryByIdQ
 
     public CategoryResponse MapCategoryToCategoryResponse(Domain.Models.Category category)
     {
-        var categoryResponse = new CategoryResponse(category.Id.ToString(), category.Name, category.Description, category.Image.PublicUrl, category.CreatedDate.Value);
+        var categoryResponse = new CategoryResponse(category.Id.ToString(), category.Name, category.Description, category.Image.PublicUrl, category.CreatedDate.Value, false);
         return categoryResponse;
     }
 }

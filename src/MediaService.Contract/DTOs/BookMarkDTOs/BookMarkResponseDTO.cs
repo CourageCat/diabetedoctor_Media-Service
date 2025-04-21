@@ -1,4 +1,4 @@
-﻿namespace MediaService.Contract.DTOs.PostDTOs;
+﻿namespace MediaService.Contract.DTOs.BookMarkDTOs;
 public static class BookMarkResponseDTO
 {
     public class PostResponseDTO {
@@ -13,13 +13,13 @@ public static class BookMarkResponseDTO
     {
         public string Id { get; set; }
         public string Name { get; set; }
-        public string PublicUrl { get; set; }
+        public string ImageUrl { get; set; }
     }
 
     public class UserDTO
     {
         public string Id { get; set; }
         public string FullName { get; set; }
-        public string PublicUrl { get; set;}
+        public string ImageUrl { get; set;}
     }
 }

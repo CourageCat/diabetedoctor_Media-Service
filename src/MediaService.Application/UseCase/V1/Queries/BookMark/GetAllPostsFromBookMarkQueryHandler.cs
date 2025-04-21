@@ -6,7 +6,7 @@ using MongoDB.Bson;
 using MongoDB.Driver;
 using System.Data.Entity;
 using System.Linq;
-using static MediaService.Contract.DTOs.PostDTOs.BookMarkResponseDTO;
+using static MediaService.Contract.DTOs.BookMarkDTOs.BookMarkResponseDTO;
 
 namespace MediaService.Application.UseCase.V1.Queries.BookMark;
 public sealed class GetAllPostsFromBookMarkQueryHandler : IQueryHandler<GetAllPostsFromBookMarkQuery, Success<IEnumerable<BookMarkResponse>>>
@@ -25,10 +25,10 @@ public sealed class GetAllPostsFromBookMarkQueryHandler : IQueryHandler<GetAllPo
     public async Task<Result<Success<IEnumerable<BookMarkResponse>>>> Handle(GetAllPostsFromBookMarkQuery request, CancellationToken cancellationToken)
     {
         // Check User existed
-        var userFound = await UserDbSet.Find(x => x.Id.ToString() == request.UserId).FirstOrDefaultAsync(cancellationToken) ?? throw new UserException.UserNotFoundException();
+        var userFound = await UserDbSet.Find(x => x.Id == request.UserId).FirstOrDefaultAsync(cancellationToken) ?? throw new UserException.UserNotFoundException();
 
         // Find all posts from bookmark of user with join query
-        var bookMarks = await GetBookMarksWithJoinQueryAsync(userFound.Id, cancellationToken);
+        var bookMarks = await GetBookMarksByUserIdWithJoinQueryAsync(userFound.Id, cancellationToken);
         // Map List Bson Documents to List BookMark Response
         var bookMarkResponses = MapListBsonDocumentsToListBookMarksResponse(bookMarks);
         // Sort bookMark in CreatedDate DESC
@@ -37,7 +37,7 @@ public sealed class GetAllPostsFromBookMarkQueryHandler : IQueryHandler<GetAllPo
         return Result.Success(new Success<IEnumerable<BookMarkResponse>>(BookMarkMessage.GetAllPostsFromBookMarkSuccessfully.GetMessage().Code, BookMarkMessage.GetAllPostsFromBookMarkSuccessfully.GetMessage().Message, result));
     }
 
-    public async Task<IEnumerable<BsonDocument>> GetBookMarksWithJoinQueryAsync(string userId, CancellationToken cancellationToken)
+    public async Task<IEnumerable<BsonDocument>> GetBookMarksByUserIdWithJoinQueryAsync(string userId, CancellationToken cancellationToken)
     {
         var documents = await BookMarkDbSet.Aggregate()
             .Match(x => x.UserId == userId)
@@ -109,13 +109,13 @@ public sealed class GetAllPostsFromBookMarkQueryHandler : IQueryHandler<GetAllPo
                 {
                     Id = bookMark["post"]["category"]["_id"].AsObjectId.ToString(),
                     Name = bookMark["post"]["category"]["name"].AsString,
-                    PublicUrl = bookMark["post"]["category"]["image"]["public_url"].AsString
+                    ImageUrl = bookMark["post"]["category"]["image"]["public_url"].AsString
                 },
                 User = new UserDTO
                 {
                     Id = bookMark["post"]["user"]["_id"].AsString,
                     FullName = bookMark["post"]["user"]["full_name"].AsString,
-                    PublicUrl = bookMark["post"]["user"]["public_url"]?.AsString ?? ""
+                    ImageUrl = bookMark["post"]["user"]["public_url"]?.AsString ?? ""
                 }
             }
             )).ToList();

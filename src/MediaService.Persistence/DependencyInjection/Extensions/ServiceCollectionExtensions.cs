@@ -1,4 +1,5 @@
 using MediaService.Domain.Abstractions.Repositories;
+using MediaService.Domain.Models;
 using MediaService.Persistence;
 using MediaService.Persistence.Repositories;
 using Microsoft.Extensions.Hosting;
@@ -20,6 +21,7 @@ public static class ServiceCollectionExtensions
             .AddScoped(typeof(ICategoryRepository), typeof(CategoryRepository))
             .AddScoped(typeof(IPostRepository), typeof(PostRepository))
             .AddScoped(typeof(IUserRepository), typeof(UserRepository))
-            .AddScoped(typeof(IBookMarkRepository), typeof(BookMarkRepository));
+            .AddScoped(typeof(IBookMarkRepository), typeof(BookMarkRepository))
+            .AddScoped(typeof(IFavouriteCategoryRepository), typeof(FavouriteCategoryRepository));
     }
 }

@@ -30,7 +30,7 @@ public sealed class GetAllPostsByUserQueryHandler : IQueryHandler<GetAllPostsByU
         var filterExpression = GetExpressionFilter(filter);
         // Filter posts and join query
         var userBookMarkedId = request.FilterParams.UserBookMarkedId;
-        var postsAfterFilter = await GetPostsWithJoinQueryAsync(filterExpression, userBookMarkedId, cancellationToken);
+        var postsAfterFilter = await GetPostsWithFilterAndJoinQueryAsync(filterExpression, userBookMarkedId, cancellationToken);
         // Map BsonDocument to PostResponse
         var postsAfterMapping = MapListBsonDocumentsToListPostResponses(postsAfterFilter);
         // Paging posts
@@ -56,7 +56,7 @@ public sealed class GetAllPostsByUserQueryHandler : IQueryHandler<GetAllPostsByU
             (string.IsNullOrEmpty(filter.UserCreatedId) || post.UserId == filter.UserCreatedId);
     }
 
-    public async Task<IEnumerable<BsonDocument>> GetPostsWithJoinQueryAsync(Expression<Func<Domain.Models.Post, bool>> filterExpression, string userBookMarkedId, CancellationToken cancellationToken)
+    public async Task<IEnumerable<BsonDocument>> GetPostsWithFilterAndJoinQueryAsync(Expression<Func<Domain.Models.Post, bool>> filterExpression, string userBookMarkedId, CancellationToken cancellationToken)
     {
         var documents = await DbSet.Aggregate()
             // Filter
@@ -144,13 +144,13 @@ public sealed class GetAllPostsByUserQueryHandler : IQueryHandler<GetAllPostsByU
             {
                 Id = post["category"]["_id"].AsObjectId.ToString(),
                 Name = post["category"]["name"].AsString,
-                PublicUrl = post["category"]["image"]["public_url"].AsString
+                ImageUrl = post["category"]["image"]["public_url"].AsString
             },
             new UserDTO
             {
                 Id = post["user"]["_id"].AsString,
                 FullName = post["user"]["full_name"].AsString,
-                PublicUrl = post["user"]["public_url"].AsString
+                ImageUrl = post["user"]["public_url"].AsString
             },
             post["is_bookmarked"].AsBoolean
         )).ToList();

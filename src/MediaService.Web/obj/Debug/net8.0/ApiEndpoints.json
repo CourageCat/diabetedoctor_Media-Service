@@ -127,6 +127,25 @@
   },
   {
     "ContainingType": "MediaService.Presentation.Endpoints.V1.CategoryEndpoint",
+    "Method": "HandleGetAllCategoriesByUserAsync",
+    "RelativePath": "api/v1/categories/get-all-categories-by-user",
+    "HttpMethod": "GET",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ],
+    "Tags": [
+      "categories"
+    ]
+  },
+  {
+    "ContainingType": "MediaService.Presentation.Endpoints.V1.CategoryEndpoint",
     "Method": "HandleGetCategoryByIdAsync",
     "RelativePath": "api/v1/categories/get-category-by-id",
     "HttpMethod": "GET",
@@ -178,6 +197,50 @@
     ],
     "Tags": [
       "categories"
+    ]
+  },
+  {
+    "ContainingType": "MediaService.Presentation.Endpoints.V1.FavouriteCategoryEndpoint",
+    "Method": "HandleGetAllPostsFromFavouriteCategoryAsync",
+    "RelativePath": "api/v1/favourite_categories/get-all-posts-from-favourite-category",
+    "HttpMethod": "GET",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ],
+    "Tags": [
+      "favourite_categories"
+    ]
+  },
+  {
+    "ContainingType": "MediaService.Presentation.Endpoints.V1.FavouriteCategoryEndpoint",
+    "Method": "HandleUpdateFavouriteCategoryAsync",
+    "RelativePath": "api/v1/favourite_categories/update-favourite-category",
+    "HttpMethod": "POST",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "categoryIds",
+        "Type": "System.Collections.Generic.List\u00601[[System.String, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ],
+    "Tags": [
+      "favourite_categories"
     ]
   },
   {

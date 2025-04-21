@@ -2,6 +2,7 @@ using MediaService.Domain.Abstractions.Repositories;
 using MediaService.Persistence;
 using MongoDB.Bson;
 using MongoDB.Driver;
+using SharpCompress.Common;
 
 namespace MediaService.Persistence.Repositories;
 
@@ -41,6 +42,11 @@ public class RepositoryBase<TEntity> : IRepositoryBase<TEntity> where TEntity : 
         await DbSet.InsertOneAsync(entity, null, cancellationToken);
     }
 
+    public async Task CreateManyAsync(IEnumerable<TEntity> entities, CancellationToken cancellationToken = default)
+    {
+        await DbSet.InsertManyAsync(entities, null, cancellationToken);
+    }
+
     public async Task UpdateAsync(string id, TEntity entity, CancellationToken cancellationToken = default)
     {
         var filter = Builders<TEntity>.Filter.Eq("_id", id);
@@ -70,6 +76,11 @@ public class RepositoryBase<TEntity> : IRepositoryBase<TEntity> where TEntity : 
     {
         var filter = Builders<TEntity>.Filter.Eq("_id", id);
         await DbSet.DeleteOneAsync(filter, cancellationToken);
+    }
+    public async Task DeleteAllAsync(CancellationToken cancellationToken = default)
+    {
+        var filter = Builders<TEntity>.Filter.Empty;
+        await DbSet.DeleteManyAsync(filter, cancellationToken);
     }
 
     public void Dispose()

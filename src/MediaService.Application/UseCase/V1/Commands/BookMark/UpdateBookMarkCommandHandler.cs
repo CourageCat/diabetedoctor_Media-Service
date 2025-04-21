@@ -19,9 +19,9 @@ public sealed class UpdateBookMarkCommandHandler : ICommandHandler<UpdateBookMar
     public async Task<Result> Handle(UpdateBookMarkCommand request, CancellationToken cancellationToken)
     {
         // Check Post existed
-        var postFound = await _postRepository.FindSingleAsync(x => x.Id.ToString() == request.PostId) ?? throw new PostException.PostNotFoundException();
+        var postFound = await _postRepository.FindSingleAsync(x => x.Id.ToString() == request.PostId, cancellationToken) ?? throw new PostException.PostNotFoundException();
         // Check User existed
-        var userFound = await _userRepository.FindSingleAsync(x => x.Id.ToString() == request.UserId) ?? throw new UserException.UserNotFoundException();
+        var userFound = await _userRepository.FindSingleAsync(x => x.Id.ToString() == request.UserId, cancellationToken) ?? throw new UserException.UserNotFoundException();
         // Check if User has already added post to BookMark
         var addedBookMark = await _bookMarkRepository.FindSingleAsync(x => x.PostId.ToString() == request.PostId && x.UserId.ToString() == request.UserId);
         // User has not added post to BookMark => Add post to BookMark

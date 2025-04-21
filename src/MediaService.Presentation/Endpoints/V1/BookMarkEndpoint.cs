@@ -1,14 +1,6 @@
-﻿using MediaService.Contract.DTOs.CategoryDTOs;
-using MediaService.Contract.DTOs.PostDTOs;
-using MediaService.Contract.Enumarations.Post;
+﻿using MediaService.Contract.Common.Constant.SeedData;
 using MediaService.Contract.Services.BookMark;
-using MediaService.Contract.Services.Category;
-using MediaService.Contract.Services.Post;
-using MediatR;
-using static MediaService.Contract.Services.Post.Filter;
-
 namespace MediaService.Presentation.Endpoints.V1;
-
 public static class BookMarkEndpoint
 {
     public const string ApiName = "bookmarks";
@@ -29,7 +21,7 @@ public static class BookMarkEndpoint
     private static async Task<IResult> HandleUpdateBookMarkAsync(ISender sender,
         [FromQuery] string postId)
     {
-        var userId = "eb5a1c5e-ebaa-4a50-90cb-3b9dfc4afde4";
+        var userId = MediaConstant.UserId;
         var result = await sender.Send(new UpdateBookMarkCommand(postId, userId));
         if (result.IsFailure)
             return HandlerFailure(result);
@@ -38,7 +30,7 @@ public static class BookMarkEndpoint
     }
     private static async Task<IResult> HandleRemoveAllPostsFromBookMarkAsync(ISender sender)
     {
-        var userId = "eb5a1c5e-ebaa-4a50-90cb-3b9dfc4afde4";
+        var userId = MediaConstant.UserId;
         var result = await sender.Send(new RemoveAllPostsFromBookMarkCommand(userId));
         if (result.IsFailure)
             return HandlerFailure(result);
@@ -47,7 +39,7 @@ public static class BookMarkEndpoint
     }
     private static async Task<IResult> HandleGetAllPostsFromBookMarkAsync(ISender sender)
     {
-        var userId = "eb5a1c5e-ebaa-4a50-90cb-3b9dfc4afde4";
+        var userId = MediaConstant.UserId;
         var result = await sender.Send(new GetAllPostsFromBookMarkQuery(userId));
         if (result.IsFailure)
             return HandlerFailure(result);

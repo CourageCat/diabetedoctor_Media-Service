@@ -26,6 +26,20 @@ public class Category : DomainEntity<ObjectId>
         };
     }
 
+    public static Category Create(ObjectId id, string name, string description, Image image)
+    {
+        return new Category
+        {
+            Id = id,
+            Name = name,
+            Description = description,
+            Image = image,
+            CreatedDate = DateTime.Now,
+            ModifiedDate = DateTime.Now,
+            IsDeleted = false
+        };
+    }
+
     public void Update(string name, string description, Image image)
     {
         Name = name;

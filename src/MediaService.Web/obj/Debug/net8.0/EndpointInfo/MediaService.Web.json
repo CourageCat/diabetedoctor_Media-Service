@@ -159,6 +159,55 @@
         }
       }
     },
+    "/api/v1/categories/get-all-categories-by-user": {
+      "get": {
+        "tags": [
+          "categories"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/favourite_categories/update-favourite-category": {
+      "post": {
+        "tags": [
+          "favourite_categories"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/favourite_categories/get-all-posts-from-favourite-category": {
+      "get": {
+        "tags": [
+          "favourite_categories"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/v1/posts/create-post": {
       "post": {
         "tags": [

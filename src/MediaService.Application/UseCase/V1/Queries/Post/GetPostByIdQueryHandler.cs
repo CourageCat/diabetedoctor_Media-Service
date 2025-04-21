@@ -23,14 +23,14 @@ public sealed class GetPostByIdQueryHandler : IQueryHandler<GetPostByIdQuery, Su
     public async Task<Result<Success<PostResponse>>> Handle(GetPostByIdQuery request, CancellationToken cancellationToken)
     {
         // Check Post existed and join query
-        var document = await GetPostWithJoinQueryAsync(request.Id, cancellationToken) ?? throw new PostException.PostNotFoundException();
+        var document = await GetPostWithFilterAndJoinQueryAsync(request.Id, cancellationToken) ?? throw new PostException.PostNotFoundException();
         // Map BsonDocument to PostResponse
         var result = MapBsonDocumentToPostResponse(document);
         // Mapping Post Model to Post Response
         return Result.Success(new Success<PostResponse>(PostMessage.GetPostByIdSuccessfully.GetMessage().Code, PostMessage.GetPostByIdSuccessfully.GetMessage().Message, result));
     }
 
-    public async Task<BsonDocument> GetPostWithJoinQueryAsync(string id, CancellationToken cancellationToken)
+    public async Task<BsonDocument> GetPostWithFilterAndJoinQueryAsync(string id, CancellationToken cancellationToken)
     {
         var document = await DbSet.Aggregate()
             // Filter
@@ -92,13 +92,13 @@ public sealed class GetPostByIdQueryHandler : IQueryHandler<GetPostByIdQuery, Su
             {
                 Id = document["category"]?["_id"]?.AsObjectId.ToString() ?? "",
                 Name = document["category"]?["name"]?.AsString ?? "",
-                PublicUrl = document["category"]?["image"]?["public_url"]?.AsString ?? ""
+                ImageUrl = document["category"]?["image"]?["public_url"]?.AsString ?? ""
             },
             new UserDTO
             {
                 Id = document["user"]?["_id"]?.AsString ?? "",
                 FullName = document["user"]?["full_name"]?.AsString ?? "",
-                PublicUrl = document["user"]?["public_url"]?.AsString ?? ""
+                ImageUrl = document["user"]?["public_url"]?.AsString ?? ""
             },
             false
         );

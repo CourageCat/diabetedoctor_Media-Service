@@ -1,7 +1,5 @@
 ﻿using MediaService.Contract.Services.User;
-using MediatR;
 namespace MediaService.Presentation.Endpoints.V1;
-
 public static class UserEndpoint
 {
     public const string ApiName = "users";

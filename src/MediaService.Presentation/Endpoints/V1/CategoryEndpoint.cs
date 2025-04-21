@@ -1,9 +1,7 @@
-﻿using MediaService.Contract.DTOs.CategoryDTOs;
+﻿using MediaService.Contract.Common.Constant.SeedData;
+using MediaService.Contract.DTOs.CategoryDTOs;
 using MediaService.Contract.Services.Category;
-using MediatR;
-
 namespace MediaService.Presentation.Endpoints.V1;
-
 public static class CategoryEndpoint
 {
     public const string ApiName = "categories";
@@ -19,6 +17,8 @@ public static class CategoryEndpoint
         group.MapGet("get-category-by-id", HandleGetCategoryByIdAsync);
         //group.MapDelete("delete-category", HandleDeleteCategoryAsync);
         group.MapPut("update-category", HandleUpdateCategoryAsync);
+        group.MapGet("get-all-categories-by-user", HandleGetAllCategoriesByUserAsync);
+
 
         return builder;
     }
@@ -63,6 +63,16 @@ public static class CategoryEndpoint
     {
         var updateCommand = new UpdateCategoryCommand(Id, updateDTO.Name, updateDTO.Description, updateDTO.Image);
         var result = await sender.Send(updateCommand);
+        if (result.IsFailure)
+            return HandlerFailure(result);
+
+        return Results.Ok(result);
+    }
+
+    private static async Task<IResult> HandleGetAllCategoriesByUserAsync(ISender sender)
+    {
+        var userId = MediaConstant.UserId;
+        var result = await sender.Send(new GetAllCategoriesByUserQuery(userId));
         if (result.IsFailure)
             return HandlerFailure(result);
 

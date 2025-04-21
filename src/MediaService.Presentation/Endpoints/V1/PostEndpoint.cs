@@ -1,11 +1,8 @@
-﻿using MediaService.Contract.DTOs.CategoryDTOs;
+﻿using MediaService.Contract.Common.Constant.SeedData;
 using MediaService.Contract.DTOs.PostDTOs;
 using MediaService.Contract.Enumarations.Post;
-using MediaService.Contract.Services.Category;
 using MediaService.Contract.Services.Post;
-using MediatR;
 using static MediaService.Contract.Services.Post.Filter;
-
 namespace MediaService.Presentation.Endpoints.V1;
 
 public static class PostEndpoint
@@ -32,7 +29,7 @@ public static class PostEndpoint
     private static async Task<IResult> HandleCreatePostAsync(ISender sender,
         [FromForm] CreatePostRequestDTO request)
     {
-        string userId = "54dad456-9625-4fe0-97e6-737c01c6de8e";
+        var userId = MediaConstant.UserId;
         var createCommand = new CreatePostCommand(request.Title, request.Content, request.Image, request.References, request.CategoryId, userId);
         var result = await sender.Send(createCommand);
         if (result.IsFailure)
@@ -71,7 +68,7 @@ public static class PostEndpoint
     [FromQuery] bool isSortASC = false,
     [FromQuery] string[] selectedColumns = null)
     {
-        var userBookMarkedId = "eb5a1c5e-ebaa-4a50-90cb-3b9dfc4afde4";
+        var userBookMarkedId = MediaConstant.UserId;
         var filterParams = new PostFilter(request.Title, request.Content, request.CategoryId, request.UserCreatedId, userBookMarkedId);
         var result = await sender.Send(new GetAllPostsByUserQuery(pageIndex, pageSize, filterParams, sortType, isSortASC, selectedColumns));
         if (result.IsFailure)
@@ -82,7 +79,7 @@ public static class PostEndpoint
 
     private static async Task<IResult> HandleGetPostByIdByUserAsync(ISender sender, [FromQuery] string Id)
     {
-        var userId = "eb5a1c5e-ebaa-4a50-90cb-3b9dfc4afde4";
+        var userId = MediaConstant.UserId;
         var result = await sender.Send(new GetPostByIdByUserQuery(Id, userId));
         if (result.IsFailure)
             return HandlerFailure(result);
