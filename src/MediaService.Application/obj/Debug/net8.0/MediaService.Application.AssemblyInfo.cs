@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("MediaService.Application")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+78d4fff8f068940c03e936700b7f817d19bae238")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+6ac96cc0b679ec05aaf538cef3c375d20e71e93b")]
 [assembly: System.Reflection.AssemblyProductAttribute("MediaService.Application")]
 [assembly: System.Reflection.AssemblyTitleAttribute("MediaService.Application")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

@@ -38,7 +38,7 @@ public sealed class GetAllPostsByUserQueryHandler : IQueryHandler<GetAllPostsByU
         // Sorting posts
         var postsAfterSorted = SortingPosts(postsAfterPaging, request.SortType, request.IsSortASC);
         // Count TotalCount
-        var totalCount = postsAfterSorted.Count();
+        var totalCount = postsAfterMapping.Count();
 
         // Count TotalPages
         var totalPages = Math.Ceiling(totalCount / (double)request.PageSize);
