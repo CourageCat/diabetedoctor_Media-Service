@@ -31,17 +31,17 @@ public sealed class GetAllPostsQueryHandler : IQueryHandler<GetAllPostsQuery, Su
         var postsAfterFilter = await GetPostsWithFilterAndJoinQueryAsync(filterExpression, cancellationToken);
         // Map BsonDocument to PostResponse
         var postsAfterMapping = MapListBsonDocumentsToListPostResponses(postsAfterFilter);
-        // Paging posts
-        var postsAfterPaging = PagingPosts(postsAfterMapping, request.PageIndex, request.PageSize);
         // Sorting posts
-        var postsAfterSorted = SortingPosts(postsAfterPaging, request.SortType, request.IsSortASC);
+        var postsAfterSorted = SortingPosts(postsAfterMapping, request.SortType, request.IsSortASC);
+        // Paging posts
+        var postsAfterPaging = PagingPosts(postsAfterSorted, request.PageIndex, request.PageSize);
         // Count TotalCount
         var totalCount = postsAfterMapping.Count();
 
         // Count TotalPages
         var totalPages = Math.Ceiling(totalCount / (double)request.PageSize);
         // Return result
-        var result = new PagedResult<PostResponse>(postsAfterSorted.ToList(), request.PageIndex, request.PageSize, totalCount, totalPages);
+        var result = new PagedResult<PostResponse>(postsAfterPaging.ToList(), request.PageIndex, request.PageSize, totalCount, totalPages);
         return Result.Success(new Success<PagedResult<PostResponse>>(PostMessage.GetAllPostsSuccessfully.GetMessage().Code, PostMessage.GetAllPostsSuccessfully.GetMessage().Message, result));
     }
 

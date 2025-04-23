@@ -22,18 +22,18 @@ public sealed class UpdateFavouriteCategoryCommandHandler : ICommandHandler<Upda
     public async Task<Result> Handle(UpdateFavouriteCategoryCommand request, CancellationToken cancellationToken)
     {
         // Check User existed
-        var userFound = await _userRepository.FindSingleAsync(x => x.Id == request.UserId) ?? throw new UserException.UserNotFoundException();
+        //var userFound = await _userRepository.FindSingleAsync(x => x.Id == request.UserId) ?? throw new UserException.UserNotFoundException();
         // Find the list of Categories in request that match the list of Categories in Category Collection
         var existedCategories = await _categoryRepository.FindListAsync(x => request.CategoryIds.Contains(x.Id.ToString()), cancellationToken);
         // Check if there are existed Category to Update then update, if not then do nothing
         if (existedCategories.Any())
         {
             // Remove the old favourite categories of User
-            await RemoveOldFavouriteCategoriesOfUserAsync(userFound.Id, cancellationToken);
+            await RemoveOldFavouriteCategoriesOfUserAsync(request.UserId, cancellationToken);
             // Convert Categories to List Ids
             var existedCategoryIds = existedCategories.Select(x => x.Id.ToString()).ToList();
             // Add the new favourite categories of User
-            await AddNewFavouriteCategoriesOfUserAsync(userFound.Id.ToString(), existedCategoryIds, cancellationToken);
+            await AddNewFavouriteCategoriesOfUserAsync(request.UserId, existedCategoryIds, cancellationToken);
         }
         return Result.Success(new Success(FavouriteCategoryMessage.UpdateFavouriteCategorySuccessfully.GetMessage().Code, FavouriteCategoryMessage.UpdateFavouriteCategorySuccessfully.GetMessage().Message));
     }

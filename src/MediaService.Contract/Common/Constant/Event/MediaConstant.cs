@@ -2,6 +2,6 @@
 public class MediaConstant
 {
     // Create User Event Id from Auth Service
-    public const string CreateUserTopic = "create_user";
-    public const string CreateUserGroup = "create_user_group";
+    public const string UserTopic = "user_topic";
+    public const string UserGroup = "media_service-user_group";
 }

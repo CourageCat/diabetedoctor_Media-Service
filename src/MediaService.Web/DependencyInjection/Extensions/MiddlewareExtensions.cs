@@ -25,5 +25,7 @@ public static class MiddlewareExtensions
             .MapBookMarkApiV1();
         app.NewVersionedApi(FavouriteCategoryEndpoint.ApiName)
             .MapFavouriteCategoryApiV1();
+        app.NewVersionedApi(MediaEndpoint.ApiName)
+            .MapMediaApiV1();
     }
 }

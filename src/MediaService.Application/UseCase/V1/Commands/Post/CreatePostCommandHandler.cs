@@ -3,7 +3,6 @@ using MediaService.Contract.Services.Post;
 using MediaService.Domain.Abstractions.Repositories;
 using MediaService.Domain.ValueObjects;
 using MediatR;
-using static MediaService.Contract.DTOs.PostDTOs.PostEventDTO;
 
 namespace MediaService.Application.UseCase.V1.Commands.Post;
 public sealed class CreatePostCommandHandler : ICommandHandler<CreatePostCommand>

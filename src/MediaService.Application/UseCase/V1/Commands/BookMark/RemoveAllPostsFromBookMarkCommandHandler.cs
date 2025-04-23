@@ -17,9 +17,9 @@ public sealed class RemoveAllPostsFromBookMarkCommandHandler : ICommandHandler<R
     public async Task<Result> Handle(RemoveAllPostsFromBookMarkCommand request, CancellationToken cancellationToken)
     {
         // Check User existed
-        var userFound = await _userRepository.FindSingleAsync(x => x.Id.ToString() == request.UserId) ?? throw new UserException.UserNotFoundException();
+        //var userFound = await _userRepository.FindSingleAsync(x => x.Id.ToString() == request.UserId) ?? throw new UserException.UserNotFoundException();
         // Remove all posts from bookmark of user
-        await RemoveAllPostsFromBookMarkOfUserAsync(userFound.Id, cancellationToken);
+        await RemoveAllPostsFromBookMarkOfUserAsync(request.UserId, cancellationToken);
         // Return Result
         return Result.Success(new Success(BookMarkMessage.RemoveAllPostsFromBookMarkSuccessfully.GetMessage().Code, BookMarkMessage.RemoveAllPostsFromBookMarkSuccessfully.GetMessage().Message));
     }

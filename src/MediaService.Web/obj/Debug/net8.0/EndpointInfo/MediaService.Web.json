@@ -208,6 +208,32 @@
         }
       }
     },
+    "/api/v1/medias/upload-images": {
+      "post": {
+        "tags": [
+          "medias"
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/MediaService.Contract.Services.Media.UploadImagesCommand"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/MediaService.Contract.Services.Media.UploadImagesCommand"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/v1/posts/create-post": {
       "post": {
         "tags": [
@@ -269,7 +295,7 @@
             }
           },
           {
-            "name": "pageIndex",
+            "name": "PageIndex",
             "in": "query",
             "schema": {
               "type": "integer",
@@ -278,7 +304,7 @@
             }
           },
           {
-            "name": "pageSize",
+            "name": "PageSize",
             "in": "query",
             "schema": {
               "type": "integer",
@@ -287,14 +313,15 @@
             }
           },
           {
-            "name": "sortType",
+            "name": "SortType",
             "in": "query",
             "schema": {
-              "$ref": "#/components/schemas/MediaService.Contract.Enumarations.Post.SortType"
+              "type": "string",
+              "default": "CreatedDate"
             }
           },
           {
-            "name": "isSortASC",
+            "name": "IsSortASC",
             "in": "query",
             "schema": {
               "type": "boolean",
@@ -302,7 +329,7 @@
             }
           },
           {
-            "name": "selectedColumns",
+            "name": "SelectedColumns",
             "in": "query",
             "schema": {
               "type": "array",
@@ -376,7 +403,7 @@
             }
           },
           {
-            "name": "pageIndex",
+            "name": "PageIndex",
             "in": "query",
             "schema": {
               "type": "integer",
@@ -385,7 +412,7 @@
             }
           },
           {
-            "name": "pageSize",
+            "name": "PageSize",
             "in": "query",
             "schema": {
               "type": "integer",
@@ -394,14 +421,15 @@
             }
           },
           {
-            "name": "sortType",
+            "name": "SortType",
             "in": "query",
             "schema": {
-              "$ref": "#/components/schemas/MediaService.Contract.Enumarations.Post.SortType"
+              "type": "string",
+              "default": "CreatedDate"
             }
           },
           {
-            "name": "isSortASC",
+            "name": "IsSortASC",
             "in": "query",
             "schema": {
               "type": "boolean",
@@ -409,7 +437,7 @@
             }
           },
           {
-            "name": "selectedColumns",
+            "name": "SelectedColumns",
             "in": "query",
             "schema": {
               "type": "array",
@@ -526,13 +554,6 @@
         },
         "additionalProperties": false
       },
-      "MediaService.Contract.Enumarations.Post.SortType": {
-        "enum": [
-          0
-        ],
-        "type": "integer",
-        "format": "int32"
-      },
       "MediaService.Contract.Services.Category.CreateCategoryCommand": {
         "required": [
           "description",
@@ -552,6 +573,23 @@
           "image": {
             "type": "string",
             "format": "binary"
+          }
+        },
+        "additionalProperties": false
+      },
+      "MediaService.Contract.Services.Media.UploadImagesCommand": {
+        "required": [
+          "images"
+        ],
+        "type": "object",
+        "properties": {
+          "images": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "binary"
+            }
           }
         },
         "additionalProperties": false

@@ -1,20 +1,24 @@
 {
   "format": 1,
   "restore": {
-    "F:\\Documents\\FPT\\Capstone\\diabetedoctor_Media-Service\\src\\MediaService.Presentation\\MediaService.Presentation.csproj": {}
+    "E:\\FPT\\Capstone\\Server\\diabetedoctor_Media_Working\\diabetedoctor_Media-Service\\src\\MediaService.Presentation\\MediaService.Presentation.csproj": {}
   },
   "projects": {
-    "F:\\Documents\\FPT\\Capstone\\diabetedoctor_Media-Service\\src\\MediaService.Contract\\MediaService.Contract.csproj": {
+    "E:\\FPT\\Capstone\\Server\\diabetedoctor_Media_Working\\diabetedoctor_Media-Service\\src\\MediaService.Contract\\MediaService.Contract.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "F:\\Documents\\FPT\\Capstone\\diabetedoctor_Media-Service\\src\\MediaService.Contract\\MediaService.Contract.csproj",
+        "projectUniqueName": "E:\\FPT\\Capstone\\Server\\diabetedoctor_Media_Working\\diabetedoctor_Media-Service\\src\\MediaService.Contract\\MediaService.Contract.csproj",
         "projectName": "MediaService.Contract",
-        "projectPath": "F:\\Documents\\FPT\\Capstone\\diabetedoctor_Media-Service\\src\\MediaService.Contract\\MediaService.Contract.csproj",
-        "packagesPath": "C:\\Users\\PC\\.nuget\\packages\\",
-        "outputPath": "F:\\Documents\\FPT\\Capstone\\diabetedoctor_Media-Service\\src\\MediaService.Contract\\obj\\",
+        "projectPath": "E:\\FPT\\Capstone\\Server\\diabetedoctor_Media_Working\\diabetedoctor_Media-Service\\src\\MediaService.Contract\\MediaService.Contract.csproj",
+        "packagesPath": "C:\\Users\\Admin\\.nuget\\packages\\",
+        "outputPath": "E:\\FPT\\Capstone\\Server\\diabetedoctor_Media_Working\\diabetedoctor_Media-Service\\src\\MediaService.Contract\\obj\\",
         "projectStyle": "PackageReference",
+        "fallbackFolders": [
+          "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
+        ],
         "configFilePaths": [
-          "C:\\Users\\PC\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Users\\Admin\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
         ],
         "originalTargetFrameworks": [
@@ -22,7 +26,6 @@
         ],
         "sources": {
           "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
-          "C:\\Program Files\\dotnet\\library-packs": {},
           "https://api.nuget.org/v3/index.json": {}
         },
         "frameworks": {
@@ -40,7 +43,8 @@
           "enableAudit": "true",
           "auditLevel": "low",
           "auditMode": "direct"
-        }
+        },
+        "SdkAnalysisLevel": "9.0.200"
       },
       "frameworks": {
         "net8.0": {
@@ -103,21 +107,25 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\8.0.400/PortableRuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.203/PortableRuntimeIdentifierGraph.json"
         }
       }
     },
-    "F:\\Documents\\FPT\\Capstone\\diabetedoctor_Media-Service\\src\\MediaService.Presentation\\MediaService.Presentation.csproj": {
+    "E:\\FPT\\Capstone\\Server\\diabetedoctor_Media_Working\\diabetedoctor_Media-Service\\src\\MediaService.Presentation\\MediaService.Presentation.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "F:\\Documents\\FPT\\Capstone\\diabetedoctor_Media-Service\\src\\MediaService.Presentation\\MediaService.Presentation.csproj",
+        "projectUniqueName": "E:\\FPT\\Capstone\\Server\\diabetedoctor_Media_Working\\diabetedoctor_Media-Service\\src\\MediaService.Presentation\\MediaService.Presentation.csproj",
         "projectName": "MediaService.Presentation",
-        "projectPath": "F:\\Documents\\FPT\\Capstone\\diabetedoctor_Media-Service\\src\\MediaService.Presentation\\MediaService.Presentation.csproj",
-        "packagesPath": "C:\\Users\\PC\\.nuget\\packages\\",
-        "outputPath": "F:\\Documents\\FPT\\Capstone\\diabetedoctor_Media-Service\\src\\MediaService.Presentation\\obj\\",
+        "projectPath": "E:\\FPT\\Capstone\\Server\\diabetedoctor_Media_Working\\diabetedoctor_Media-Service\\src\\MediaService.Presentation\\MediaService.Presentation.csproj",
+        "packagesPath": "C:\\Users\\Admin\\.nuget\\packages\\",
+        "outputPath": "E:\\FPT\\Capstone\\Server\\diabetedoctor_Media_Working\\diabetedoctor_Media-Service\\src\\MediaService.Presentation\\obj\\",
         "projectStyle": "PackageReference",
+        "fallbackFolders": [
+          "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
+        ],
         "configFilePaths": [
-          "C:\\Users\\PC\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Users\\Admin\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
         ],
         "originalTargetFrameworks": [
@@ -125,15 +133,14 @@
         ],
         "sources": {
           "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
-          "C:\\Program Files\\dotnet\\library-packs": {},
           "https://api.nuget.org/v3/index.json": {}
         },
         "frameworks": {
           "net8.0": {
             "targetAlias": "net8.0",
             "projectReferences": {
-              "F:\\Documents\\FPT\\Capstone\\diabetedoctor_Media-Service\\src\\MediaService.Contract\\MediaService.Contract.csproj": {
-                "projectPath": "F:\\Documents\\FPT\\Capstone\\diabetedoctor_Media-Service\\src\\MediaService.Contract\\MediaService.Contract.csproj"
+              "E:\\FPT\\Capstone\\Server\\diabetedoctor_Media_Working\\diabetedoctor_Media-Service\\src\\MediaService.Contract\\MediaService.Contract.csproj": {
+                "projectPath": "E:\\FPT\\Capstone\\Server\\diabetedoctor_Media_Working\\diabetedoctor_Media-Service\\src\\MediaService.Contract\\MediaService.Contract.csproj"
               }
             }
           }
@@ -147,7 +154,8 @@
           "enableAudit": "true",
           "auditLevel": "low",
           "auditMode": "direct"
-        }
+        },
+        "SdkAnalysisLevel": "9.0.200"
       },
       "frameworks": {
         "net8.0": {
@@ -182,7 +190,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\8.0.400/PortableRuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.203/PortableRuntimeIdentifierGraph.json"
         }
       }
     }

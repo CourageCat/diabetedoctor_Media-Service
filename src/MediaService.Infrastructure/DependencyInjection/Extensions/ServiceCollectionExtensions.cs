@@ -1,8 +1,4 @@
-﻿using MediaService.Infrastructure.EventBus;
-using MediaService.Infrastructure.EventBus.Kafka;
-using MediaService.Infrastructure.Services;
-
-namespace MediaService.Infrastructure.DependencyInjection.Extensions;
+﻿namespace MediaService.Infrastructure.DependencyInjection.Extensions;
 
 public static class ServiceCollectionExtensions
 {
@@ -13,10 +9,11 @@ public static class ServiceCollectionExtensions
         builder.AddKafkaEventPublisher();
         builder.AddKafkaConsumer();
         
-        builder.Services.AddSingleton(typeof(IntegrationEventFactory<>));
+        builder.Services.AddSingleton(typeof(IntegrationEventFactory));
 
         builder.Services
           .AddSingleton<ICurrentTimeService, CurrentTimeService>()
-          .AddSingleton<IMediaService, MediaService.Infrastructure.Services.MediaService>();
+          .AddSingleton<IMediaService, MediaService.Infrastructure.Services.MediaService>()
+          .AddScoped<IUserContext, UserContext>();
     }
 }

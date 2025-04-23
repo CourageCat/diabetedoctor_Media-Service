@@ -36,3 +36,16 @@ F:\Documents\FPT\Capstone\diabetedoctor_Media-Service\src\MediaService.Contract\
 F:\Documents\FPT\Capstone\diabetedoctor_Media-Service\src\MediaService.Contract\obj\Debug\net8.0\refint\MediaService.Contract.dll
 F:\Documents\FPT\Capstone\diabetedoctor_Media-Service\src\MediaService.Contract\obj\Debug\net8.0\MediaService.Contract.pdb
 F:\Documents\FPT\Capstone\diabetedoctor_Media-Service\src\MediaService.Contract\obj\Debug\net8.0\ref\MediaService.Contract.dll
+E:\FPT\Capstone\Server\diabetedoctor_Media_Working\diabetedoctor_Media-Service\src\MediaService.Contract\bin\Debug\net8.0\MediaService.Contract.deps.json
+E:\FPT\Capstone\Server\diabetedoctor_Media_Working\diabetedoctor_Media-Service\src\MediaService.Contract\bin\Debug\net8.0\MediaService.Contract.dll
+E:\FPT\Capstone\Server\diabetedoctor_Media_Working\diabetedoctor_Media-Service\src\MediaService.Contract\bin\Debug\net8.0\MediaService.Contract.pdb
+E:\FPT\Capstone\Server\diabetedoctor_Media_Working\diabetedoctor_Media-Service\src\MediaService.Contract\obj\Debug\net8.0\MediaService.Contract.csproj.AssemblyReference.cache
+E:\FPT\Capstone\Server\diabetedoctor_Media_Working\diabetedoctor_Media-Service\src\MediaService.Contract\obj\Debug\net8.0\MediaService.Contract.GeneratedMSBuildEditorConfig.editorconfig
+E:\FPT\Capstone\Server\diabetedoctor_Media_Working\diabetedoctor_Media-Service\src\MediaService.Contract\obj\Debug\net8.0\MediaService.Contract.AssemblyInfoInputs.cache
+E:\FPT\Capstone\Server\diabetedoctor_Media_Working\diabetedoctor_Media-Service\src\MediaService.Contract\obj\Debug\net8.0\MediaService.Contract.AssemblyInfo.cs
+E:\FPT\Capstone\Server\diabetedoctor_Media_Working\diabetedoctor_Media-Service\src\MediaService.Contract\obj\Debug\net8.0\MediaService.Contract.csproj.CoreCompileInputs.cache
+E:\FPT\Capstone\Server\diabetedoctor_Media_Working\diabetedoctor_Media-Service\src\MediaService.Contract\obj\Debug\net8.0\MediaService.Contract.sourcelink.json
+E:\FPT\Capstone\Server\diabetedoctor_Media_Working\diabetedoctor_Media-Service\src\MediaService.Contract\obj\Debug\net8.0\MediaService.Contract.dll
+E:\FPT\Capstone\Server\diabetedoctor_Media_Working\diabetedoctor_Media-Service\src\MediaService.Contract\obj\Debug\net8.0\refint\MediaService.Contract.dll
+E:\FPT\Capstone\Server\diabetedoctor_Media_Working\diabetedoctor_Media-Service\src\MediaService.Contract\obj\Debug\net8.0\MediaService.Contract.pdb
+E:\FPT\Capstone\Server\diabetedoctor_Media_Working\diabetedoctor_Media-Service\src\MediaService.Contract\obj\Debug\net8.0\ref\MediaService.Contract.dll

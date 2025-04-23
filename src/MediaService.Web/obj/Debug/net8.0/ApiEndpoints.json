@@ -244,6 +244,31 @@
     ]
   },
   {
+    "ContainingType": "MediaService.Presentation.Endpoints.V1.MediaEndpoint",
+    "Method": "HandleUploadImagesAsync",
+    "RelativePath": "api/v1/medias/upload-images",
+    "HttpMethod": "POST",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "request",
+        "Type": "MediaService.Contract.Services.Media.UploadImagesCommand",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ],
+    "Tags": [
+      "medias"
+    ]
+  },
+  {
     "ContainingType": "MediaService.Presentation.Endpoints.V1.PostEndpoint",
     "Method": "HandleCreatePostAsync",
     "RelativePath": "api/v1/posts/create-post",

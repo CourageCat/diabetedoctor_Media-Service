@@ -1,6 +1,8 @@
 ﻿using MediaService.Contract.Common.Constant.SeedData;
 using MediaService.Contract.DTOs.CategoryDTOs;
+using MediaService.Contract.Infrastructure.Services;
 using MediaService.Contract.Services.Category;
+using Microsoft.AspNetCore.Authorization;
 namespace MediaService.Presentation.Endpoints.V1;
 public static class CategoryEndpoint
 {
@@ -68,10 +70,11 @@ public static class CategoryEndpoint
 
         return Results.Ok(result);
     }
-
-    private static async Task<IResult> HandleGetAllCategoriesByUserAsync(ISender sender)
+    [Authorize]
+    private static async Task<IResult> HandleGetAllCategoriesByUserAsync(ISender sender, IUserContext userContext)
     {
-        var userId = MediaConstant.UserId;
+        //var userId = MediaConstant.UserId;
+        var userId = userContext.UserId;
         var result = await sender.Send(new GetAllCategoriesByUserQuery(userId));
         if (result.IsFailure)
             return HandlerFailure(result);

@@ -1,6 +1,8 @@
 ﻿using MediaService.Contract.Common.Constant.SeedData;
+using MediaService.Contract.Infrastructure.Services;
 using MediaService.Contract.Services.BookMark;
 using MediaService.Contract.Services.FavouriteCategory;
+using Microsoft.AspNetCore.Authorization;
 namespace MediaService.Presentation.Endpoints.V1;
 public static class FavouriteCategoryEndpoint
 {
@@ -17,10 +19,12 @@ public static class FavouriteCategoryEndpoint
         return builder;
     }
 
-    private static async Task<IResult> HandleUpdateFavouriteCategoryAsync(ISender sender,
+    [Authorize]
+    private static async Task<IResult> HandleUpdateFavouriteCategoryAsync(ISender sender, IUserContext userContext,
         [FromBody] List<string> categoryIds)
     {
-        var userId = MediaConstant.UserId;
+        //var userId = MediaConstant.UserId;
+        var userId = userContext.UserId;
         var result = await sender.Send(new UpdateFavouriteCategoryCommand(categoryIds, userId));
         if (result.IsFailure)
             return HandlerFailure(result);
@@ -28,9 +32,11 @@ public static class FavouriteCategoryEndpoint
         return Results.Ok(result);
     }
 
-    private static async Task<IResult> HandleGetAllPostsFromFavouriteCategoryAsync(ISender sender)
+    [Authorize]
+    private static async Task<IResult> HandleGetAllPostsFromFavouriteCategoryAsync(ISender sender, IUserContext userContext)
     {
-        var userId = MediaConstant.UserId;
+        //var userId = MediaConstant.UserId;
+        var userId = userContext.UserId;
         var result = await sender.Send(new GetAllPostsFromFavouriteCategoryQuery(userId));
         if (result.IsFailure)
             return HandlerFailure(result);

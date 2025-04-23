@@ -1,5 +1,7 @@
 ﻿using MediaService.Contract.Common.Constant.SeedData;
+using MediaService.Contract.Infrastructure.Services;
 using MediaService.Contract.Services.BookMark;
+using Microsoft.AspNetCore.Authorization;
 namespace MediaService.Presentation.Endpoints.V1;
 public static class BookMarkEndpoint
 {
@@ -17,29 +19,34 @@ public static class BookMarkEndpoint
 
         return builder;
     }
-
-    private static async Task<IResult> HandleUpdateBookMarkAsync(ISender sender,
+    [Authorize]
+    private static async Task<IResult> HandleUpdateBookMarkAsync(ISender sender, IUserContext userContext,
         [FromQuery] string postId)
     {
-        var userId = MediaConstant.UserId;
+        //var userId = MediaConstant.UserId;
+        var userId = userContext.UserId;
         var result = await sender.Send(new UpdateBookMarkCommand(postId, userId));
         if (result.IsFailure)
             return HandlerFailure(result);
 
         return Results.Ok(result);
     }
-    private static async Task<IResult> HandleRemoveAllPostsFromBookMarkAsync(ISender sender)
+    [Authorize]
+    private static async Task<IResult> HandleRemoveAllPostsFromBookMarkAsync(ISender sender, IUserContext userContext)
     {
-        var userId = MediaConstant.UserId;
+        //var userId = MediaConstant.UserId;
+        var userId = userContext.UserId;
         var result = await sender.Send(new RemoveAllPostsFromBookMarkCommand(userId));
         if (result.IsFailure)
             return HandlerFailure(result);
 
         return Results.Ok(result);
     }
-    private static async Task<IResult> HandleGetAllPostsFromBookMarkAsync(ISender sender)
+    [Authorize]
+    private static async Task<IResult> HandleGetAllPostsFromBookMarkAsync(ISender sender, IUserContext userContext)
     {
-        var userId = MediaConstant.UserId;
+        //var userId = MediaConstant.UserId;
+        var userId = userContext.UserId;
         var result = await sender.Send(new GetAllPostsFromBookMarkQuery(userId));
         if (result.IsFailure)
             return HandlerFailure(result);

@@ -40,11 +40,9 @@ public sealed class GetAllCategoriesQueryHandler : IQueryHandler<GetAllCategorie
 
     public IEnumerable<CategoryResponse> MapListCategoryToListCategoryResponse(IEnumerable<Domain.Models.Category> categories)
     {
-        var categoriesResponse = new List<CategoryResponse>();
-        categories.ForEach(c =>
+        return categories.Select(c =>
         {
-            categoriesResponse.Add(new CategoryResponse(c.Id.ToString(), c.Name, c.Description, c.Image.PublicUrl, c.CreatedDate.Value, false));
+            return new CategoryResponse(c.Id.ToString(), c.Name, c.Description, c.Image.PublicUrl, c.CreatedDate.Value, false);
         });
-        return categoriesResponse;
     }
 }
