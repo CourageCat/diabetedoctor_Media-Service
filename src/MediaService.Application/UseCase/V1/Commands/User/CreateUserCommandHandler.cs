@@ -13,7 +13,6 @@ public sealed class CreateUserCommandHandler : ICommandHandler<CreateUserCommand
 
     public async Task<Result> Handle(CreateUserCommand request, CancellationToken cancellationToken)
     {
-        // Convert request to User Model
         var userCreated = Domain.Models.User.Create(request.Id, request.FullName, request.PublicUrl);
         await _userRepository.CreateAsync(userCreated, cancellationToken);
         return Result.Success(new Success(UserMessage.CreateUserSuccessfully.GetMessage().Code, UserMessage.CreateUserSuccessfully.GetMessage().Message));

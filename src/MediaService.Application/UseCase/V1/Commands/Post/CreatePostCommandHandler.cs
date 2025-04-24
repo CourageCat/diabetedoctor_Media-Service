@@ -3,6 +3,7 @@ using MediaService.Contract.Services.Post;
 using MediaService.Domain.Abstractions.Repositories;
 using MediaService.Domain.ValueObjects;
 using MediatR;
+using MongoDB.Bson;
 
 namespace MediaService.Application.UseCase.V1.Commands.Post;
 public sealed class CreatePostCommandHandler : ICommandHandler<CreatePostCommand>
@@ -24,17 +25,12 @@ public sealed class CreatePostCommandHandler : ICommandHandler<CreatePostCommand
 
     public async Task<Result> Handle(CreatePostCommand request, CancellationToken cancellationToken)
     {
-        // Check Category existed
         var categoryFound = await _categoryRepository.FindSingleAsync(x => x.Id.ToString() == request.CategoryId, cancellationToken) ?? throw new CategoryException.CategoryNotFoundException();
-        // Check User existed
         var userFound = await _userRepository.FindSingleAsync(x => x.Id == request.UserId, cancellationToken) ?? throw new UserException.UserNotFoundException();
-        // Upload image to Media Service and get Url
         var imageUploaded = await _mediaService.UploadImageAsync(request.Image.Name, request.Image);
-        // Convert image DTO to Image Value Object
         var imageConverted = Image.Of(imageUploaded.PublicImageId, imageUploaded.ImageUrl);
-        // Convert all request data to blog model
-        var postAdded = Domain.Models.Post.Create(request.Title, request.Content, imageConverted, request.References, categoryFound.Id, userFound.Id);
-        // Create Blog
+        var postAddedId = ObjectId.GenerateNewId();
+        var postAdded = Domain.Models.Post.Create(postAddedId, request.Title, request.Content, imageConverted, request.References, categoryFound.Id, userFound.Id);
         await _postRepository.CreateAsync(postAdded, cancellationToken);
         // Send Event
         //await SendEventToKafka(postAdded, categoryFound);

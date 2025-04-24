@@ -20,10 +20,11 @@ public class Post : DomainEntity<ObjectId>
     [BsonElement("user_id"), BsonRepresentation(MongoDB.Bson.BsonType.String)]
     public string UserId { get; private set; }
 
-    public static Post Create(string title, string content, Image image, List<string>? references, ObjectId categoryId, string userId)
+    public static Post Create(ObjectId id, string title, string content, Image image, List<string>? references, ObjectId categoryId, string userId)
     {
         var post =  new Post
         {
+            Id = id,
             Title = title,
             Content = content,
             Image = image,

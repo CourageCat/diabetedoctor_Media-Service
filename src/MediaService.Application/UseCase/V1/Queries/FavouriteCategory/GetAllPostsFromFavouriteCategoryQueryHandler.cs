@@ -21,13 +21,9 @@ public sealed class GetAllPostsFromFavouriteCategoryQueryHandler : IQueryHandler
     }
     public async Task<Result<Success<IEnumerable<FavouriteCategoryResponse>>>> Handle(GetAllPostsFromFavouriteCategoryQuery request, CancellationToken cancellationToken)
     {
-        // Check User existed
         var userFound = await UserDbSet.Find(x => x.Id.ToString() == request.UserId).FirstOrDefaultAsync(cancellationToken) ?? throw new UserException.UserNotFoundException();
-        // Get all Categories with join query
         var favouriteCategories = await GetFavouriteCategoriesWithJoinQueryAsync(request.UserId, cancellationToken);
-        // Mapping List Bson Documents to List Favourite Categories Response
         var result = MapListBsonDocumentsToListFavouriteCategoriesResponse(favouriteCategories);
-        // Return Result
         return Result.Success(new Success<IEnumerable<FavouriteCategoryResponse>>(FavouriteCategoryMessage.GetAllPostsFromFavouriteCategorySuccessfully.GetMessage().Code, FavouriteCategoryMessage.GetAllPostsFromFavouriteCategorySuccessfully.GetMessage().Message, result));
     }
 

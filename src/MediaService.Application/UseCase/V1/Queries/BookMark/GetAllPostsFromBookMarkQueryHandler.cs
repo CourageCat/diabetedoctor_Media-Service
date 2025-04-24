@@ -23,17 +23,10 @@ public sealed class GetAllPostsFromBookMarkQueryHandler : IQueryHandler<GetAllPo
     }
 
     public async Task<Result<Success<IEnumerable<BookMarkResponse>>>> Handle(GetAllPostsFromBookMarkQuery request, CancellationToken cancellationToken)
-    {
-        // Check User existed
-        //var userFound = await UserDbSet.Find(x => x.Id == request.UserId).FirstOrDefaultAsync(cancellationToken) ?? throw new UserException.UserNotFoundException();
-
-        // Find all posts from bookmark of user with join query
+    {       
         var bookMarks = await GetBookMarksByUserIdWithJoinQueryAsync(request.UserId, cancellationToken);
-        // Map List Bson Documents to List BookMark Response
         var bookMarkResponses = MapListBsonDocumentsToListBookMarksResponse(bookMarks);
-        // Sort bookMark in CreatedDate DESC
         var result = bookMarkResponses.OrderByDescending(x => x.CreatedDate).ToList();
-        // Return Result
         return Result.Success(new Success<IEnumerable<BookMarkResponse>>(BookMarkMessage.GetAllPostsFromBookMarkSuccessfully.GetMessage().Code, BookMarkMessage.GetAllPostsFromBookMarkSuccessfully.GetMessage().Message, result));
     }
 

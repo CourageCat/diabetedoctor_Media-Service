@@ -22,11 +22,8 @@ public sealed class GetPostByIdQueryHandler : IQueryHandler<GetPostByIdQuery, Su
 
     public async Task<Result<Success<PostResponse>>> Handle(GetPostByIdQuery request, CancellationToken cancellationToken)
     {
-        // Check Post existed and join query
         var document = await GetPostWithFilterAndJoinQueryAsync(request.Id, cancellationToken) ?? throw new PostException.PostNotFoundException();
-        // Map BsonDocument to PostResponse
         var result = MapBsonDocumentToPostResponse(document);
-        // Mapping Post Model to Post Response
         return Result.Success(new Success<PostResponse>(PostMessage.GetPostByIdSuccessfully.GetMessage().Code, PostMessage.GetPostByIdSuccessfully.GetMessage().Message, result));
     }
 

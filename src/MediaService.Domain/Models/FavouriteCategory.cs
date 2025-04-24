@@ -11,10 +11,11 @@ public class FavouriteCategory : DomainEntity<ObjectId>
     [BsonElement("user_id"), BsonRepresentation(MongoDB.Bson.BsonType.String)]
     public string UserId { get; private set; }
 
-    public static FavouriteCategory Create(ObjectId categoryId, string userId)
+    public static FavouriteCategory Create(ObjectId id, ObjectId categoryId, string userId)
     {
         return new FavouriteCategory
         {
+            Id = id,
             CategoryId = categoryId,
             UserId = userId,
             CreatedDate = DateTime.Now,

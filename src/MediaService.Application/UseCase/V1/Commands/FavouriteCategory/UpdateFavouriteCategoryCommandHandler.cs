@@ -21,8 +21,6 @@ public sealed class UpdateFavouriteCategoryCommandHandler : ICommandHandler<Upda
 
     public async Task<Result> Handle(UpdateFavouriteCategoryCommand request, CancellationToken cancellationToken)
     {
-        // Check User existed
-        //var userFound = await _userRepository.FindSingleAsync(x => x.Id == request.UserId) ?? throw new UserException.UserNotFoundException();
         // Find the list of Categories in request that match the list of Categories in Category Collection
         var existedCategories = await _categoryRepository.FindListAsync(x => request.CategoryIds.Contains(x.Id.ToString()), cancellationToken);
         // Check if there are existed Category to Update then update, if not then do nothing
@@ -40,11 +38,8 @@ public sealed class UpdateFavouriteCategoryCommandHandler : ICommandHandler<Upda
 
     public async Task RemoveOldFavouriteCategoriesOfUserAsync(string userId, CancellationToken cancellationToken)
     {
-        // Find all categories from favourite category of user
         var categoriesFromFavourite = await _favouriteCategoryRepository.FindListAsync(x => x.UserId == userId, cancellationToken);
-        // Get all Ids from categories
         var ids = categoriesFromFavourite.Select(x => x.Id).ToList();
-        // Remove all categories from favourite categories of user
         await _favouriteCategoryRepository.DeleteManyAsync(ids, cancellationToken);
     }
     public async Task AddNewFavouriteCategoriesOfUserAsync(string userId, List<string> categoryIds, CancellationToken cancellationToken)
@@ -52,7 +47,8 @@ public sealed class UpdateFavouriteCategoryCommandHandler : ICommandHandler<Upda
         var favouriteCategoriesAdded = new List<Domain.Models.FavouriteCategory>();
         categoryIds.ForEach(categoryId =>
         {
-            favouriteCategoriesAdded.Add(Domain.Models.FavouriteCategory.Create(ObjectId.Parse(categoryId), userId));
+            var favouriteCategoryAddedId = ObjectId.GenerateNewId();
+            favouriteCategoriesAdded.Add(Domain.Models.FavouriteCategory.Create(favouriteCategoryAddedId, ObjectId.Parse(categoryId), userId));
         });
         await _favouriteCategoryRepository.CreateManyAsync(favouriteCategoriesAdded, cancellationToken);
     }

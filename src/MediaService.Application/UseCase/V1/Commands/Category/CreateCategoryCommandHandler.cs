@@ -3,6 +3,7 @@ using MediaService.Contract.Services.Category;
 using MediaService.Domain.Abstractions.Repositories;
 using MediaService.Domain.ValueObjects;
 using MediatR;
+using MongoDB.Bson;
 
 namespace MediaService.Application.UseCase.V1.Commands.Category;
 
@@ -27,13 +28,10 @@ public sealed class CreateCategoryCommandHandler : ICommandHandler<CreateCategor
         }
         // Upload image to Media Service and get Url
         var imageUploaded = await _mediaService.UploadImageAsync(request.Image.Name, request.Image);
-        // Convert image DTO to Image Value Object
         var imageConverted = Image.Of(imageUploaded.PublicImageId, imageUploaded.ImageUrl);
-        // Convert all request data to category model
-        var categoryAdded = MediaService.Domain.Models.Category.Create(request.Name, request.Description, imageConverted);
-        // Create Category
+        var categoryAddedId = ObjectId.GenerateNewId();
+        var categoryAdded = Domain.Models.Category.Create(categoryAddedId, request.Name, request.Description, imageConverted);
         await _categoryRepository.CreateAsync(categoryAdded, cancellationToken);
-        // Return Result
         return Result.Success(new Success(CategoryMessage.CreateCategorySuccessfully.GetMessage().Code, CategoryMessage.CreateCategorySuccessfully.GetMessage().Message));
     }
 }

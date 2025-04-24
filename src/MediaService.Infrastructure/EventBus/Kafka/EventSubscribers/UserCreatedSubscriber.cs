@@ -2,13 +2,13 @@
 using MediaService.Contract.Common.Constant.Event;
 using MediaService.Contract.EventBus.Events;
 namespace MediaService.Infrastructure.EventBus.Kafka.EventSubscribers;
-public class SystemUserCreatedSubscriber(
+public class UserCreatedSubscriber(
     ILogger<KafkaSubscriberBase> logger,
     IOptions<KafkaSetting> kafkaSetting,
     IntegrationEventFactory integrationEventFactory,
     IServiceScopeFactory serviceScopeFactory
 )
-    : KafkaSubscriberBase(logger, kafkaSetting, MediaConstant.UserTopic, MediaConstant.UserGroup)
+    : KafkaSubscriberBase(logger, kafkaSetting, MediaConstant.USER_TOPIC, MediaConstant.USER_GROUP)
 {
     protected override async Task ProcessMessageAsync(EventEnvelope messageValue, CancellationToken stoppingToken)
     {

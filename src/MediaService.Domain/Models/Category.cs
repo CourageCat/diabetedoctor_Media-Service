@@ -13,18 +13,6 @@ public class Category : DomainEntity<ObjectId>
     public string Description { get; private set; } = default!;
     [BsonElement("image")]
     public ValueObjects.Image Image { get; private set; } = default!;
-    public static Category Create(string name, string description, Image image)
-    {
-        return new Category
-        {
-            Name = name,
-            Description = description,
-            Image = image,
-            CreatedDate = DateTime.Now,
-            ModifiedDate = DateTime.Now,
-            IsDeleted = false
-        };
-    }
 
     public static Category Create(ObjectId id, string name, string description, Image image)
     {

@@ -24,23 +24,19 @@ public sealed class GetAllPostsQueryHandler : IQueryHandler<GetAllPostsQuery, Su
 
     public async Task<Result<Success<PagedResult<PostResponse>>>> Handle(GetAllPostsQuery request, CancellationToken cancellationToken)
     {
-        // Get Filter Expression from request
         var filter = request.FilterParams;
         var filterExpression = GetExpressionFilter(filter);
-        // Filter posts and join query
-        var postsAfterFilter = await GetPostsWithFilterAndJoinQueryAsync(filterExpression, cancellationToken);
-        // Map BsonDocument to PostResponse
-        var postsAfterMapping = MapListBsonDocumentsToListPostResponses(postsAfterFilter);
-        // Sorting posts
-        var postsAfterSorted = SortingPosts(postsAfterMapping, request.SortType, request.IsSortASC);
-        // Paging posts
-        var postsAfterPaging = PagingPosts(postsAfterSorted, request.PageIndex, request.PageSize);
-        // Count TotalCount
-        var totalCount = postsAfterMapping.Count();
 
-        // Count TotalPages
+        var postsAfterFilter = await GetPostsWithFilterAndJoinQueryAsync(filterExpression, cancellationToken);
+
+        var postsAfterMapping = MapListBsonDocumentsToListPostResponses(postsAfterFilter);
+
+        var postsAfterSorted = SortingPosts(postsAfterMapping, request.SortType, request.IsSortASC);
+
+        var postsAfterPaging = PagingPosts(postsAfterSorted, request.PageIndex, request.PageSize);
+        var totalCount = postsAfterMapping.Count();
         var totalPages = Math.Ceiling(totalCount / (double)request.PageSize);
-        // Return result
+
         var result = new PagedResult<PostResponse>(postsAfterPaging.ToList(), request.PageIndex, request.PageSize, totalCount, totalPages);
         return Result.Success(new Success<PagedResult<PostResponse>>(PostMessage.GetAllPostsSuccessfully.GetMessage().Code, PostMessage.GetAllPostsSuccessfully.GetMessage().Message, result));
     }

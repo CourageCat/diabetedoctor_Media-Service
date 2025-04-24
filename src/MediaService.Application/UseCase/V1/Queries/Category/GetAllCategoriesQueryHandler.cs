@@ -20,7 +20,6 @@ public sealed class GetAllCategoriesQueryHandler : IQueryHandler<GetAllCategorie
 
     public async Task<Result<Success<IEnumerable<CategoryResponse>>>> Handle(GetAllCategoriesQuery request, CancellationToken cancellationToken)
     {
-        // Find All Categories
         var categories = await DbSet
         .Find(Builders<Domain.Models.Category>.Filter.Empty)
         .Project<Domain.Models.Category>(Builders<Domain.Models.Category>.Projection
@@ -30,11 +29,8 @@ public sealed class GetAllCategoriesQueryHandler : IQueryHandler<GetAllCategorie
         .Include(c => c.CreatedDate))
         .ToListAsync(cancellationToken);
 
-        // Sorting result (DESC in CreatedDate)
         var categorySorted = categories.OrderByDescending(x => x.CreatedDate);
-        // Mapping List Categories Model to List Categories Response
         var result = MapListCategoryToListCategoryResponse(categories);
-        // Return Result
         return Result.Success(new Success<IEnumerable<CategoryResponse>>(CategoryMessage.GetAllCategoriesSuccessfully.GetMessage().Code, CategoryMessage.GetAllCategoriesSuccessfully.GetMessage().Message, result));
     }
 

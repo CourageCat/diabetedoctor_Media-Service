@@ -19,12 +19,9 @@ public sealed class GetCategoryByIdQueryHandler : IQueryHandler<GetCategoryByIdQ
 
     public async Task<Result<Success<CategoryResponse>>> Handle(GetCategoryByIdQuery request, CancellationToken cancellationToken)
     {
-        // Check Category existed
         var objectId = ObjectId.Parse(request.Id);
         var categoryFound = await DbSet.Find(Builders<Domain.Models.Category>.Filter.Eq(c => c.Id, objectId)).FirstOrDefaultAsync(cancellationToken) ?? throw new CategoryException.CategoryNotFoundException();
-        // Map Category Model to Category Response
         var result = MapCategoryToCategoryResponse(categoryFound);
-        // Return Result
         return Result.Success(new Success<CategoryResponse>(CategoryMessage.GetCategoryByIdSuccessfully.GetMessage().Code, CategoryMessage.GetCategoryByIdSuccessfully.GetMessage().Message, result));
     }
 

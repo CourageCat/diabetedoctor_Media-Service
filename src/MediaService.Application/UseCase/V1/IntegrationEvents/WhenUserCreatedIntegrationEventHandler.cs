@@ -6,7 +6,7 @@ using MediatR;
 
 namespace MediaService.Application.UseCase.V1.IntegrationEvents;
 
-public class WhenSystemUserCreatedIntegrationEventHandler
+public class WhenUserCreatedIntegrationEventHandler
     (ISender sender)
     : IIntegrationEventHandler<UserCreatedIntegrationEvent>
 {

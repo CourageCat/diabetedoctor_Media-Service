@@ -21,9 +21,6 @@ public sealed class GetAllCategoriesByUserQueryHandler : IQueryHandler<GetAllCat
     }
     public async Task<Result<Success<IEnumerable<CategoryResponse>>>> Handle(GetAllCategoriesByUserQuery request, CancellationToken cancellationToken)
     {
-        // Check User existed
-        //var userFound = await UserDbSet.Find(x => x.Id == request.UserId).FirstOrDefaultAsync(cancellationToken) ?? throw new UserException.UserNotFoundException();
-        // Find all Categories with join query
         var categoriesFound = await GetAllCategoriesWithJoinAsync(request.UserId, cancellationToken);
         var result = MapListBsonDocumentsToListCategoryResponses(categoriesFound);
         return Result.Success(new Success<IEnumerable<CategoryResponse>>(CategoryMessage.GetAllCategoriesSuccessfully.GetMessage().Code, CategoryMessage.GetAllCategoriesSuccessfully.GetMessage().Message, result));

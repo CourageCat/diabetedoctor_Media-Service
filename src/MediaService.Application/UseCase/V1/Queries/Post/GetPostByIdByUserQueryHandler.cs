@@ -23,11 +23,8 @@ public sealed class GetPostByIdByUserQueryHandler : IQueryHandler<GetPostByIdByU
 
     public async Task<Result<Success<PostResponse>>> Handle(GetPostByIdByUserQuery request, CancellationToken cancellationToken)
     {
-        // Check Post existed and join query
         var document = await GetPostWithFilterAndJoinQueryAsync(request.Id, request.UserId, cancellationToken) ?? throw new PostException.PostNotFoundException();
-        // Map BsonDocument to PostResponse
         var result = MapBsonDocumentToPostResponse(document);
-        // Mapping Post Model to Post Response
         return Result.Success(new Success<PostResponse>(PostMessage.GetPostByIdSuccessfully.GetMessage().Code, PostMessage.GetPostByIdSuccessfully.GetMessage().Message, result));
     }
 

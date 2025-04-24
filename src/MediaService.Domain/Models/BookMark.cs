@@ -11,10 +11,11 @@ public class BookMark : DomainEntity<ObjectId>
     [BsonElement("user_id"), BsonRepresentation(MongoDB.Bson.BsonType.String)]
     public string UserId { get; private set; }
 
-    public static BookMark Create(ObjectId postId, string userId)
+    public static BookMark Create(ObjectId id, ObjectId postId, string userId)
     {
         return new BookMark
         {
+            Id = id,
             PostId = postId,
             UserId = userId,
             CreatedDate = DateTime.Now,

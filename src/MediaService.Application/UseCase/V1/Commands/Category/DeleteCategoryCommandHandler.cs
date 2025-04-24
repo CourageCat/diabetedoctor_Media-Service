@@ -18,13 +18,9 @@ public sealed class DeleteCategoryCommandHandler : ICommandHandler<DeleteCategor
 
     public async Task<Result> Handle(DeleteCategoryCommand request, CancellationToken cancellationToken)
     {
-        // Check Category existed
         var categoryFound = await _categoryRepository.FindSingleAsync(x => x.Id.ToString() == request.Id, cancellationToken) ?? throw new CategoryException.CategoryNotFoundException();
-        // Remove image in Media Service
         await _mediaService.DeleteFileAsync(categoryFound.Image.PublicId);
-        // Remove Category
         await _categoryRepository.DeleteAsync(ObjectId.Parse(request.Id), cancellationToken);
-        // Return Result
         return Result.Success(new Success(CategoryMessage.DeleteCategorySuccessfully.GetMessage().Code, CategoryMessage.DeleteCategorySuccessfully.GetMessage().Message));
     }
 }
