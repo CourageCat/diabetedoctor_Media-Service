@@ -1,3 +1,4 @@
+using MediaService.Domain.Abstractions;
 using MediaService.Domain.Abstractions.Repositories;
 using MediaService.Domain.Models;
 using MediaService.Persistence;
@@ -8,7 +9,7 @@ namespace MediaService.Persistence.DependencyInjection.Extensions;
 
 public static class ServiceCollectionExtensions
 {
-    public static void AddDatabaseConfiguration(this IServiceCollection services, IConfiguration configuration)
+    private static void AddDatabaseConfiguration(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddSingleton<MongoDbContext>();
     }
@@ -17,6 +18,7 @@ public static class ServiceCollectionExtensions
     {
         builder.Services.AddDatabaseConfiguration(builder.Configuration);
         builder.Services
+            .AddScoped(typeof(IUnitOfWork), typeof(UnitOfWork))
             .AddScoped(typeof(IRepositoryBase<>), typeof(RepositoryBase<>))
             .AddScoped(typeof(ICategoryRepository), typeof(CategoryRepository))
             .AddScoped(typeof(IPostRepository), typeof(PostRepository))

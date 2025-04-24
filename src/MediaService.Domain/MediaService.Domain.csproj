@@ -7,7 +7,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="MongoDB.Bson" Version="3.2.0" />
+    <ProjectReference Include="..\MediaService.Contract\MediaService.Contract.csproj" />
   </ItemGroup>
 
 </Project>
