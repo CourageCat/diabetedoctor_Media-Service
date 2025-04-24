@@ -10,7 +10,7 @@ public static class UserEndpoint
         var group = builder.MapGroup(BaseUrl).HasApiVersion(1);
         group.DisableAntiforgery();
 
-        group.MapPost("create-user", HandleCreatePostAsync);
+        group.MapPost("", HandleCreatePostAsync);
 
         return builder;
     }

@@ -23,7 +23,6 @@ public static class FavouriteCategoryEndpoint
     private static async Task<IResult> HandleUpdateFavouriteCategoryAsync(ISender sender, IUserContext userContext,
         [FromBody] List<string> categoryIds)
     {
-        //var userId = MediaConstant.UserId;
         var userId = userContext.UserId;
         var result = await sender.Send(new UpdateFavouriteCategoryCommand(categoryIds, userId));
         if (result.IsFailure)
@@ -35,7 +34,6 @@ public static class FavouriteCategoryEndpoint
     [Authorize]
     private static async Task<IResult> HandleGetAllPostsFromFavouriteCategoryAsync(ISender sender, IUserContext userContext)
     {
-        //var userId = MediaConstant.UserId;
         var userId = userContext.UserId;
         var result = await sender.Send(new GetAllPostsFromFavouriteCategoryQuery(userId));
         if (result.IsFailure)

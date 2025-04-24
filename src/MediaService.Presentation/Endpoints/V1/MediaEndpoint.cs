@@ -10,7 +10,7 @@ public static class MediaEndpoint
         var group = builder.MapGroup(BaseUrl).HasApiVersion(1);
         group.DisableAntiforgery();
 
-        group.MapPost("upload-images", HandleUploadImagesAsync);
+        group.MapPost("", HandleUploadImagesAsync);
 
         return builder;
     }

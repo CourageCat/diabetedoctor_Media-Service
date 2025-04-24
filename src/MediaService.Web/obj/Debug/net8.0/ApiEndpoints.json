@@ -246,7 +246,7 @@
   {
     "ContainingType": "MediaService.Presentation.Endpoints.V1.MediaEndpoint",
     "Method": "HandleUploadImagesAsync",
-    "RelativePath": "api/v1/medias/upload-images",
+    "RelativePath": "api/v1/medias/",
     "HttpMethod": "POST",
     "IsController": false,
     "Order": 0,
@@ -324,27 +324,27 @@
       {
         "Name": "PageIndex",
         "Type": "System.Int32",
-        "IsRequired": false
+        "IsRequired": true
       },
       {
         "Name": "PageSize",
         "Type": "System.Int32",
-        "IsRequired": false
+        "IsRequired": true
       },
       {
         "Name": "SortType",
         "Type": "System.String",
-        "IsRequired": false
+        "IsRequired": true
       },
       {
         "Name": "IsSortASC",
         "Type": "System.Boolean",
-        "IsRequired": false
+        "IsRequired": true
       },
       {
         "Name": "SelectedColumns",
         "Type": "System.String[]",
-        "IsRequired": false
+        "IsRequired": true
       }
     ],
     "ReturnTypes": [
@@ -439,27 +439,27 @@
       {
         "Name": "PageIndex",
         "Type": "System.Int32",
-        "IsRequired": false
+        "IsRequired": true
       },
       {
         "Name": "PageSize",
         "Type": "System.Int32",
-        "IsRequired": false
+        "IsRequired": true
       },
       {
         "Name": "SortType",
         "Type": "System.String",
-        "IsRequired": false
+        "IsRequired": true
       },
       {
         "Name": "IsSortASC",
         "Type": "System.Boolean",
-        "IsRequired": false
+        "IsRequired": true
       },
       {
         "Name": "SelectedColumns",
         "Type": "System.String[]",
-        "IsRequired": false
+        "IsRequired": true
       }
     ],
     "ReturnTypes": [
@@ -476,7 +476,7 @@
   {
     "ContainingType": "MediaService.Presentation.Endpoints.V1.UserEndpoint",
     "Method": "HandleCreatePostAsync",
-    "RelativePath": "api/v1/users/create-user",
+    "RelativePath": "api/v1/users/",
     "HttpMethod": "POST",
     "IsController": false,
     "Order": 0,

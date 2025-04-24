@@ -23,7 +23,6 @@ public static class BookMarkEndpoint
     private static async Task<IResult> HandleUpdateBookMarkAsync(ISender sender, IUserContext userContext,
         [FromQuery] string postId)
     {
-        //var userId = MediaConstant.UserId;
         var userId = userContext.UserId;
         var result = await sender.Send(new UpdateBookMarkCommand(postId, userId));
         if (result.IsFailure)
@@ -34,7 +33,6 @@ public static class BookMarkEndpoint
     [Authorize]
     private static async Task<IResult> HandleRemoveAllPostsFromBookMarkAsync(ISender sender, IUserContext userContext)
     {
-        //var userId = MediaConstant.UserId;
         var userId = userContext.UserId;
         var result = await sender.Send(new RemoveAllPostsFromBookMarkCommand(userId));
         if (result.IsFailure)
@@ -45,7 +43,6 @@ public static class BookMarkEndpoint
     [Authorize]
     private static async Task<IResult> HandleGetAllPostsFromBookMarkAsync(ISender sender, IUserContext userContext)
     {
-        //var userId = MediaConstant.UserId;
         var userId = userContext.UserId;
         var result = await sender.Send(new GetAllPostsFromBookMarkQuery(userId));
         if (result.IsFailure)

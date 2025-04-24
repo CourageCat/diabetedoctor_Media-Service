@@ -73,7 +73,6 @@ public static class CategoryEndpoint
     [Authorize]
     private static async Task<IResult> HandleGetAllCategoriesByUserAsync(ISender sender, IUserContext userContext)
     {
-        //var userId = MediaConstant.UserId;
         var userId = userContext.UserId;
         var result = await sender.Send(new GetAllCategoriesByUserQuery(userId));
         if (result.IsFailure)

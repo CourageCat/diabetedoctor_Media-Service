@@ -32,7 +32,6 @@ public static class PostEndpoint
     private static async Task<IResult> HandleCreatePostAsync(ISender sender, IUserContext userContext,
         [FromForm] CreatePostRequestDTO request)
     {
-        //var userId = MediaConstant.UserId;
         var userId = userContext.UserId;
         var createCommand = new CreatePostCommand(request.Title, request.Content, request.Image, request.References, request.CategoryId, userId);
         var result = await sender.Send(createCommand);
@@ -73,7 +72,6 @@ public static class PostEndpoint
     [FromQuery] bool IsSortASC = false,
     [FromQuery] string[] SelectedColumns = null)
     {
-        //var userBookMarkedId = MediaConstant.UserId;
         var userBookMarkedId = userContext.UserId;
         var filterParams = new PostFilter(request.Title, request.Content, request.CategoryId, request.UserCreatedId, userBookMarkedId);
         var result = await sender.Send(new GetAllPostsByUserQuery(PageIndex, PageSize, filterParams, SortType, IsSortASC, SelectedColumns));
@@ -86,7 +84,6 @@ public static class PostEndpoint
     [Authorize]
     private static async Task<IResult> HandleGetPostByIdByUserAsync(ISender sender, IUserContext userContext, [FromRoute] string Id)
     {
-        //var userId = MediaConstant.UserId;
         var userId = userContext.UserId;
         var result = await sender.Send(new GetPostByIdByUserQuery(Id, userId));
         if (result.IsFailure)

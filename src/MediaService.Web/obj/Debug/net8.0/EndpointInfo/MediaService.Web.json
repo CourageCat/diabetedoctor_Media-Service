@@ -198,7 +198,7 @@
         }
       }
     },
-    "/api/v1/medias/upload-images": {
+    "/api/v1/medias": {
       "post": {
         "tags": [
           "medias"
@@ -285,40 +285,41 @@
           {
             "name": "PageIndex",
             "in": "query",
+            "required": true,
             "schema": {
               "type": "integer",
-              "format": "int32",
-              "default": 1
+              "format": "int32"
             }
           },
           {
             "name": "PageSize",
             "in": "query",
+            "required": true,
             "schema": {
               "type": "integer",
-              "format": "int32",
-              "default": 10
+              "format": "int32"
             }
           },
           {
             "name": "SortType",
             "in": "query",
+            "required": true,
             "schema": {
-              "type": "string",
-              "default": "CreatedDate"
+              "type": "string"
             }
           },
           {
             "name": "IsSortASC",
             "in": "query",
+            "required": true,
             "schema": {
-              "type": "boolean",
-              "default": false
+              "type": "boolean"
             }
           },
           {
             "name": "SelectedColumns",
             "in": "query",
+            "required": true,
             "schema": {
               "type": "array",
               "items": {
@@ -393,40 +394,41 @@
           {
             "name": "PageIndex",
             "in": "query",
+            "required": true,
             "schema": {
               "type": "integer",
-              "format": "int32",
-              "default": 1
+              "format": "int32"
             }
           },
           {
             "name": "PageSize",
             "in": "query",
+            "required": true,
             "schema": {
               "type": "integer",
-              "format": "int32",
-              "default": 10
+              "format": "int32"
             }
           },
           {
             "name": "SortType",
             "in": "query",
+            "required": true,
             "schema": {
-              "type": "string",
-              "default": "CreatedDate"
+              "type": "string"
             }
           },
           {
             "name": "IsSortASC",
             "in": "query",
+            "required": true,
             "schema": {
-              "type": "boolean",
-              "default": false
+              "type": "boolean"
             }
           },
           {
             "name": "SelectedColumns",
             "in": "query",
+            "required": true,
             "schema": {
               "type": "array",
               "items": {
@@ -464,7 +466,7 @@
         }
       }
     },
-    "/api/v1/users/create-user": {
+    "/api/v1/users": {
       "post": {
         "tags": [
           "users"
