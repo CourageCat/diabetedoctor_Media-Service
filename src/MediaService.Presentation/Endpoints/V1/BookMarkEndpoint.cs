@@ -13,9 +13,9 @@ public static class BookMarkEndpoint
         var group = builder.MapGroup(BaseUrl).HasApiVersion(1);
         group.DisableAntiforgery();
 
-        group.MapPost("update-bookmark", HandleUpdateBookMarkAsync);
-        group.MapDelete("remove-all-from-bookmark", HandleRemoveAllPostsFromBookMarkAsync);
-        group.MapGet("get-all-posts-from-bookmark", HandleGetAllPostsFromBookMarkAsync);
+        group.MapPost("", HandleUpdateBookMarkAsync);
+        group.MapDelete("", HandleRemoveAllPostsFromBookMarkAsync);
+        group.MapGet("", HandleGetAllPostsFromBookMarkAsync);
 
         return builder;
     }

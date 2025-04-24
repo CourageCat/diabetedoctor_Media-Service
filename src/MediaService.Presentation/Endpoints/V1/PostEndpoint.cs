@@ -17,11 +17,11 @@ public static class PostEndpoint
         var group = builder.MapGroup(BaseUrl).HasApiVersion(1);
         group.DisableAntiforgery();
 
-        group.MapPost("create-post", HandleCreatePostAsync);
-        group.MapGet("get-all-posts", HandleGetAllPostsAsync);
-        group.MapGet("get-post-by-id", HandleGetPostByIdAsync);
-        group.MapGet("get-all-posts-by-user", HandleGetAllPostsByUserAsync);
-        group.MapGet("get-post-by-id-by-user", HandleGetPostByIdByUserAsync);
+        group.MapPost("", HandleCreatePostAsync);
+        group.MapGet("", HandleGetAllPostsAsync);
+        group.MapGet("{id}", HandleGetPostByIdAsync);
+        group.MapGet("/by-user", HandleGetAllPostsByUserAsync);
+        group.MapGet("{id}/by-user", HandleGetPostByIdByUserAsync);
         //group.MapDelete("delete-post", HandleDeleteCategoryAsync);
         //group.MapPut("update-post", HandleUpdateCategoryAsync);
 
@@ -56,7 +56,7 @@ public static class PostEndpoint
         return Results.Ok(result);
     }
 
-    private static async Task<IResult> HandleGetPostByIdAsync(ISender sender, [FromQuery] string Id)
+    private static async Task<IResult> HandleGetPostByIdAsync(ISender sender, [FromRoute] string Id)
     {
         var result = await sender.Send(new GetPostByIdQuery(Id));
         if (result.IsFailure)
@@ -84,7 +84,7 @@ public static class PostEndpoint
     }
 
     [Authorize]
-    private static async Task<IResult> HandleGetPostByIdByUserAsync(ISender sender, IUserContext userContext, [FromQuery] string Id)
+    private static async Task<IResult> HandleGetPostByIdByUserAsync(ISender sender, IUserContext userContext, [FromRoute] string Id)
     {
         //var userId = MediaConstant.UserId;
         var userId = userContext.UserId;

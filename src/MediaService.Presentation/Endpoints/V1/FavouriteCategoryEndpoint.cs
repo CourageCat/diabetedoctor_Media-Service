@@ -14,8 +14,8 @@ public static class FavouriteCategoryEndpoint
         var group = builder.MapGroup(BaseUrl).HasApiVersion(1);
         group.DisableAntiforgery();
 
-        group.MapPost("update-favourite-category", HandleUpdateFavouriteCategoryAsync);
-        group.MapGet("get-all-posts-from-favourite-category", HandleGetAllPostsFromFavouriteCategoryAsync);
+        group.MapPost("", HandleUpdateFavouriteCategoryAsync);
+        group.MapGet("", HandleGetAllPostsFromFavouriteCategoryAsync);
         return builder;
     }
 

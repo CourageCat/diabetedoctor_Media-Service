@@ -17,7 +17,7 @@
         }
       }
     },
-    "/api/v1/bookmarks/update-bookmark": {
+    "/api/v1/bookmarks": {
       "post": {
         "tags": [
           "bookmarks"
@@ -37,9 +37,7 @@
             "description": "OK"
           }
         }
-      }
-    },
-    "/api/v1/bookmarks/remove-all-from-bookmark": {
+      },
       "delete": {
         "tags": [
           "bookmarks"
@@ -49,9 +47,7 @@
             "description": "OK"
           }
         }
-      }
-    },
-    "/api/v1/bookmarks/get-all-posts-from-bookmark": {
+      },
       "get": {
         "tags": [
           "bookmarks"
@@ -63,7 +59,7 @@
         }
       }
     },
-    "/api/v1/categories/create-category": {
+    "/api/v1/categories": {
       "post": {
         "tags": [
           "categories"
@@ -87,9 +83,7 @@
             "description": "OK"
           }
         }
-      }
-    },
-    "/api/v1/categories/get-all-categories": {
+      },
       "get": {
         "tags": [
           "categories"
@@ -99,31 +93,7 @@
             "description": "OK"
           }
         }
-      }
-    },
-    "/api/v1/categories/get-category-by-id": {
-      "get": {
-        "tags": [
-          "categories"
-        ],
-        "parameters": [
-          {
-            "name": "Id",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
-    "/api/v1/categories/update-category": {
+      },
       "put": {
         "tags": [
           "categories"
@@ -159,7 +129,29 @@
         }
       }
     },
-    "/api/v1/categories/get-all-categories-by-user": {
+    "/api/v1/categories/{id}": {
+      "get": {
+        "tags": [
+          "categories"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/categories/by-user": {
       "get": {
         "tags": [
           "categories"
@@ -171,7 +163,7 @@
         }
       }
     },
-    "/api/v1/favourite_categories/update-favourite-category": {
+    "/api/v1/favourite_categories": {
       "post": {
         "tags": [
           "favourite_categories"
@@ -194,9 +186,7 @@
             "description": "OK"
           }
         }
-      }
-    },
-    "/api/v1/favourite_categories/get-all-posts-from-favourite-category": {
+      },
       "get": {
         "tags": [
           "favourite_categories"
@@ -234,7 +224,7 @@
         }
       }
     },
-    "/api/v1/posts/create-post": {
+    "/api/v1/posts": {
       "post": {
         "tags": [
           "posts"
@@ -258,9 +248,7 @@
             "description": "OK"
           }
         }
-      }
-    },
-    "/api/v1/posts/get-all-posts": {
+      },
       "get": {
         "tags": [
           "posts"
@@ -346,15 +334,15 @@
         }
       }
     },
-    "/api/v1/posts/get-post-by-id": {
+    "/api/v1/posts/{id}": {
       "get": {
         "tags": [
           "posts"
         ],
         "parameters": [
           {
-            "name": "Id",
-            "in": "query",
+            "name": "id",
+            "in": "path",
             "required": true,
             "schema": {
               "type": "string"
@@ -368,7 +356,7 @@
         }
       }
     },
-    "/api/v1/posts/get-all-posts-by-user": {
+    "/api/v1/posts/by-user": {
       "get": {
         "tags": [
           "posts"
@@ -454,15 +442,15 @@
         }
       }
     },
-    "/api/v1/posts/get-post-by-id-by-user": {
+    "/api/v1/posts/{id}/by-user": {
       "get": {
         "tags": [
           "posts"
         ],
         "parameters": [
           {
-            "name": "Id",
-            "in": "query",
+            "name": "id",
+            "in": "path",
             "required": true,
             "schema": {
               "type": "string"

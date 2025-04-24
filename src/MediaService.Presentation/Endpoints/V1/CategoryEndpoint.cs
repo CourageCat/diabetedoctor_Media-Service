@@ -14,12 +14,12 @@ public static class CategoryEndpoint
         var group = builder.MapGroup(BaseUrl).HasApiVersion(1);
         group.DisableAntiforgery();
 
-        group.MapPost("create-category", HandleCreateCategoryAsync);
-        group.MapGet("get-all-categories", HandleGetAllCategoriesAsync);
-        group.MapGet("get-category-by-id", HandleGetCategoryByIdAsync);
+        group.MapPost("", HandleCreateCategoryAsync);
+        group.MapGet("", HandleGetAllCategoriesAsync);
+        group.MapGet("{id}", HandleGetCategoryByIdAsync);
         //group.MapDelete("delete-category", HandleDeleteCategoryAsync);
-        group.MapPut("update-category", HandleUpdateCategoryAsync);
-        group.MapGet("get-all-categories-by-user", HandleGetAllCategoriesByUserAsync);
+        group.MapPut("", HandleUpdateCategoryAsync);
+        group.MapGet("/by-user", HandleGetAllCategoriesByUserAsync);
 
 
         return builder;
@@ -43,7 +43,7 @@ public static class CategoryEndpoint
         return Results.Ok(result);
     }
 
-    private static async Task<IResult> HandleGetCategoryByIdAsync(ISender sender, [FromQuery] string Id)
+    private static async Task<IResult> HandleGetCategoryByIdAsync(ISender sender, [FromRoute] string Id)
     {
         var result = await sender.Send(new GetCategoryByIdQuery(Id));
         if (result.IsFailure)
