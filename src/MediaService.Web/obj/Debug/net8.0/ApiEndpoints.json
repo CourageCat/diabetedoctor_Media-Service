@@ -324,27 +324,27 @@
       {
         "Name": "PageIndex",
         "Type": "System.Int32",
-        "IsRequired": true
+        "IsRequired": false
       },
       {
         "Name": "PageSize",
         "Type": "System.Int32",
-        "IsRequired": true
+        "IsRequired": false
       },
       {
         "Name": "SortType",
         "Type": "System.String",
-        "IsRequired": true
+        "IsRequired": false
       },
       {
         "Name": "IsSortASC",
         "Type": "System.Boolean",
-        "IsRequired": true
+        "IsRequired": false
       },
       {
         "Name": "SelectedColumns",
         "Type": "System.String[]",
-        "IsRequired": true
+        "IsRequired": false
       }
     ],
     "ReturnTypes": [
@@ -439,27 +439,27 @@
       {
         "Name": "PageIndex",
         "Type": "System.Int32",
-        "IsRequired": true
+        "IsRequired": false
       },
       {
         "Name": "PageSize",
         "Type": "System.Int32",
-        "IsRequired": true
+        "IsRequired": false
       },
       {
         "Name": "SortType",
         "Type": "System.String",
-        "IsRequired": true
+        "IsRequired": false
       },
       {
         "Name": "IsSortASC",
         "Type": "System.Boolean",
-        "IsRequired": true
+        "IsRequired": false
       },
       {
         "Name": "SelectedColumns",
         "Type": "System.String[]",
-        "IsRequired": true
+        "IsRequired": false
       }
     ],
     "ReturnTypes": [

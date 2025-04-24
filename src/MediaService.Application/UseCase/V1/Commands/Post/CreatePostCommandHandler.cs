@@ -33,27 +33,15 @@ public sealed class CreatePostCommandHandler : ICommandHandler<CreatePostCommand
         var postAdded = Domain.Models.Post.Create(postAddedId, request.Title, request.Content, imageConverted, request.References, categoryFound.Id, userFound.Id);
         await _postRepository.CreateAsync(postAdded, cancellationToken);
         // Send Event
-        //await SendEventToKafka(postAdded, categoryFound);
+        await SendEventToKafka(postAdded, categoryFound, userFound);
         // Return Result
         return Result.Success(new Success(PostMessage.CreatePostSuccessfully.GetMessage().Code, PostMessage.CreatePostSuccessfully.GetMessage().Message));
     }
 
-    //public async Task SendEventToKafka(Domain.Models.Post postModel, Domain.Models.Category categoryModel)
-    //{
-    //    // Send Event
-    //    var categoryDTO = new CategoryDTO
-    //    {
-    //        Id = categoryModel.Id.ToString(),
-    //        Name = categoryModel.Name,
-    //        PublicUrl = categoryModel.Image.PublicUrl
-    //    };
-    //    var userDTO = new UserDTO
-    //    {
-    //        Id = postModel.UserId,
-    //        FullName = postModel.User.FullName,
-    //        PublicUrl = postModel.Image.PublicUrl
-    //    };
-    //    var postCreatedEvent = new PostCreatedEvent(postModel.Id.ToString(), postModel.Title, postModel.Image.PublicUrl, postModel.CreatedDate.Value, categoryDTO, userDTO);
-    //    await _publisher.Publish(postCreatedEvent);
-    //}
+    public async Task SendEventToKafka(Domain.Models.Post postModel, Domain.Models.Category categoryModel, Domain.Models.User userModel)
+    {
+        // Send Event
+        var postCreatedEvent = new PostCreatedEvent(postModel.Id.ToString(), postModel.Title, postModel.Image.PublicUrl, postModel.CreatedDate, categoryModel.Id.ToString(), categoryModel.Name, categoryModel.Image.PublicUrl, userModel.Id, userModel.FullName, userModel.PublicUrl);
+        await _publisher.Publish(postCreatedEvent);
+    }
 }

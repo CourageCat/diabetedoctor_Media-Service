@@ -285,41 +285,40 @@
           {
             "name": "PageIndex",
             "in": "query",
-            "required": true,
             "schema": {
               "type": "integer",
-              "format": "int32"
+              "format": "int32",
+              "default": 1
             }
           },
           {
             "name": "PageSize",
             "in": "query",
-            "required": true,
             "schema": {
               "type": "integer",
-              "format": "int32"
+              "format": "int32",
+              "default": 10
             }
           },
           {
             "name": "SortType",
             "in": "query",
-            "required": true,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "default": "CreatedDate"
             }
           },
           {
             "name": "IsSortASC",
             "in": "query",
-            "required": true,
             "schema": {
-              "type": "boolean"
+              "type": "boolean",
+              "default": false
             }
           },
           {
             "name": "SelectedColumns",
             "in": "query",
-            "required": true,
             "schema": {
               "type": "array",
               "items": {
@@ -394,41 +393,40 @@
           {
             "name": "PageIndex",
             "in": "query",
-            "required": true,
             "schema": {
               "type": "integer",
-              "format": "int32"
+              "format": "int32",
+              "default": 1
             }
           },
           {
             "name": "PageSize",
             "in": "query",
-            "required": true,
             "schema": {
               "type": "integer",
-              "format": "int32"
+              "format": "int32",
+              "default": 10
             }
           },
           {
             "name": "SortType",
             "in": "query",
-            "required": true,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "default": "CreatedDate"
             }
           },
           {
             "name": "IsSortASC",
             "in": "query",
-            "required": true,
             "schema": {
-              "type": "boolean"
+              "type": "boolean",
+              "default": false
             }
           },
           {
             "name": "SelectedColumns",
             "in": "query",
-            "required": true,
             "schema": {
               "type": "array",
               "items": {
