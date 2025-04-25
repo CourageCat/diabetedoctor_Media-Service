@@ -15,7 +15,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Swashbuckle.AspNetCore" Version="6.6.2" />
 	<PackageReference Include="Swashbuckle.AspNetCore" Version="6.4.0" />
 	<PackageReference Include="MicroElements.Swashbuckle.FluentValidation" Version="6.1.0" />
 	<PackageReference Include="Swashbuckle.AspNetCore.Newtonsoft" Version="7.1.0" />
