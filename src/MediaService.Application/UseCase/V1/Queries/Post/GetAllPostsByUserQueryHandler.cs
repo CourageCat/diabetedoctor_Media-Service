@@ -1,15 +1,12 @@
 ﻿using LinqKit;
 using MediaService.Contract.Enumarations.Post;
+using MediaService.Contract.Infrastructure.Services;
 using MediaService.Contract.Services.Post;
 using MediaService.Domain.Abstractions.Repositories;
 using MediaService.Domain.Models;
 using MediaService.Persistence;
 using MongoDB.Bson;
 using MongoDB.Driver;
-using System.Data.Entity.Core.Common.CommandTrees;
-using System.Drawing.Printing;
-using System.Linq.Expressions;
-using System.Threading;
 using static MediaService.Contract.DTOs.PostDTOs.PostResponseDTO;
 using static MediaService.Contract.Services.Post.Filter;
 namespace MediaService.Application.UseCase.V1.Queries.Post;
@@ -17,10 +14,12 @@ public sealed class GetAllPostsByUserQueryHandler : IQueryHandler<GetAllPostsByU
 {
     protected readonly IMongoDatabase Database;
     private readonly IMongoCollection<Domain.Models.Post> DbSet;
-    public GetAllPostsByUserQueryHandler(MongoDbContext context)
+    private readonly INormalizeService _normalizeService;
+    public GetAllPostsByUserQueryHandler(MongoDbContext context, INormalizeService normalizeService)
     {
         Database = context.Database;
         DbSet = Database.GetCollection<Domain.Models.Post>(typeof(Domain.Models.Post).Name);
+        _normalizeService = normalizeService;
     }
 
     public async Task<Result<Success<PagedResult<PostResponse>>>> Handle(GetAllPostsByUserQuery request, CancellationToken cancellationToken)
@@ -46,7 +45,7 @@ public sealed class GetAllPostsByUserQueryHandler : IQueryHandler<GetAllPostsByU
     public Expression<Func<Domain.Models.Post, bool>> GetExpressionFilter(PostFilter filter)
     {
         return post =>
-            (string.IsNullOrEmpty(filter.Title) || post.Title.Contains(filter.Title)) &&
+            (string.IsNullOrEmpty(filter.Title) || post.TitleNormalize.Contains(_normalizeService.GetNormalizeString(filter.Title))) &&
             (string.IsNullOrEmpty(filter.Content) || post.Content == filter.Content) &&
             (string.IsNullOrEmpty(filter.CategoryId) || post.CategoryId.ToString() == filter.CategoryId) &&
             (string.IsNullOrEmpty(filter.UserCreatedId) || post.UserId == filter.UserCreatedId);

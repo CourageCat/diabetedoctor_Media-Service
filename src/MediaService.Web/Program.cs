@@ -1,4 +1,6 @@
 using MediaService.Application.DependencyInjection.Extensions;
+using MediaService.Contract.Infrastructure.Services;
+using MediaService.Infrastructure.Services;
 using MediaService.Persistence;
 using MediaService.Persistence.SeedData;
 
@@ -14,7 +16,7 @@ var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
     var context = scope.ServiceProvider.GetRequiredService<MongoDbContext>();
-    var seeder = new SeedData(context);
+    var seeder = new SeedData(context, new NormalizeService());
     await seeder.SeedAsync(); // Use instance method
 }
 app.ConfigureMiddleware();

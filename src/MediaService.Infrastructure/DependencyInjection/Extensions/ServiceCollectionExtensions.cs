@@ -13,6 +13,7 @@ public static class ServiceCollectionExtensions
 
         builder.Services
           .AddSingleton<ICurrentTimeService, CurrentTimeService>()
+          .AddSingleton<INormalizeService, NormalizeService>()
           .AddSingleton<IMediaService, MediaService.Infrastructure.Services.MediaService>()
           .AddScoped<IUserContext, UserContext>();
     }

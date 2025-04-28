@@ -13,14 +13,16 @@ public sealed class CreatePostCommandHandler : ICommandHandler<CreatePostCommand
     private readonly IUserRepository _userRepository;
     private readonly IMediaService _mediaService;
     private readonly IPublisher _publisher;
+    private readonly INormalizeService _normalizeService;
 
-    public CreatePostCommandHandler(IPostRepository postRepository, ICategoryRepository categoryRepository, IUserRepository userRepository, IMediaService mediaService, IPublisher publisher)
+    public CreatePostCommandHandler(IPostRepository postRepository, ICategoryRepository categoryRepository, IUserRepository userRepository, IMediaService mediaService, IPublisher publisher, INormalizeService normalizeService)
     {
         _postRepository = postRepository;
         _categoryRepository = categoryRepository;
         _userRepository = userRepository;
         _mediaService = mediaService;
         _publisher = publisher;
+        _normalizeService = normalizeService;
     }
 
     public async Task<Result> Handle(CreatePostCommand request, CancellationToken cancellationToken)
@@ -30,7 +32,7 @@ public sealed class CreatePostCommandHandler : ICommandHandler<CreatePostCommand
         var imageUploaded = await _mediaService.UploadImageAsync(request.Image.Name, request.Image);
         var imageConverted = Image.Of(imageUploaded.PublicImageId, imageUploaded.ImageUrl);
         var postAddedId = ObjectId.GenerateNewId();
-        var postAdded = Domain.Models.Post.Create(postAddedId, request.Title, request.Content, imageConverted, request.References, categoryFound.Id, userFound.Id);
+        var postAdded = Domain.Models.Post.Create(postAddedId, request.Title, _normalizeService.GetNormalizeString(request.Title), request.Content, imageConverted, request.References, categoryFound.Id, userFound.Id);
         await _postRepository.CreateAsync(postAdded, cancellationToken);
         // Send Event
         await SendEventToKafka(postAdded, categoryFound, userFound);

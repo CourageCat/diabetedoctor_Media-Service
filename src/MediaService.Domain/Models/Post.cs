@@ -9,6 +9,8 @@ public class Post : DomainEntity<ObjectId>
 {
     [BsonElement("title"), BsonRepresentation(MongoDB.Bson.BsonType.String)]
     public string Title { get; private set; } = default!;
+    [BsonElement("title_normalize"), BsonRepresentation(MongoDB.Bson.BsonType.String)]
+    public string TitleNormalize { get; private set; } = default!;
     [BsonElement("content"), BsonRepresentation(MongoDB.Bson.BsonType.String)]
     public string Content { get; private set; } = default!;
     [BsonElement("image")]
@@ -20,12 +22,13 @@ public class Post : DomainEntity<ObjectId>
     [BsonElement("user_id"), BsonRepresentation(MongoDB.Bson.BsonType.String)]
     public string UserId { get; private set; }
 
-    public static Post Create(ObjectId id, string title, string content, Image image, List<string>? references, ObjectId categoryId, string userId)
+    public static Post Create(ObjectId id, string title, string titleNormalize, string content, Image image, List<string>? references, ObjectId categoryId, string userId)
     {
         var post =  new Post
         {
             Id = id,
             Title = title,
+            TitleNormalize = titleNormalize,
             Content = content,
             Image = image,
             CategoryId = categoryId,
