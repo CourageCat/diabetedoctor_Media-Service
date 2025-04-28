@@ -52,4 +52,4 @@ jobs:
           app-name: 'media-doctor'
           slot-name: 'Production'
           package: .
-          publish-profile: ${{ secrets.AZUREAPPSERVICE_PUBLISHPROFILE_A1E530F6F0FF43EF906B3DCB7AE098B4 }}
+          publish-profile: ${{ secrets.AZUREAPPSERVICE_PUBLISHPROFILE_C6239C7A6820471996716423A69B13A2 }}
