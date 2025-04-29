@@ -44,11 +44,50 @@ public sealed class GetAllPostsByUserQueryHandler : IQueryHandler<GetAllPostsByU
 
     public Expression<Func<Domain.Models.Post, bool>> GetExpressionFilter(PostFilter filter)
     {
-        return post =>
-            (string.IsNullOrEmpty(filter.Title) || post.TitleNormalize.Contains(_normalizeService.GetNormalizeString(filter.Title))) &&
-            (string.IsNullOrEmpty(filter.Content) || post.Content == filter.Content) &&
-            (string.IsNullOrEmpty(filter.CategoryId) || post.CategoryId.ToString() == filter.CategoryId) &&
-            (string.IsNullOrEmpty(filter.UserCreatedId) || post.UserId == filter.UserCreatedId);
+        var parameter = Expression.Parameter(typeof(Domain.Models.Post), "post");
+        Expression body = Expression.Constant(true);
+
+        // Title filter
+        if (!string.IsNullOrEmpty(filter.Title))
+        {
+            var titleProperty = Expression.Property(parameter, nameof(Domain.Models.Post.TitleNormalize));
+            var normalizeValue = Expression.Constant(_normalizeService.GetNormalizeString(filter.Title));
+            var containsMethod = typeof(string).GetMethod(nameof(string.Contains), new[] { typeof(string) }) ?? throw new InvalidOperationException("Could not find 'string.Contains(string)' method.");
+            var containsExpression = Expression.Call(titleProperty, containsMethod, normalizeValue);
+            body = Expression.AndAlso(body, containsExpression);
+        }
+
+        // Content filter
+        if (!string.IsNullOrEmpty(filter.Content))
+        {
+            var contentProperty = Expression.Property(parameter, nameof(Domain.Models.Post.Content));
+            var contentValue = Expression.Constant(filter.Content);
+            var containsMethod = typeof(string).GetMethod(nameof(string.Contains), new[] { typeof(string) }) ?? throw new InvalidOperationException("Could not find 'string.Contains(string)' method.");
+            var containsExpression = Expression.Call(contentProperty, containsMethod, contentValue);
+            body = Expression.AndAlso(body, containsExpression);
+        }
+
+        // CategoryId filter
+        if (!string.IsNullOrEmpty(filter.CategoryId))
+        {
+            var categoryProperty = Expression.Property(parameter, nameof(Domain.Models.Post.CategoryId));
+            var categoryValue = Expression.Constant(filter.CategoryId);
+            var toStringMethod = typeof(object).GetMethod("ToString") ?? throw new InvalidOperationException("Could not find 'string.Contains(string)' method.");
+            var categoryToString = Expression.Call(categoryProperty, toStringMethod);
+            var categoryEquals = Expression.Equal(categoryToString, categoryValue);
+            body = Expression.AndAlso(body, categoryEquals);
+        }
+
+        // UserCreatedId filter
+        if (!string.IsNullOrEmpty(filter.UserCreatedId))
+        {
+            var userProperty = Expression.Property(parameter, nameof(Domain.Models.Post.UserId));
+            var userValue = Expression.Constant(filter.UserCreatedId);
+            var userEquals = Expression.Equal(userProperty, userValue);
+            body = Expression.AndAlso(body, userEquals);
+        }
+
+        return Expression.Lambda<Func<Domain.Models.Post, bool>>(body, parameter);
     }
 
     public async Task<IEnumerable<BsonDocument>> GetPostsWithFilterAndJoinQueryAsync(Expression<Func<Domain.Models.Post, bool>> filterExpression, string userBookMarkedId, CancellationToken cancellationToken)
