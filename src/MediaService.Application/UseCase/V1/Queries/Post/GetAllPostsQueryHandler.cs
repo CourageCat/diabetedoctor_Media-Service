@@ -5,6 +5,8 @@ using MediaService.Contract.Services.Post;
 using MediaService.Persistence;
 using MongoDB.Bson;
 using MongoDB.Driver;
+using System.Drawing.Printing;
+using System.Threading;
 using static MediaService.Contract.DTOs.PostDTOs.PostResponseDTO;
 using static MediaService.Contract.Services.Post.Filter;
 namespace MediaService.Application.UseCase.V1.Queries.Post;
@@ -25,17 +27,16 @@ public sealed class GetAllPostsQueryHandler : IQueryHandler<GetAllPostsQuery, Su
         var filter = request.FilterParams;
         var filterExpression = GetExpressionFilter(filter);
 
-        var postsAfterFilter = await GetPostsWithFilterAndJoinQueryAsync(filterExpression, cancellationToken);
-
-        var postsAfterMapping = MapListBsonDocumentsToListPostResponses(postsAfterFilter);
-
-        var postsAfterSorted = SortingPosts(postsAfterMapping, request.SortType, request.IsSortASC);
-
-        var postsAfterPaging = PagingPosts(postsAfterSorted, request.PageIndex, request.PageSize);
-        var totalCount = postsAfterMapping.Count();
+        var postsFound = await GetPostsAsync(filterExpression, request.SortType, request.IsSortASC, request.PageIndex, request.PageSize, cancellationToken);
+        var postsAfterMapping = MapListBsonDocumentsToListPostResponses(postsFound);
+        var countResult = await DbSet.Aggregate()
+            .Match(filterExpression)
+            .AppendStage<BsonDocument>(new BsonDocument("$count", "total"))
+            .FirstOrDefaultAsync(cancellationToken);
+        var totalCount = countResult?["total"].AsInt32 ?? 0;
         var totalPages = Math.Ceiling(totalCount / (double)request.PageSize);
 
-        var result = new PagedResult<PostResponse>(postsAfterPaging.ToList(), request.PageIndex, request.PageSize, totalCount, totalPages);
+        var result = new PagedResult<PostResponse>(postsAfterMapping.ToList(), request.PageIndex, request.PageSize, totalCount, totalPages);
         return Result.Success(new Success<PagedResult<PostResponse>>(PostMessage.GetAllPostsSuccessfully.GetMessage().Code, PostMessage.GetAllPostsSuccessfully.GetMessage().Message, result));
     }
 
@@ -88,8 +89,20 @@ public sealed class GetAllPostsQueryHandler : IQueryHandler<GetAllPostsQuery, Su
     }
 
 
-    public async Task<IEnumerable<BsonDocument>> GetPostsWithFilterAndJoinQueryAsync(Expression<Func<Domain.Models.Post, bool>> filterExpression, CancellationToken cancellationToken)
+    public async Task<IEnumerable<BsonDocument>> GetPostsAsync(Expression<Func<Domain.Models.Post, bool>> filterExpression, string sortType, bool isASC, int pageIndex, int pageSize, CancellationToken cancellationToken)
     {
+        // Sorting stage
+        var sortDefinition = new BsonDocument(sortType switch
+        {
+            "CreatedDate" => "created_date",
+            _ => "_id"
+        }, isASC ? 1 : -1);
+
+        // Paging values
+        pageIndex = pageIndex <= 0 ? 1 : pageIndex;
+        pageSize = pageSize <= 0 ? 10 : pageSize;
+        var skip = (pageIndex - 1) * pageSize;
+
         var documents = await DbSet.Aggregate()
             // Filter
             .Match(filterExpression)
@@ -114,6 +127,11 @@ public sealed class GetAllPostsQueryHandler : IQueryHandler<GetAllPostsQuery, Su
             {
                 PreserveNullAndEmptyArrays = true
             })
+            // Sorting
+            .AppendStage<BsonDocument>(new BsonDocument("$sort", sortDefinition))
+            // Paging
+            .AppendStage<BsonDocument>(new BsonDocument("$skip", skip))
+            .AppendStage<BsonDocument>(new BsonDocument("$limit", pageSize))
             // Select fields
             .Project(new BsonDocument
             {
@@ -156,27 +174,5 @@ public sealed class GetAllPostsQueryHandler : IQueryHandler<GetAllPostsQuery, Su
             false
         )).ToList();
         return postResponses;
-    }
-
-    public IEnumerable<PostResponse> PagingPosts(IEnumerable<PostResponse> posts, int pageIndex, int pageSize)
-    {
-        pageIndex = pageIndex <= 0 ? 1 : pageIndex;
-        pageSize = pageSize <= 0 ? 10 : pageSize;
-
-        var pagedItems = posts
-            .Skip((pageIndex - 1) * pageSize)
-            .Take(pageSize)
-            .ToList();
-        return pagedItems;
-    }
-
-    public IEnumerable<PostResponse> SortingPosts(IEnumerable<PostResponse> posts, string sortType, bool isASC )
-    {
-        var postsSorted = sortType switch
-        {
-            "CreatedDate" => !isASC ? posts.OrderByDescending(x => x.CreatedDate) : posts.OrderBy(p => p.CreatedDate),
-            _ => !isASC ? posts.OrderByDescending(p => p.Id) : posts.OrderBy(p => p.Id)
-        };
-        return postsSorted;
     }
 }
