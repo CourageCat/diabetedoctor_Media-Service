@@ -12,6 +12,6 @@ public class WhenUserCreatedIntegrationEventHandler
 {
     public async Task Handle(UserCreatedIntegrationEvent request, CancellationToken cancellationToken)
     {
-        await sender.Send(new CreateUserCommand(request.Id, request.FullName, request.ImageUrl), cancellationToken);
+        await sender.Send(new CreateUserCommand(request.Id, request.FullName, request.Avatar), cancellationToken);
     }
 }

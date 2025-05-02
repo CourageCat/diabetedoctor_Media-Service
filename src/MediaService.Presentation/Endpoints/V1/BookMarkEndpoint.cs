@@ -13,13 +13,12 @@ public static class BookMarkEndpoint
         var group = builder.MapGroup(BaseUrl).HasApiVersion(1);
         group.DisableAntiforgery();
 
-        group.MapPost("", HandleUpdateBookMarkAsync);
-        group.MapDelete("", HandleRemoveAllPostsFromBookMarkAsync);
-        group.MapGet("", HandleGetAllPostsFromBookMarkAsync);
+        group.MapPost("", HandleUpdateBookMarkAsync).RequireAuthorization();
+        group.MapDelete("", HandleRemoveAllPostsFromBookMarkAsync).RequireAuthorization();
+        group.MapGet("", HandleGetAllPostsFromBookMarkAsync).RequireAuthorization();
 
         return builder;
     }
-    [Authorize]
     private static async Task<IResult> HandleUpdateBookMarkAsync(ISender sender, IUserContext userContext,
         [FromQuery] string postId)
     {
@@ -30,7 +29,6 @@ public static class BookMarkEndpoint
 
         return Results.Ok(result);
     }
-    [Authorize]
     private static async Task<IResult> HandleRemoveAllPostsFromBookMarkAsync(ISender sender, IUserContext userContext)
     {
         var userId = userContext.UserId;
@@ -40,7 +38,6 @@ public static class BookMarkEndpoint
 
         return Results.Ok(result);
     }
-    [Authorize]
     private static async Task<IResult> HandleGetAllPostsFromBookMarkAsync(ISender sender, IUserContext userContext)
     {
         var userId = userContext.UserId;

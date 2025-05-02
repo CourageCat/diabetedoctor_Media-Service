@@ -32,7 +32,7 @@ public sealed class CreatePostCommandHandler : ICommandHandler<CreatePostCommand
         var imageUploaded = await _mediaService.UploadImageAsync(request.Image.Name, request.Image);
         var imageConverted = Image.Of(imageUploaded.PublicImageId, imageUploaded.ImageUrl);
         var postAddedId = ObjectId.GenerateNewId();
-        var postAdded = Domain.Models.Post.Create(postAddedId, request.Title, _normalizeService.GetNormalizeString(request.Title), request.Content, imageConverted, request.References, categoryFound.Id, userFound.Id);
+        var postAdded = Domain.Models.Post.Create(postAddedId, request.Title, _normalizeService.GetNormalizeString(request.Title), request.Content, request.ContentHtml, imageConverted, request.References, categoryFound.Id, userFound.Id);
         await _postRepository.CreateAsync(postAdded, cancellationToken);
         // Send Event
         await SendEventToKafka(postAdded, categoryFound, userFound);

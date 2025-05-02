@@ -189,6 +189,7 @@ public sealed class GetAllPostsByUserQueryHandler : IQueryHandler<GetAllPostsByU
             post["_id"].AsObjectId.ToString(),
             post["title"].AsString,
             null,
+            null,
             post["image"]["public_url"].AsString,
             null,
             post["created_date"].ToUniversalTime(),

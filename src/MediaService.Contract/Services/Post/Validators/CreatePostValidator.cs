@@ -11,6 +11,7 @@ namespace MediaService.Contract.Services.Post.Validators
         {
             RuleFor(x => x.Title).NotNull().NotEmpty();
             RuleFor(x => x.Content).NotNull().NotEmpty();
+            RuleFor(x => x.ContentHtml).NotNull().NotEmpty();
             RuleFor(x => x.Image)
             .NotNull().WithMessage("Main Image is required.")
             .Must(BeAValidImage).WithMessage("Main Image must be in image format (JPG, JPEG, PNG, GIF, BMP).");
