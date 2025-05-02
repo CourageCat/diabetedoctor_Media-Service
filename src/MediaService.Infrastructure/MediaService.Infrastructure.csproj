@@ -5,9 +5,6 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
   </PropertyGroup>
-	<ItemGroup>
-		<PackageReference Include="CloudinaryDotNet" Version="1.27.1" />
-	</ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\MediaService.Contract\MediaService.Contract.csproj" />

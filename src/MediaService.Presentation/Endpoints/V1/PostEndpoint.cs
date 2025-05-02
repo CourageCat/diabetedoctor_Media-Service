@@ -17,23 +17,22 @@ public static class PostEndpoint
         var group = builder.MapGroup(BaseUrl).HasApiVersion(1);
         group.DisableAntiforgery();
 
-        group.MapPost("", HandleCreatePostAsync);
+        group.MapPost("", HandleCreatePostAsync).RequireAuthorization();
         group.MapGet("", HandleGetAllPostsAsync);
         group.MapGet("{id}", HandleGetPostByIdAsync);
-        group.MapGet("/by-user", HandleGetAllPostsByUserAsync);
-        group.MapGet("{id}/by-user", HandleGetPostByIdByUserAsync);
+        group.MapGet("/by-user", HandleGetAllPostsByUserAsync).RequireAuthorization();
+        group.MapGet("{id}/by-user", HandleGetPostByIdByUserAsync).RequireAuthorization();
         //group.MapDelete("delete-post", HandleDeleteCategoryAsync);
         //group.MapPut("update-post", HandleUpdateCategoryAsync);
 
         return builder;
     }
 
-    [Authorize]
     private static async Task<IResult> HandleCreatePostAsync(ISender sender, IUserContext userContext,
         [FromForm] CreatePostRequestDTO request)
     {
         var userId = userContext.UserId;
-        var createCommand = new CreatePostCommand(request.Title, request.Content, request.Image, request.References, request.CategoryId, userId);
+        var createCommand = new CreatePostCommand(request.Title, request.Content, request.ContentHtml, request.Image, request.References, request.CategoryId, userId);
         var result = await sender.Send(createCommand);
         if (result.IsFailure)
             return HandlerFailure(result);
@@ -64,7 +63,6 @@ public static class PostEndpoint
         return Results.Ok(result);
     }
 
-    [Authorize]
     private static async Task<IResult> HandleGetAllPostsByUserAsync(ISender sender, IUserContext userContext, [AsParameters] GetAllPostsRequestDTO request,
     [FromQuery] int PageIndex = 1,
     [FromQuery] int PageSize = 10,
@@ -81,7 +79,6 @@ public static class PostEndpoint
         return Results.Ok(result);
     }
 
-    [Authorize]
     private static async Task<IResult> HandleGetPostByIdByUserAsync(ISender sender, IUserContext userContext, [FromRoute] string Id)
     {
         var userId = userContext.UserId;

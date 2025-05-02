@@ -1,8 +1,5 @@
-﻿using MediaService.Contract.Common.Constant.SeedData;
-using MediaService.Contract.Infrastructure.Services;
-using MediaService.Contract.Services.BookMark;
+﻿using MediaService.Contract.Infrastructure.Services;
 using MediaService.Contract.Services.FavouriteCategory;
-using Microsoft.AspNetCore.Authorization;
 namespace MediaService.Presentation.Endpoints.V1;
 public static class FavouriteCategoryEndpoint
 {
@@ -14,12 +11,11 @@ public static class FavouriteCategoryEndpoint
         var group = builder.MapGroup(BaseUrl).HasApiVersion(1);
         group.DisableAntiforgery();
 
-        group.MapPost("", HandleUpdateFavouriteCategoryAsync);
-        group.MapGet("", HandleGetAllPostsFromFavouriteCategoryAsync);
+        group.MapPost("", HandleUpdateFavouriteCategoryAsync).RequireAuthorization();
+        group.MapGet("", HandleGetAllPostsFromFavouriteCategoryAsync).RequireAuthorization();
         return builder;
     }
 
-    [Authorize]
     private static async Task<IResult> HandleUpdateFavouriteCategoryAsync(ISender sender, IUserContext userContext,
         [FromBody] List<string> categoryIds)
     {
@@ -31,7 +27,6 @@ public static class FavouriteCategoryEndpoint
         return Results.Ok(result);
     }
 
-    [Authorize]
     private static async Task<IResult> HandleGetAllPostsFromFavouriteCategoryAsync(ISender sender, IUserContext userContext)
     {
         var userId = userContext.UserId;

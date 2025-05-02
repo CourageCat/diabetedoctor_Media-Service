@@ -111,23 +111,24 @@ public sealed class GetPostByIdByUserQueryHandler : IQueryHandler<GetPostByIdByU
             document["_id"].AsObjectId.ToString(),
             document["title"].AsString,
             document["content"].AsString,
+            document["content_html"].AsString,
             document["image"]["public_url"].AsString,
-        // Safely map references to List<string>
+            // Safely map references to List<string>
             document.Contains("references") && document["references"].IsBsonArray
             ? document["references"].AsBsonArray.Select(r => r.AsString).ToList()
             : new List<string>(),
             document["created_date"].ToUniversalTime(),
             new CategoryDTO
             {
-                Id = document["category"]?["_id"]?.AsObjectId.ToString() ?? "",
-                Name = document["category"]?["name"]?.AsString ?? "",
-                ImageUrl = document["category"]?["image"]?["public_url"]?.AsString ?? ""
+                Id = document["category"]["_id"].AsObjectId.ToString(),
+                Name = document["category"]["name"].AsString,
+                ImageUrl = document["category"]["image"]["public_url"].AsString
             },
             new UserDTO
             {
-                Id = document["user"]?["_id"]?.AsString ?? "",
-                FullName = document["user"]?["full_name"]?.AsString ?? "",
-                ImageUrl = document["user"]?["public_url"]?.AsString ?? ""
+                Id = document["user"]["_id"].AsString,
+                FullName = document["user"]["full_name"].AsString,
+                ImageUrl = document["user"]["public_url"].AsString
             },
             document["is_bookmarked"].AsBoolean
         );

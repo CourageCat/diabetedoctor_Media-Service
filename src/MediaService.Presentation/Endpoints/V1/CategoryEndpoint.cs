@@ -19,7 +19,7 @@ public static class CategoryEndpoint
         group.MapGet("{id}", HandleGetCategoryByIdAsync);
         //group.MapDelete("delete-category", HandleDeleteCategoryAsync);
         group.MapPut("", HandleUpdateCategoryAsync);
-        group.MapGet("/by-user", HandleGetAllCategoriesByUserAsync);
+        group.MapGet("/by-user", HandleGetAllCategoriesByUserAsync).RequireAuthorization();
 
 
         return builder;
@@ -70,7 +70,6 @@ public static class CategoryEndpoint
 
         return Results.Ok(result);
     }
-    [Authorize]
     private static async Task<IResult> HandleGetAllCategoriesByUserAsync(ISender sender, IUserContext userContext)
     {
         var userId = userContext.UserId;

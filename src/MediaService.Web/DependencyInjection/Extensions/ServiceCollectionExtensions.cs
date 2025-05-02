@@ -33,8 +33,8 @@ public static class ServiceCollectionExtensions
            options.SaveToken = true;
            options.TokenValidationParameters = new TokenValidationParameters
            {
-               ValidateIssuer = false,
-               ValidateAudience = false,
+               ValidateIssuer = true,
+               ValidateAudience = true,
                ValidateLifetime = true,
                ValidateIssuerSigningKey = true,
                ValidIssuer = authSettings.Issuer,
