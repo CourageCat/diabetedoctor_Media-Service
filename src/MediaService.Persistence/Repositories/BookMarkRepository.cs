@@ -5,5 +5,4 @@ namespace MediaService.Persistence.Repositories;
 public class BookMarkRepository(MongoDbContext context)
     : RepositoryBase<BookMark>(context), IBookMarkRepository
 {
-    private readonly MongoDbContext _context = context;
 }

@@ -7,9 +7,9 @@ namespace MediaService.Domain.Models;
 
 public class Category : DomainEntity<ObjectId>
 {
-    [BsonElement("name"), BsonRepresentation(MongoDB.Bson.BsonType.String)]
+    [BsonElement("name")]
     public string Name { get; private set; } = default!;
-    [BsonElement("description"), BsonRepresentation(MongoDB.Bson.BsonType.String)]
+    [BsonElement("description")]
     public string Description { get; private set; } = default!;
     [BsonElement("image")]
     public ValueObjects.Image Image { get; private set; } = default!;

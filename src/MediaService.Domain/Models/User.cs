@@ -1,27 +1,28 @@
 ﻿using MediaService.Domain.Abstractions.Entities;
+using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
 
 namespace MediaService.Domain.Models;
 
-public class User
+public class User : DomainEntity<ObjectId>
 {
-    public User(string id, string fullName, string publicUrl)
+    public User(ObjectId id, string fullName, string publicUrl, UserId userId)
     {
         Id = id;
         FullName = fullName;
         PublicUrl = publicUrl;
+        UserId = userId;
     }
 
-    [BsonElement("_id"), BsonRepresentation(MongoDB.Bson.BsonType.String)]
-    public string Id { get; }
-
-    [BsonElement("full_name"), BsonRepresentation(MongoDB.Bson.BsonType.String)]
+    [BsonElement("full_name")]
     public string FullName { get; }
-    [BsonElement("public_url"), BsonRepresentation(MongoDB.Bson.BsonType.String)]
+    [BsonElement("public_url")]
     public string PublicUrl { get; }
+    [BsonElement("user_id")]
+    public UserId UserId { get; }
 
-    public static User Create(string id, string fullName, string publicUrl)
+    public static User Create(ObjectId id, string fullName, string publicUrl, UserId userId)
     {
-        return new User(id, fullName, publicUrl);
+        return new User(id, fullName, publicUrl, userId);
     }
 }

@@ -79,7 +79,7 @@ public sealed class GetAllPostsFromBookMarkQueryHandler : IQueryHandler<GetAllPo
                 { "post.category._id", 1 },
                 { "post.category.name", 1 },
                 { "post.category.image", 1 },
-                { "post.user._id", 1 },
+                { "post.user.user_id._id", 1 },
                 { "post.user.full_name", 1 },
                 { "post.user.public_url", 1 }
             })
@@ -106,9 +106,9 @@ public sealed class GetAllPostsFromBookMarkQueryHandler : IQueryHandler<GetAllPo
                 },
                 User = new UserDTO
                 {
-                    Id = bookMark["post"]["user"]["_id"].AsString,
+                    Id = bookMark["post"]["user"]["user_id"]["_id"].AsString,
                     FullName = bookMark["post"]["user"]["full_name"].AsString,
-                    ImageUrl = bookMark["post"]["user"]["public_url"]?.AsString ?? ""
+                    ImageUrl = bookMark["post"]["user"]["public_url"].AsString
                 }
             }
             )).ToList();

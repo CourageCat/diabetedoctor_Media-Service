@@ -7,13 +7,13 @@ namespace MediaService.Domain.Models;
 
 public class Post : DomainEntity<ObjectId>
 {
-    [BsonElement("title"), BsonRepresentation(MongoDB.Bson.BsonType.String)]
+    [BsonElement("title")]
     public string Title { get; private set; } = default!;
-    [BsonElement("title_normalize"), BsonRepresentation(MongoDB.Bson.BsonType.String)]
+    [BsonElement("title_normalize")]
     public string TitleNormalize { get; private set; } = default!;
-    [BsonElement("content"), BsonRepresentation(MongoDB.Bson.BsonType.String)]
+    [BsonElement("content")]
     public string Content { get; private set; } = default!;
-    [BsonElement("content_html"), BsonRepresentation(MongoDB.Bson.BsonType.String)]
+    [BsonElement("content_html")]
     public string ContentHtml { get; private set; } = default!;
     [BsonElement("image")]
     public Image Image { get; private set; } = default!;
@@ -21,10 +21,10 @@ public class Post : DomainEntity<ObjectId>
     public List<string> References {  get; private set; }
     [BsonElement("category_id"), BsonRepresentation(MongoDB.Bson.BsonType.ObjectId)]
     public ObjectId CategoryId { get; private set; }
-    [BsonElement("user_id"), BsonRepresentation(MongoDB.Bson.BsonType.String)]
-    public string UserId { get; private set; }
+    [BsonElement("user_id")]
+    public ObjectId UserId { get; private set; }
 
-    public static Post Create(ObjectId id, string title, string titleNormalize, string content, string contentHtml, Image image, List<string>? references, ObjectId categoryId, string userId)
+    public static Post Create(ObjectId id, string title, string titleNormalize, string content, string contentHtml, Image image, List<string>? references, ObjectId categoryId, ObjectId userId)
     {
         var post =  new Post
         {

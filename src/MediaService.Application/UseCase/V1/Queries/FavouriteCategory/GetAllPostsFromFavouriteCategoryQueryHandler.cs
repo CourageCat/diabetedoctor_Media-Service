@@ -21,7 +21,6 @@ public sealed class GetAllPostsFromFavouriteCategoryQueryHandler : IQueryHandler
     }
     public async Task<Result<Success<IEnumerable<FavouriteCategoryResponse>>>> Handle(GetAllPostsFromFavouriteCategoryQuery request, CancellationToken cancellationToken)
     {
-        var userFound = await UserDbSet.Find(x => x.Id.ToString() == request.UserId).FirstOrDefaultAsync(cancellationToken) ?? throw new UserException.UserNotFoundException();
         var favouriteCategories = await GetFavouriteCategoriesWithJoinQueryAsync(request.UserId, cancellationToken);
         var result = MapListBsonDocumentsToListFavouriteCategoriesResponse(favouriteCategories);
         return Result.Success(new Success<IEnumerable<FavouriteCategoryResponse>>(FavouriteCategoryMessage.GetAllPostsFromFavouriteCategorySuccessfully.GetMessage().Code, FavouriteCategoryMessage.GetAllPostsFromFavouriteCategorySuccessfully.GetMessage().Message, result));
@@ -97,7 +96,7 @@ public sealed class GetAllPostsFromFavouriteCategoryQueryHandler : IQueryHandler
             { "posts.title", 1 },
             { "posts.image", 1 },
             { "posts.created_date", 1 },
-            { "posts.user._id", 1 },
+            { "posts.user.user_id._id", 1 },
             { "posts.user.full_name", 1 },
             { "posts.user.public_url", 1 },
         })
@@ -125,7 +124,7 @@ public sealed class GetAllPostsFromFavouriteCategoryQueryHandler : IQueryHandler
                         CreatedDate = postBsonDocument["created_date"].ToUniversalTime(),
                         User = new UserDTO
                         {
-                            Id = postBsonDocument["user"]["_id"].AsString,
+                            Id = postBsonDocument["user"]["user_id"]["_id"].AsString,
                             FullName = postBsonDocument["user"]["full_name"].AsString,
                             ImageUrl = postBsonDocument["user"]["public_url"].AsString
                         }

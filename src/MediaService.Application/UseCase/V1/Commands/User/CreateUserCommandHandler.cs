@@ -1,6 +1,8 @@
 ﻿using MediaService.Contract.Services.User;
 using MediaService.Domain.Abstractions;
 using MediaService.Domain.Abstractions.Repositories;
+using MediaService.Domain.ValueObjects;
+using MongoDB.Bson;
 
 namespace MediaService.Application.UseCase.V1.Commands.User;
 public sealed class CreateUserCommandHandler : ICommandHandler<CreateUserCommand>
@@ -16,7 +18,8 @@ public sealed class CreateUserCommandHandler : ICommandHandler<CreateUserCommand
 
     public async Task<Result> Handle(CreateUserCommand request, CancellationToken cancellationToken)
     {
-        var userCreated = Domain.Models.User.Create(request.Id, request.FullName, request.PublicUrl);
+        var userId = ObjectId.GenerateNewId();
+        var userCreated = Domain.Models.User.Create(userId, request.FullName, request.PublicUrl, UserId.Of(request.Id));
         await _unitOfWork.StartTransactionAsync();
         try
         {

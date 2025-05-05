@@ -8,8 +8,8 @@ namespace MediaService.Persistence.Repositories;
 
 public class RepositoryBase<TEntity> : IRepositoryBase<TEntity> where TEntity : class
 {
-    protected readonly IMongoDatabase Database;
-    private readonly IMongoCollection<TEntity> DbSet;
+    private readonly IMongoDatabase Database;
+    protected readonly IMongoCollection<TEntity> DbSet;
 
     public RepositoryBase(MongoDbContext context)
     {

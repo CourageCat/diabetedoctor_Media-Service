@@ -8,7 +8,7 @@ public class FavouriteCategory : DomainEntity<ObjectId>
 {
     [BsonElement("category_id"), BsonRepresentation(MongoDB.Bson.BsonType.ObjectId)]
     public ObjectId CategoryId { get; private set; }
-    [BsonElement("user_id"), BsonRepresentation(MongoDB.Bson.BsonType.String)]
+    [BsonElement("user_id")]
     public string UserId { get; private set; }
 
     public static FavouriteCategory Create(ObjectId id, ObjectId categoryId, string userId)

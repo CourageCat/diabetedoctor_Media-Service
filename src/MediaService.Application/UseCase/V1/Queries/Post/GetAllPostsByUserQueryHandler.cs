@@ -174,7 +174,7 @@ public sealed class GetAllPostsByUserQueryHandler : IQueryHandler<GetAllPostsByU
                 { "category._id", 1 },
                 { "category.name", 1 },
                 { "category.image", 1 },
-                { "user._id", 1 },
+                { "user.user_id._id", 1 },
                 { "user.full_name", 1 },
                 { "user.public_url", 1 },
                 { "is_bookmarked", 1 }
@@ -201,7 +201,7 @@ public sealed class GetAllPostsByUserQueryHandler : IQueryHandler<GetAllPostsByU
             },
             new UserDTO
             {
-                Id = post["user"]["_id"].AsString,
+                Id = post["user"]["user_id"]["_id"].AsString,
                 FullName = post["user"]["full_name"].AsString,
                 ImageUrl = post["user"]["public_url"].AsString
             },

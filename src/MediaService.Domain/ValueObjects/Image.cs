@@ -10,9 +10,9 @@ public record Image
         PublicUrl = publicUrl;
     }
 
-    [BsonElement("public_id"), BsonRepresentation(MongoDB.Bson.BsonType.String)]
+    [BsonElement("public_id")]
     public string PublicId { get; }
-    [BsonElement("public_url"), BsonRepresentation(MongoDB.Bson.BsonType.String)]
+    [BsonElement("public_url")]
     public string PublicUrl { get; }
 
     public static Image Of(string publicId, string publicUrl)

@@ -90,13 +90,14 @@ public sealed class GetPostByIdByUserQueryHandler : IQueryHandler<GetPostByIdByU
                 { "_id", 1 },
                 { "title", 1 },
                 { "content", 1 },
-                {"references", 1 },
+                { "content_html", 1 },
+                { "references", 1 },
                 { "image", 1 },
                 { "created_date", 1 },
                 { "category._id", 1 },
                 { "category.name", 1 },
                 { "category.image", 1 },
-                { "user._id", 1 },
+                { "user.user_id._id", 1 },
                 { "user.full_name", 1 },
                 { "user.public_url", 1 },
                 { "is_bookmarked", 1 }
@@ -126,7 +127,7 @@ public sealed class GetPostByIdByUserQueryHandler : IQueryHandler<GetPostByIdByU
             },
             new UserDTO
             {
-                Id = document["user"]["_id"].AsString,
+                Id = document["user"]["user_id"]["_id"].AsString,
                 FullName = document["user"]["full_name"].AsString,
                 ImageUrl = document["user"]["public_url"].AsString
             },

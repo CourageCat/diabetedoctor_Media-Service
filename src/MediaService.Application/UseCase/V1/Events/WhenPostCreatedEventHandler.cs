@@ -19,16 +19,9 @@ public class WhenUserCreatedEventHandler : IDomainEventHandler<PostCreatedEvent>
     {
         var postCreatedIntegrationEvent = new PostCreatedIntegrationEvent
         {
-            Id = postCreatedEvent.Id,
+            PostId = postCreatedEvent.Id,
             Title = postCreatedEvent.Title,
-            ImageUrl = postCreatedEvent.ImageUrl,
-            CreatedDate = postCreatedEvent.CreatedDate,
-            CategoryId = postCreatedEvent.CategoryId,
-            CategoryName = postCreatedEvent.CategoryName,
-            CategoryImageUrl = postCreatedEvent.CategoryImageUrl,
-            UserId = postCreatedEvent.UserId,
-            UserFullName = postCreatedEvent.UserFullName,
-            UserImageUrl = postCreatedEvent.UserImageUrl,
+            Thumbnail = postCreatedEvent.ImageUrl,
         };
         await _eventPublisher.PublishAsync("post.created", postCreatedIntegrationEvent);
     }
