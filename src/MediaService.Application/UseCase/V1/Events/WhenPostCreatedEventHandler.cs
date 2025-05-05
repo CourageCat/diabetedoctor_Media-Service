@@ -23,6 +23,6 @@ public class WhenUserCreatedEventHandler : IDomainEventHandler<PostCreatedEvent>
             Title = postCreatedEvent.Title,
             Thumbnail = postCreatedEvent.ImageUrl,
         };
-        await _eventPublisher.PublishAsync("post.topic", postCreatedIntegrationEvent);
+        await _eventPublisher.PublishAsync("post_topic", postCreatedIntegrationEvent);
     }
 }
