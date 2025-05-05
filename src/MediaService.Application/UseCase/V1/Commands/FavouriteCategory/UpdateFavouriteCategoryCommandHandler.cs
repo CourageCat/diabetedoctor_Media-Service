@@ -1,4 +1,5 @@
 ﻿using MediaService.Contract.Services.FavouriteCategory;
+using MediaService.Domain.Abstractions;
 using MediaService.Domain.Abstractions.Repositories;
 using MediatR;
 using MongoDB.Bson;
@@ -11,12 +12,14 @@ public sealed class UpdateFavouriteCategoryCommandHandler : ICommandHandler<Upda
     private readonly IFavouriteCategoryRepository _favouriteCategoryRepository;
     private readonly IUserRepository _userRepository;
     private readonly ICategoryRepository _categoryRepository;
+    private readonly IUnitOfWork _unitOfWork;
 
-    public UpdateFavouriteCategoryCommandHandler(IFavouriteCategoryRepository favouriteCategoryRepository, IUserRepository userRepository, ICategoryRepository categoryRepository)
+    public UpdateFavouriteCategoryCommandHandler(IFavouriteCategoryRepository favouriteCategoryRepository, IUserRepository userRepository, ICategoryRepository categoryRepository, IUnitOfWork unitOfWork)
     {
         _favouriteCategoryRepository = favouriteCategoryRepository;
         _userRepository = userRepository;
         _categoryRepository = categoryRepository;
+        _unitOfWork = unitOfWork;
     }
 
     public async Task<Result> Handle(UpdateFavouriteCategoryCommand request, CancellationToken cancellationToken)
@@ -40,7 +43,17 @@ public sealed class UpdateFavouriteCategoryCommandHandler : ICommandHandler<Upda
     {
         var categoriesFromFavourite = await _favouriteCategoryRepository.FindListAsync(x => x.UserId == userId, cancellationToken);
         var ids = categoriesFromFavourite.Select(x => x.Id).ToList();
-        await _favouriteCategoryRepository.DeleteManyAsync(ids, cancellationToken);
+        await _unitOfWork.StartTransactionAsync();
+        try
+        {
+            await _favouriteCategoryRepository.DeleteManyAsync(_unitOfWork.ClientSession, ids, cancellationToken);
+            await _unitOfWork.CommitTransactionAsync();
+        }
+        catch (Exception ex)
+        {
+            await _unitOfWork.AbortTransactionAsync();
+            throw;
+        }
     }
     public async Task AddNewFavouriteCategoriesOfUserAsync(string userId, List<string> categoryIds, CancellationToken cancellationToken)
     {
@@ -50,6 +63,16 @@ public sealed class UpdateFavouriteCategoryCommandHandler : ICommandHandler<Upda
             var favouriteCategoryAddedId = ObjectId.GenerateNewId();
             favouriteCategoriesAdded.Add(Domain.Models.FavouriteCategory.Create(favouriteCategoryAddedId, ObjectId.Parse(categoryId), userId));
         });
-        await _favouriteCategoryRepository.CreateManyAsync(favouriteCategoriesAdded, cancellationToken);
+        await _unitOfWork.StartTransactionAsync();
+        try
+        {
+            await _favouriteCategoryRepository.CreateManyAsync(_unitOfWork.ClientSession, favouriteCategoriesAdded, cancellationToken);
+            await _unitOfWork.CommitTransactionAsync();
+        }
+        catch (Exception ex)
+        {
+            await _unitOfWork.AbortTransactionAsync();
+            throw;
+        }
     }
 }

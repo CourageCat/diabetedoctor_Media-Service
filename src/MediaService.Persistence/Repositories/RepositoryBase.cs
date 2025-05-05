@@ -37,50 +37,50 @@ public class RepositoryBase<TEntity> : IRepositoryBase<TEntity> where TEntity : 
         return await DbSet.Find(filter).ToListAsync(cancellationToken);
     }
     
-    public async Task CreateAsync(TEntity entity, CancellationToken cancellationToken = default)
+    public async Task CreateAsync(IClientSessionHandle clientSession, TEntity entity, CancellationToken cancellationToken = default)
     {
-        await DbSet.InsertOneAsync(entity, null, cancellationToken);
+        await DbSet.InsertOneAsync(clientSession, entity, null, cancellationToken);
     }
 
-    public async Task CreateManyAsync(IEnumerable<TEntity> entities, CancellationToken cancellationToken = default)
+    public async Task CreateManyAsync(IClientSessionHandle clientSession, IEnumerable<TEntity> entities, CancellationToken cancellationToken = default)
     {
-        await DbSet.InsertManyAsync(entities, null, cancellationToken);
+        await DbSet.InsertManyAsync(clientSession, entities, null, cancellationToken);
     }
 
-    public async Task UpdateAsync(string id, TEntity entity, CancellationToken cancellationToken = default)
+    public async Task UpdateAsync(IClientSessionHandle clientSession, string id, TEntity entity, CancellationToken cancellationToken = default)
     {
         var filter = Builders<TEntity>.Filter.Eq("_id", id);
         ReplaceOptions updateOptions = null;
-        await DbSet.ReplaceOneAsync(filter, entity, updateOptions, cancellationToken);
+        await DbSet.ReplaceOneAsync(clientSession, filter, entity, updateOptions, cancellationToken);
     }
 
-    public async Task UpdateAsync(ObjectId id, TEntity entity, CancellationToken cancellationToken = default)
+    public async Task UpdateAsync(IClientSessionHandle clientSession, ObjectId id, TEntity entity, CancellationToken cancellationToken = default)
     {
         var filter = Builders<TEntity>.Filter.Eq("_id", id);
         ReplaceOptions updateOptions = null;
-        await DbSet.ReplaceOneAsync(filter, entity, updateOptions, cancellationToken);
+        await DbSet.ReplaceOneAsync(clientSession, filter, entity, updateOptions, cancellationToken);
     }
 
-    public async Task DeleteAsync(string id, CancellationToken cancellationToken = default)
+    public async Task DeleteAsync(IClientSessionHandle clientSession, string id, CancellationToken cancellationToken = default)
     {
         var filter = Builders<TEntity>.Filter.Eq("_id", id);
-        await DbSet.DeleteOneAsync(filter, cancellationToken);
+        await DbSet.DeleteOneAsync(clientSession, filter, null, cancellationToken);
     }
-    public async Task DeleteManyAsync(IEnumerable<ObjectId> ids, CancellationToken cancellationToken = default)
+    public async Task DeleteManyAsync(IClientSessionHandle clientSession, IEnumerable<ObjectId> ids, CancellationToken cancellationToken = default)
     {
         var filter = Builders<TEntity>.Filter.In("_id", ids);
-        await DbSet.DeleteManyAsync(filter, cancellationToken);
+        await DbSet.DeleteManyAsync(clientSession, filter, null, cancellationToken);
     }
 
-    public async Task DeleteAsync(ObjectId id, CancellationToken cancellationToken = default)
+    public async Task DeleteAsync(IClientSessionHandle clientSession, ObjectId id, CancellationToken cancellationToken = default)
     {
         var filter = Builders<TEntity>.Filter.Eq("_id", id);
-        await DbSet.DeleteOneAsync(filter, cancellationToken);
+        await DbSet.DeleteOneAsync(clientSession, filter, null, cancellationToken);
     }
-    public async Task DeleteAllAsync(CancellationToken cancellationToken = default)
+    public async Task DeleteAllAsync(IClientSessionHandle clientSession, CancellationToken cancellationToken = default)
     {
         var filter = Builders<TEntity>.Filter.Empty;
-        await DbSet.DeleteManyAsync(filter, cancellationToken);
+        await DbSet.DeleteManyAsync(clientSession, filter, null, cancellationToken);
     }
 
     public void Dispose()

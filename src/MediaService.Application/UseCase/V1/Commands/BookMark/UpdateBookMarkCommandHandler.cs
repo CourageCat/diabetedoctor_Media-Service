@@ -1,4 +1,5 @@
 ﻿using MediaService.Contract.Services.BookMark;
+using MediaService.Domain.Abstractions;
 using MediaService.Domain.Abstractions.Repositories;
 using MongoDB.Bson;
 
@@ -7,29 +8,40 @@ public sealed class UpdateBookMarkCommandHandler : ICommandHandler<UpdateBookMar
 {
     private readonly IBookMarkRepository _bookMarkRepository;
     private readonly IPostRepository _postRepository;
-    private readonly IUserRepository _userRepository;
+    private readonly IUnitOfWork _unitOfWork;
 
-    public UpdateBookMarkCommandHandler(IBookMarkRepository bookMarkRepository, IPostRepository postRepository, IUserRepository userRepository)
+    public UpdateBookMarkCommandHandler(IBookMarkRepository bookMarkRepository, IPostRepository postRepository, IUnitOfWork unitOfWork)
     {
         _bookMarkRepository = bookMarkRepository;
         _postRepository = postRepository;
-        _userRepository = userRepository;
+        _unitOfWork = unitOfWork;
     }
 
     public async Task<Result> Handle(UpdateBookMarkCommand request, CancellationToken cancellationToken)
     {
         var postFound = await _postRepository.FindSingleAsync(x => x.Id.ToString() == request.PostId, cancellationToken) ?? throw new PostException.PostNotFoundException();
-        var addedBookMark = await _bookMarkRepository.FindSingleAsync(x => x.PostId.ToString() == request.PostId && x.UserId.ToString() == request.UserId);
-        // User has not added post to BookMark => Add post to BookMark
-        if(addedBookMark == null)
+        var addedBookMark = await _bookMarkRepository.FindSingleAsync(x => x.PostId.ToString() == request.PostId && x.UserId.ToString() == request.UserId, cancellationToken);
+        try
         {
-            var bookMarkAddedId = ObjectId.GenerateNewId();
-            var bookMarkAdded = Domain.Models.BookMark.Create(bookMarkAddedId, postFound.Id, request.UserId);
-            await _bookMarkRepository.CreateAsync(bookMarkAdded, cancellationToken);
-            return Result.Success(new Success(BookMarkMessage.AddPostToBookMarkSuccessfully.GetMessage().Code, BookMarkMessage.AddPostToBookMarkSuccessfully.GetMessage().Message));
+            await _unitOfWork.StartTransactionAsync();
+            // User has not added post to BookMark => Add post to BookMark
+            if (addedBookMark == null)
+            {
+                var bookMarkAddedId = ObjectId.GenerateNewId();
+                var bookMarkAdded = Domain.Models.BookMark.Create(bookMarkAddedId, postFound.Id, request.UserId);
+                await _bookMarkRepository.CreateAsync(_unitOfWork.ClientSession, bookMarkAdded, cancellationToken);
+                await _unitOfWork.CommitTransactionAsync();
+                return Result.Success(new Success(BookMarkMessage.AddPostToBookMarkSuccessfully.GetMessage().Code, BookMarkMessage.AddPostToBookMarkSuccessfully.GetMessage().Message));
+            }
+            // User has already added post to BookMark => Remove post from BookMark
+            await _bookMarkRepository.DeleteAsync(_unitOfWork.ClientSession, addedBookMark.Id, cancellationToken);
+            await _unitOfWork.CommitTransactionAsync();
+            return Result.Success(new Success(BookMarkMessage.RemovePostFromBookMarkSuccessfully.GetMessage().Code, BookMarkMessage.RemovePostFromBookMarkSuccessfully.GetMessage().Message));
         }
-        // User has already added post to BookMark => Remove post from BookMark
-        await _bookMarkRepository.DeleteAsync(addedBookMark.Id, cancellationToken);
-        return Result.Success(new Success(BookMarkMessage.RemovePostFromBookMarkSuccessfully.GetMessage().Code, BookMarkMessage.RemovePostFromBookMarkSuccessfully.GetMessage().Message));
+        catch (Exception ex)
+        {
+            await _unitOfWork.AbortTransactionAsync();
+            throw;
+        }
     }
 }

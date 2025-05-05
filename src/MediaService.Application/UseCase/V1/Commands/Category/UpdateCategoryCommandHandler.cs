@@ -1,5 +1,6 @@
 ﻿using MediaService.Contract.Infrastructure.Services;
 using MediaService.Contract.Services.Category;
+using MediaService.Domain.Abstractions;
 using MediaService.Domain.Abstractions.Repositories;
 using MediaService.Domain.ValueObjects;
 using MongoDB.Bson;
@@ -11,11 +12,13 @@ public sealed class UpdateCategoryCommandHandler : ICommandHandler<UpdateCategor
 {
     private readonly ICategoryRepository _categoryRepository;
     private readonly IMediaService _mediaService;
+    private readonly IUnitOfWork _unitOfWork;
 
-    public UpdateCategoryCommandHandler(ICategoryRepository categoryRepository, IMediaService mediaService)
+    public UpdateCategoryCommandHandler(ICategoryRepository categoryRepository, IMediaService mediaService, IUnitOfWork unitOfWork)
     {
         _categoryRepository = categoryRepository;
         _mediaService = mediaService;
+        _unitOfWork = unitOfWork;
     }
 
     public async Task<Result> Handle(UpdateCategoryCommand request, CancellationToken cancellationToken)
@@ -23,7 +26,7 @@ public sealed class UpdateCategoryCommandHandler : ICommandHandler<UpdateCategor
         var categoryFound = await _categoryRepository.FindSingleAsync(x => x.Id.ToString() == request.Id) ?? throw new CategoryException.CategoryNotFoundException();
         var imageUpdated = categoryFound.Image;
         // Check if request has image, then remove the old image in Media Service first, then upload the new image and assign new value to imageUpdated
-        if(request.Image != null)
+        if (request.Image != null)
         {
             await _mediaService.DeleteFileAsync(categoryFound.Image.PublicId);
             var imageUploaded = await _mediaService.UploadImageAsync(request.Image.Name, request.Image);
@@ -34,7 +37,17 @@ public sealed class UpdateCategoryCommandHandler : ICommandHandler<UpdateCategor
         var nameUpdated = request.Name ?? categoryFound.Name;
         var descriptionUpdated = request.Description ?? categoryFound.Description;
         categoryFound.Update(nameUpdated, descriptionUpdated, imageUpdated);
-        await _categoryRepository.UpdateAsync(ObjectId.Parse(request.Id), categoryFound, cancellationToken);
-        return Result.Success(new Success(CategoryMessage.UpdateCategorySuccessfully.GetMessage().Code, CategoryMessage.UpdateCategorySuccessfully.GetMessage().Message));
+        await _unitOfWork.StartTransactionAsync();
+        try
+        {
+            await _categoryRepository.UpdateAsync(_unitOfWork.ClientSession, ObjectId.Parse(request.Id), categoryFound, cancellationToken);
+            await _unitOfWork.CommitTransactionAsync();
+            return Result.Success(new Success(CategoryMessage.UpdateCategorySuccessfully.GetMessage().Code, CategoryMessage.UpdateCategorySuccessfully.GetMessage().Message));
+        }
+        catch (Exception ex)
+        {
+            await _unitOfWork.AbortTransactionAsync();
+            throw;
+        }
     }
 }

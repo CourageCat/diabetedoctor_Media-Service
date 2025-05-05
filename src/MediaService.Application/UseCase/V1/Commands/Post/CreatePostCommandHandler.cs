@@ -1,5 +1,6 @@
 ﻿using MediaService.Contract.Infrastructure.Services;
 using MediaService.Contract.Services.Post;
+using MediaService.Domain.Abstractions;
 using MediaService.Domain.Abstractions.Repositories;
 using MediaService.Domain.ValueObjects;
 using MediatR;
@@ -14,8 +15,9 @@ public sealed class CreatePostCommandHandler : ICommandHandler<CreatePostCommand
     private readonly IMediaService _mediaService;
     private readonly IPublisher _publisher;
     private readonly INormalizeService _normalizeService;
+    private readonly IUnitOfWork _unitOfWork;
 
-    public CreatePostCommandHandler(IPostRepository postRepository, ICategoryRepository categoryRepository, IUserRepository userRepository, IMediaService mediaService, IPublisher publisher, INormalizeService normalizeService)
+    public CreatePostCommandHandler(IPostRepository postRepository, ICategoryRepository categoryRepository, IUserRepository userRepository, IMediaService mediaService, IPublisher publisher, INormalizeService normalizeService, IUnitOfWork unitOfWork)
     {
         _postRepository = postRepository;
         _categoryRepository = categoryRepository;
@@ -23,6 +25,7 @@ public sealed class CreatePostCommandHandler : ICommandHandler<CreatePostCommand
         _mediaService = mediaService;
         _publisher = publisher;
         _normalizeService = normalizeService;
+        _unitOfWork = unitOfWork;
     }
 
     public async Task<Result> Handle(CreatePostCommand request, CancellationToken cancellationToken)
@@ -33,11 +36,21 @@ public sealed class CreatePostCommandHandler : ICommandHandler<CreatePostCommand
         var imageConverted = Image.Of(imageUploaded.PublicImageId, imageUploaded.ImageUrl);
         var postAddedId = ObjectId.GenerateNewId();
         var postAdded = Domain.Models.Post.Create(postAddedId, request.Title, _normalizeService.GetNormalizeString(request.Title), request.Content, request.ContentHtml, imageConverted, request.References, categoryFound.Id, userFound.Id);
-        await _postRepository.CreateAsync(postAdded, cancellationToken);
-        // Send Event
-        await SendEventToKafka(postAdded, categoryFound, userFound);
-        // Return Result
-        return Result.Success(new Success(PostMessage.CreatePostSuccessfully.GetMessage().Code, PostMessage.CreatePostSuccessfully.GetMessage().Message));
+        await _unitOfWork.StartTransactionAsync();
+        try
+        {
+            await _postRepository.CreateAsync(_unitOfWork.ClientSession, postAdded, cancellationToken);
+            await _unitOfWork.CommitTransactionAsync();
+            // Send Event
+            await SendEventToKafka(postAdded, categoryFound, userFound);
+            // Return Result
+            return Result.Success(new Success(PostMessage.CreatePostSuccessfully.GetMessage().Code, PostMessage.CreatePostSuccessfully.GetMessage().Message));
+        }
+        catch (Exception ex)
+        {
+            await _unitOfWork.AbortTransactionAsync();
+            throw;
+        }
     }
 
     public async Task SendEventToKafka(Domain.Models.Post postModel, Domain.Models.Category categoryModel, Domain.Models.User userModel)

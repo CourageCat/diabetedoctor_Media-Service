@@ -1,5 +1,6 @@
 ﻿using MediaService.Contract.Infrastructure.Services;
 using MediaService.Contract.Services.Category;
+using MediaService.Domain.Abstractions;
 using MediaService.Domain.Abstractions.Repositories;
 using MediaService.Domain.ValueObjects;
 using MediatR;
@@ -11,11 +12,13 @@ public sealed class CreateCategoryCommandHandler : ICommandHandler<CreateCategor
 {
     private readonly IRepositoryBase<Domain.Models.Category> _categoryRepository;
     private readonly IMediaService _mediaService;
+    private readonly IUnitOfWork _unitOfWork;
 
-    public CreateCategoryCommandHandler(IRepositoryBase<Domain.Models.Category> categoryRepository, IMediaService mediaService)
+    public CreateCategoryCommandHandler(IRepositoryBase<Domain.Models.Category> categoryRepository, IMediaService mediaService, IUnitOfWork unitOfWork)
     {
         _categoryRepository = categoryRepository;
         _mediaService = mediaService;
+        _unitOfWork = unitOfWork;
     }
 
     public async Task<Result> Handle(CreateCategoryCommand request, CancellationToken cancellationToken)
@@ -31,7 +34,17 @@ public sealed class CreateCategoryCommandHandler : ICommandHandler<CreateCategor
         var imageConverted = Image.Of(imageUploaded.PublicImageId, imageUploaded.ImageUrl);
         var categoryAddedId = ObjectId.GenerateNewId();
         var categoryAdded = Domain.Models.Category.Create(categoryAddedId, request.Name, request.Description, imageConverted);
-        await _categoryRepository.CreateAsync(categoryAdded, cancellationToken);
-        return Result.Success(new Success(CategoryMessage.CreateCategorySuccessfully.GetMessage().Code, CategoryMessage.CreateCategorySuccessfully.GetMessage().Message));
+        await _unitOfWork.StartTransactionAsync();
+        try
+        {
+            await _categoryRepository.CreateAsync(_unitOfWork.ClientSession, categoryAdded, cancellationToken);
+            await _unitOfWork.CommitTransactionAsync();
+            return Result.Success(new Success(CategoryMessage.CreateCategorySuccessfully.GetMessage().Code, CategoryMessage.CreateCategorySuccessfully.GetMessage().Message));
+        }
+        catch (Exception ex)
+        {
+            await _unitOfWork.AbortTransactionAsync();
+            throw;
+        }
     }
 }

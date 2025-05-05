@@ -64,7 +64,7 @@ public sealed class GetAllPostsByUserQueryHandler : IQueryHandler<GetAllPostsByU
             var contentValue = Expression.Constant(filter.Content);
             var containsMethod = typeof(string).GetMethod(nameof(string.Contains), new[] { typeof(string) }) ?? throw new InvalidOperationException("Could not find 'string.Contains(string)' method.");
             var containsExpression = Expression.Call(contentProperty, containsMethod, contentValue);
-            body = Expression.AndAlso(body, containsExpression);
+            body = Expression.OrElse(body, containsExpression);
         }
 
         // CategoryId filter
@@ -75,7 +75,7 @@ public sealed class GetAllPostsByUserQueryHandler : IQueryHandler<GetAllPostsByU
             var toStringMethod = typeof(object).GetMethod("ToString") ?? throw new InvalidOperationException("Could not find 'string.Contains(string)' method.");
             var categoryToString = Expression.Call(categoryProperty, toStringMethod);
             var categoryEquals = Expression.Equal(categoryToString, categoryValue);
-            body = Expression.AndAlso(body, categoryEquals);
+            body = Expression.OrElse(body, categoryEquals);
         }
 
         // UserCreatedId filter
@@ -84,7 +84,7 @@ public sealed class GetAllPostsByUserQueryHandler : IQueryHandler<GetAllPostsByU
             var userProperty = Expression.Property(parameter, nameof(Domain.Models.Post.UserId));
             var userValue = Expression.Constant(filter.UserCreatedId);
             var userEquals = Expression.Equal(userProperty, userValue);
-            body = Expression.AndAlso(body, userEquals);
+            body = Expression.OrElse(body, userEquals);
         }
 
         return Expression.Lambda<Func<Domain.Models.Post, bool>>(body, parameter);

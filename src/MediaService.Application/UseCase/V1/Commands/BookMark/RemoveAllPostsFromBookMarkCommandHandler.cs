@@ -1,4 +1,5 @@
 ﻿using MediaService.Contract.Services.BookMark;
+using MediaService.Domain.Abstractions;
 using MediaService.Domain.Abstractions.Repositories;
 using MediaService.Domain.Models;
 using MediatR;
@@ -7,19 +8,29 @@ namespace MediaService.Application.UseCase.V1.Commands.BookMark;
 public sealed class RemoveAllPostsFromBookMarkCommandHandler : ICommandHandler<RemoveAllPostsFromBookMarkCommand>
 {
     private readonly IBookMarkRepository _bookMarkRepository;
-    private readonly IUserRepository _userRepository;
+    private readonly IUnitOfWork _unitOfWork;
 
-    public RemoveAllPostsFromBookMarkCommandHandler(IBookMarkRepository bookMarkRepository, IUserRepository userRepository)
+    public RemoveAllPostsFromBookMarkCommandHandler(IBookMarkRepository bookMarkRepository, IUnitOfWork unitOfWork)
     {
         _bookMarkRepository = bookMarkRepository;
-        _userRepository = userRepository;
+        _unitOfWork = unitOfWork;
     }
 
     public async Task<Result> Handle(RemoveAllPostsFromBookMarkCommand request, CancellationToken cancellationToken)
     {
         var postsFromBookMark = await _bookMarkRepository.FindListAsync(x => x.UserId == request.UserId, cancellationToken);
         var ids = postsFromBookMark.Select(x => x.Id).ToList();
-        await _bookMarkRepository.DeleteManyAsync(ids, cancellationToken);
-        return Result.Success(new Success(BookMarkMessage.RemoveAllPostsFromBookMarkSuccessfully.GetMessage().Code, BookMarkMessage.RemoveAllPostsFromBookMarkSuccessfully.GetMessage().Message));
+        await _unitOfWork.StartTransactionAsync();
+        try
+        {
+            await _bookMarkRepository.DeleteManyAsync(_unitOfWork.ClientSession, ids, cancellationToken);
+            await _unitOfWork.CommitTransactionAsync();
+            return Result.Success(new Success(BookMarkMessage.RemoveAllPostsFromBookMarkSuccessfully.GetMessage().Code, BookMarkMessage.RemoveAllPostsFromBookMarkSuccessfully.GetMessage().Message));
+        } 
+        catch (Exception ex)
+        {
+            await _unitOfWork.AbortTransactionAsync();
+            throw;
+        }
     }
 }
