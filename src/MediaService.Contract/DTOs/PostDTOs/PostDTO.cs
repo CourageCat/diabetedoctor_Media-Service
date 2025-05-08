@@ -25,6 +25,8 @@ public record PostDTO
     public string ImageUrl { get; init; }
     [BsonElement("created_date")]
     public DateTime CreatedDate { get; init; }
+    [BsonElement("view")]
+    public int View { get; init; }
     [BsonElement("category")]
     public CategoryDTO Category { get; init; }
     [BsonElement("user")]

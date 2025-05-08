@@ -10,7 +10,7 @@ namespace MediaService.Contract.Services.Post;
 [BsonIgnoreExtraElements]
 public record PostResponse
 {
-    public PostResponse(string id, string title, string? content, string? contentHtml, string imageUrl, List<string>? references, DateTime createdDate, CategoryDTO category, UserDTO user, bool isBookMarked)
+    public PostResponse(string id, string title, string? content, string? contentHtml, string imageUrl, List<string>? references, DateTime createdDate, int view, CategoryDTO category, UserDTO user, bool isBookMarked)
     {
         Id = id;
         Title = title;
@@ -19,6 +19,7 @@ public record PostResponse
         ImageUrl = imageUrl;
         References = references;
         CreatedDate = createdDate;
+        View = view;
         Category = category;
         User = user;
         IsBookMarked = isBookMarked;
@@ -38,6 +39,8 @@ public record PostResponse
     public List<string>? References { get; init; }
     [BsonElement("created_date")]
     public DateTime CreatedDate { get; init; }
+    [BsonElement("view")]
+    public int View { get; init; }
     [BsonElement("category")]
     public CategoryDTO Category { get; init; }
     [BsonElement("user")]

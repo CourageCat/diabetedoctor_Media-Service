@@ -1,4 +1,6 @@
 ﻿using MediaService.Contract.Services.Post;
+using MediaService.Domain.Abstractions;
+using MediaService.Domain.Abstractions.Repositories;
 using MediaService.Persistence;
 using MongoDB.Bson;
 using MongoDB.Driver;
@@ -8,15 +10,33 @@ public sealed class GetPostByIdQueryHandler : IQueryHandler<GetPostByIdQuery, Su
 {
     protected readonly IMongoDatabase Database;
     private readonly IMongoCollection<Domain.Models.Post> DbSet;
-    public GetPostByIdQueryHandler(MongoDbContext context)
+    private readonly IPostRepository _postRepository;
+    private readonly IUnitOfWork _unitOfWork;
+    public GetPostByIdQueryHandler(MongoDbContext context, IPostRepository postRepository, IUnitOfWork unitOfWork)
     {
         Database = context.Database;
         DbSet = Database.GetCollection<Domain.Models.Post>(typeof(Domain.Models.Post).Name);
+        _postRepository = postRepository;
+        _unitOfWork = unitOfWork;
     }
 
     public async Task<Result<Success<PostResponse>>> Handle(GetPostByIdQuery request, CancellationToken cancellationToken)
     {
         var result = await GetPostAsync(request.Id, cancellationToken) ?? throw new PostException.PostNotFoundException();
+        // Update View for Post
+        var postFound = await _postRepository.FindSingleAsync(post => post.Id == ObjectId.Parse(request.Id), cancellationToken);
+        postFound.UpdateViewPost();
+        await _unitOfWork.StartTransactionAsync();
+        try
+        {
+            await _postRepository.UpdateAsync(_unitOfWork.ClientSession, postFound.Id, postFound, cancellationToken);
+            await _unitOfWork.CommitTransactionAsync();
+        }
+        catch (Exception ex)
+        {
+            await _unitOfWork.AbortTransactionAsync();
+            throw;
+        }
         return Result.Success(new Success<PostResponse>(PostMessage.GetPostByIdSuccessfully.GetMessage().Code, PostMessage.GetPostByIdSuccessfully.GetMessage().Message, result));
     }
 
@@ -59,6 +79,7 @@ public sealed class GetPostByIdQueryHandler : IQueryHandler<GetPostByIdQuery, Su
                 { "references", 1 },
                 { "image_url", 1 },
                 { "created_date", 1 },
+                { "view", 1 },
                 { "category._id", 1 },
                 { "category.name", 1 },
                 { "category.image_url", 1 },

@@ -147,6 +147,7 @@ public sealed class GetAllPostsByUserQueryHandler : IQueryHandler<GetAllPostsByU
                 { "title", 1 },
                 { "image_url", 1 },
                 { "created_date", 1 },
+                { "view", 1 },
                 { "category._id", 1 },
                 { "category.name", 1 },
                 { "category.image_url", 1 },

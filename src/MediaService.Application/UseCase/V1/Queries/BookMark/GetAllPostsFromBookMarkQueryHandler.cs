@@ -71,6 +71,7 @@ public sealed class GetAllPostsFromBookMarkQueryHandler : IQueryHandler<GetAllPo
                 { "post.title", 1 },
                 { "post.image_url", 1 },
                 { "post.created_date", 1 },
+                { "post.view", 1 },
                 { "post.category._id", 1 },
                 { "post.category.name", 1 },
                 { "post.category.image_url", 1 },

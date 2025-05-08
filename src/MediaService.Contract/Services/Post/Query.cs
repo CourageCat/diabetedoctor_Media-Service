@@ -7,3 +7,6 @@ public record GetAllPostsByUserQuery(int PageIndex, int PageSize, PostFilter Fil
 
 public record GetPostByIdQuery(string Id) : IQuery<Success<PostResponse>>;
 public record GetPostByIdByUserQuery(string Id, string UserId) : IQuery<Success<PostResponse>>;
+
+public record GetTopPostsQuery(int NumberOfPosts, int NumberOfDays) : IQuery<Success<IEnumerable<PostResponse>>>;
+

@@ -22,6 +22,7 @@ public static class PostEndpoint
         group.MapGet("{id}", HandleGetPostByIdAsync);
         group.MapGet("/by-user", HandleGetAllPostsByUserAsync).RequireAuthorization();
         group.MapGet("{id}/by-user", HandleGetPostByIdByUserAsync).RequireAuthorization();
+        group.MapGet("/top", HandleGetTopPostsAsync);
         //group.MapDelete("delete-post", HandleDeleteCategoryAsync);
         //group.MapPut("update-post", HandleUpdateCategoryAsync);
 
@@ -83,6 +84,15 @@ public static class PostEndpoint
     {
         var userId = userContext.UserId;
         var result = await sender.Send(new GetPostByIdByUserQuery(Id, userId));
+        if (result.IsFailure)
+            return HandlerFailure(result);
+
+        return Results.Ok(result);
+    }
+
+    private static async Task<IResult> HandleGetTopPostsAsync(ISender sender, [AsParameters] GetTopPostsQuery request)
+    {
+        var result = await sender.Send(request);
         if (result.IsFailure)
             return HandlerFailure(result);
 

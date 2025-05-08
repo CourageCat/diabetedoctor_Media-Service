@@ -15,6 +15,8 @@ public class Post : DomainEntity<ObjectId>
     public string Content { get; private set; } = default!;
     [BsonElement("content_html")]
     public string ContentHtml { get; private set; } = default!;
+    [BsonElement("view")]
+    public int View { get; private set; } = default!;
     [BsonElement("image")]
     public Image Image { get; private set; } = default!;
     [BsonElement("references")]
@@ -33,6 +35,7 @@ public class Post : DomainEntity<ObjectId>
             TitleNormalize = titleNormalize,
             Content = content,
             ContentHtml = contentHtml,
+            View = 0,
             Image = image,
             CategoryId = categoryId,
             UserId = userId,
@@ -45,5 +48,9 @@ public class Post : DomainEntity<ObjectId>
             post.References = references;
         }
         return post;
+    }
+    public void UpdateViewPost()
+    {
+        View = View + 1;
     }
 }

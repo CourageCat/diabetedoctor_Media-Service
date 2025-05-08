@@ -99,6 +99,7 @@ public sealed class GetAllPostsFromFavouriteCategoryQueryHandler : IQueryHandler
             { "posts.title", 1 },
             { "posts.image_url", 1 },
             { "posts.created_date", 1 },
+            { "posts.view", 1 },
             { "posts.user.user_id._id", 1 },
             { "posts.user.full_name", 1 },
             { "posts.user.public_url", 1 },
