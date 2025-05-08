@@ -3,4 +3,29 @@ using MongoDB.Bson.Serialization.Attributes;
 
 namespace MediaService.Contract.Services.Category;
 
-public record CategoryResponse(string Id, string Name, string Description, string ImageUrl, DateTime CreatedDate, bool IsAddedToFavourite);
+[BsonIgnoreExtraElements]
+public record CategoryResponse
+{
+    [BsonRepresentation(BsonType.ObjectId)]
+    public string Id { get; init; }
+    [BsonElement("name")]
+    public string Name { get; init; }
+    [BsonElement("description")]
+    public string Description { get; init; }
+    [BsonElement("image_url")]
+    public string ImageUrl { get; init; }
+    [BsonElement("created_date")]
+    public DateTime CreatedDate { get; init; }
+    [BsonElement("is_added_to_favourite")]
+    public bool IsAddedToFavourite { get; init; }
+
+    public CategoryResponse(string id, string name, string description, string imageUrl, DateTime createdDate, bool isAddedToFavourite)
+    {
+        Id = id;
+        Name = name;
+        Description = description;
+        ImageUrl = imageUrl;
+        CreatedDate = createdDate;
+        IsAddedToFavourite = isAddedToFavourite;
+    }
+}

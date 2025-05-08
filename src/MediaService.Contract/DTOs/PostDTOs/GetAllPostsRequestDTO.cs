@@ -1,7 +1,7 @@
 ﻿using MediaService.Contract.Enumarations.Post;
 
 namespace MediaService.Contract.DTOs.PostDTOs;
-public class GetAllPostsRequestDTO
+public record GetAllPostsRequestDTO
 {
     public string? Title { get; set; }
     public string? Content { get; set; }

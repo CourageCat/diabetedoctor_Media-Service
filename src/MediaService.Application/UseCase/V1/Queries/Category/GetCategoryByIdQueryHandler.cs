@@ -1,6 +1,4 @@
 ﻿using MediaService.Contract.Services.Category;
-using MediaService.Domain.Abstractions.Repositories;
-using MediaService.Domain.Models;
 using MediaService.Persistence;
 using MongoDB.Bson;
 using MongoDB.Driver;
@@ -19,15 +17,28 @@ public sealed class GetCategoryByIdQueryHandler : IQueryHandler<GetCategoryByIdQ
 
     public async Task<Result<Success<CategoryResponse>>> Handle(GetCategoryByIdQuery request, CancellationToken cancellationToken)
     {
-        var objectId = ObjectId.Parse(request.Id);
-        var categoryFound = await DbSet.Find(Builders<Domain.Models.Category>.Filter.Eq(c => c.Id, objectId)).FirstOrDefaultAsync(cancellationToken) ?? throw new CategoryException.CategoryNotFoundException();
-        var result = MapCategoryToCategoryResponse(categoryFound);
+        var result = await GetCategorieAsync(request.Id, cancellationToken) ?? throw new CategoryException.CategoryNotFoundException();
         return Result.Success(new Success<CategoryResponse>(CategoryMessage.GetCategoryByIdSuccessfully.GetMessage().Code, CategoryMessage.GetCategoryByIdSuccessfully.GetMessage().Message, result));
     }
 
-    public CategoryResponse MapCategoryToCategoryResponse(Domain.Models.Category category)
+    public async Task<CategoryResponse> GetCategorieAsync(string id, CancellationToken cancellationToken)
     {
-        var categoryResponse = new CategoryResponse(category.Id.ToString(), category.Name, category.Description, category.Image.PublicUrl, category.CreatedDate.Value, false);
-        return categoryResponse;
+        var documents = await DbSet.Aggregate()
+            .Match(c => c.Id == ObjectId.Parse(id))
+            .AppendStage<BsonDocument>(new BsonDocument("$addFields", new BsonDocument("image_url", "$image.public_url")))
+            .AppendStage<BsonDocument>(new BsonDocument("$sort", new BsonDocument("created_date", -1)))
+            // Select fields
+            .Project(new BsonDocument
+            {
+                { "_id", 1 },
+                { "name", 1 },
+                { "description", 1 },
+                { "image_url", 1 },
+                { "created_date", 1 },
+                { "is_added_to_favourite", 1 }
+            })
+            .As<CategoryResponse>()
+            .FirstOrDefaultAsync(cancellationToken);
+        return documents;
     }
 }

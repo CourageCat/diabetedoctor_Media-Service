@@ -1,12 +1,11 @@
 ﻿using MediaService.Contract.EventBus.Abstractions.Message;
 using MediaService.Contract.EventBus.Events;
-using MediaService.Contract.Services.Post;
 using MediaService.Contract.Services.User;
 using MediatR;
 
 namespace MediaService.Application.UseCase.V1.IntegrationEvents;
 
-public class WhenUserCreatedIntegrationEventHandler
+public class UserIntegrationEventHandler
     (ISender sender)
     : IIntegrationEventHandler<UserCreatedIntegrationEvent>
 {

@@ -1,8 +1,6 @@
 ﻿using MediaService.Contract.Services.BookMark;
 using MediaService.Domain.Abstractions;
 using MediaService.Domain.Abstractions.Repositories;
-using MediaService.Domain.Models;
-using MediatR;
 
 namespace MediaService.Application.UseCase.V1.Commands.BookMark;
 public sealed class RemoveAllPostsFromBookMarkCommandHandler : ICommandHandler<RemoveAllPostsFromBookMarkCommand>

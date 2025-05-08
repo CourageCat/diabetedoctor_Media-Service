@@ -3,7 +3,6 @@ using MediaService.Contract.Services.Category;
 using MediaService.Domain.Abstractions;
 using MediaService.Domain.Abstractions.Repositories;
 using MediaService.Domain.ValueObjects;
-using MediatR;
 using MongoDB.Bson;
 
 namespace MediaService.Application.UseCase.V1.Commands.Category;

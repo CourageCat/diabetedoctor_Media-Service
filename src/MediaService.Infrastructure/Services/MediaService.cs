@@ -61,11 +61,7 @@ public class MediaService : IMediaService
         // Construct the correct download URL with the file extension
         var fileUrl = $"{uploadResult.SecureUri.AbsoluteUri}";
 
-        return new ImageDTO
-        {
-            ImageUrl = fileUrl,
-            PublicImageId = uploadResult.PublicId
-        };
+        return new ImageDTO(fileUrl, uploadResult.PublicId);
     }
 
     public async Task<List<ImageDTO>> UploadImagesAsync(List<IFormFile> fileImages)
@@ -89,11 +85,7 @@ public class MediaService : IMediaService
                 var imageUrl = uploadResult.Url.AbsoluteUri;
                 var imageId = uploadResult.PublicId;
 
-                imageDtoList.Add(new ImageDTO
-                {
-                    ImageUrl = imageUrl,
-                    PublicImageId = imageId
-                });
+                imageDtoList.Add(new ImageDTO(imageUrl, imageId));
             }
         }
 

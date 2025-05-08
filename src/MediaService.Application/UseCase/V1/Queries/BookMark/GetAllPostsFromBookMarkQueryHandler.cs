@@ -1,38 +1,30 @@
 ﻿using MediaService.Contract.Services.BookMark;
-using MediaService.Contract.Services.Post;
-using MediaService.Domain.Abstractions.Repositories;
 using MediaService.Persistence;
 using MongoDB.Bson;
 using MongoDB.Driver;
 using System.Data.Entity;
-using System.Linq;
-using static MediaService.Contract.DTOs.BookMarkDTOs.BookMarkResponseDTO;
 
 namespace MediaService.Application.UseCase.V1.Queries.BookMark;
 public sealed class GetAllPostsFromBookMarkQueryHandler : IQueryHandler<GetAllPostsFromBookMarkQuery, Success<IEnumerable<BookMarkResponse>>>
 {
     protected readonly IMongoDatabase Database;
-    private readonly IMongoCollection<Domain.Models.BookMark> BookMarkDbSet;
-    private readonly IMongoCollection<Domain.Models.User> UserDbSet;
+    private readonly IMongoCollection<Domain.Models.BookMark> DbSet;
 
     public GetAllPostsFromBookMarkQueryHandler(MongoDbContext context)
     {
         Database = context.Database;
-        BookMarkDbSet = Database.GetCollection<Domain.Models.BookMark>(typeof(Domain.Models.BookMark).Name);
-        UserDbSet = Database.GetCollection<Domain.Models.User>(typeof(Domain.Models.User).Name);
+        DbSet = Database.GetCollection<Domain.Models.BookMark>(typeof(Domain.Models.BookMark).Name);
     }
 
     public async Task<Result<Success<IEnumerable<BookMarkResponse>>>> Handle(GetAllPostsFromBookMarkQuery request, CancellationToken cancellationToken)
     {       
-        var bookMarks = await GetBookMarksByUserIdWithJoinQueryAsync(request.UserId, cancellationToken);
-        var bookMarkResponses = MapListBsonDocumentsToListBookMarksResponse(bookMarks);
-        var result = bookMarkResponses.OrderByDescending(x => x.CreatedDate).ToList();
+        var result = await GetBookMarksByUserIdWithJoinQueryAsync(request.UserId, cancellationToken);
         return Result.Success(new Success<IEnumerable<BookMarkResponse>>(BookMarkMessage.GetAllPostsFromBookMarkSuccessfully.GetMessage().Code, BookMarkMessage.GetAllPostsFromBookMarkSuccessfully.GetMessage().Message, result));
     }
 
-    public async Task<IEnumerable<BsonDocument>> GetBookMarksByUserIdWithJoinQueryAsync(string userId, CancellationToken cancellationToken)
+    public async Task<IEnumerable<BookMarkResponse>> GetBookMarksByUserIdWithJoinQueryAsync(string userId, CancellationToken cancellationToken)
     {
-        var documents = await BookMarkDbSet.Aggregate()
+        var documents = await DbSet.Aggregate()
             .Match(x => x.UserId == userId)
             .Lookup(
                 foreignCollectionName: "Post",
@@ -68,50 +60,26 @@ public sealed class GetAllPostsFromBookMarkQueryHandler : IQueryHandler<GetAllPo
             })
             .AppendStage<BsonDocument>(new BsonDocument("$addFields",
                 new BsonDocument("post.user", "$user")))
+            .AppendStage<BsonDocument>(new BsonDocument("$addFields", new BsonDocument("post.image_url", "$post.image.public_url")))
+            .AppendStage<BsonDocument>(new BsonDocument("$addFields", new BsonDocument("post.category.image_url", "$post.category.image.public_url")))
+            .AppendStage<BsonDocument>(new BsonDocument("$addFields", new BsonDocument("post.user.user_id._id", "$post.user.user_id._id")))
+            .AppendStage<BsonDocument>(new BsonDocument("$sort", new BsonDocument("created_date", -1)))
             .Project(new BsonDocument
             {
-                { "_id", 1 },
                 { "created_date", 1},
                 { "post._id", 1 },
                 { "post.title", 1 },
-                { "post.image", 1 },
+                { "post.image_url", 1 },
                 { "post.created_date", 1 },
                 { "post.category._id", 1 },
                 { "post.category.name", 1 },
-                { "post.category.image", 1 },
+                { "post.category.image_url", 1 },
                 { "post.user.user_id._id", 1 },
                 { "post.user.full_name", 1 },
                 { "post.user.public_url", 1 }
             })
+            .As<BookMarkResponse>()
             .ToListAsync(cancellationToken);
         return documents;
-    }
-
-    public IEnumerable<BookMarkResponse> MapListBsonDocumentsToListBookMarksResponse(IEnumerable<BsonDocument> documents)
-    {
-        var bookMarkResponses = documents.Select(bookMark => new BookMarkResponse(
-            bookMark["_id"].AsObjectId.ToString(),
-            bookMark["created_date"].ToUniversalTime(),
-            new PostResponseDTO
-            {
-                Id = bookMark["post"]["_id"].AsObjectId.ToString(),
-                Title = bookMark["post"]["title"].AsString,
-                ImageUrl = bookMark["post"]["image"]["public_url"].AsString,
-                CreatedDate = bookMark["post"]["created_date"].ToUniversalTime(),
-                Category = new CategoryDTO
-                {
-                    Id = bookMark["post"]["category"]["_id"].AsObjectId.ToString(),
-                    Name = bookMark["post"]["category"]["name"].AsString,
-                    ImageUrl = bookMark["post"]["category"]["image"]["public_url"].AsString
-                },
-                User = new UserDTO
-                {
-                    Id = bookMark["post"]["user"]["user_id"]["_id"].AsString,
-                    FullName = bookMark["post"]["user"]["full_name"].AsString,
-                    ImageUrl = bookMark["post"]["user"]["public_url"].AsString
-                }
-            }
-            )).ToList();
-        return bookMarkResponses;
     }
 }

@@ -1,8 +1,6 @@
 ﻿using MediaService.Contract.EventBus.Abstractions;
-using MediaService.Contract.EventBus.Abstractions.Message;
 using MediaService.Contract.EventBus.Events;
 using MediaService.Contract.Services.Post;
-using MediatR;
 
 namespace MediaService.Application.UseCase.V1.Events;
 

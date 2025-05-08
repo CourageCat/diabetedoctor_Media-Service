@@ -1,10 +1,8 @@
 ﻿using MediaService.Contract.Services.FavouriteCategory;
 using MediaService.Domain.Abstractions;
 using MediaService.Domain.Abstractions.Repositories;
-using MediatR;
 using MongoDB.Bson;
 using MongoDB.Driver;
-using System.Threading;
 
 namespace MediaService.Application.UseCase.V1.Commands.FavouriteCategory;
 public sealed class UpdateFavouriteCategoryCommandHandler : ICommandHandler<UpdateFavouriteCategoryCommand>

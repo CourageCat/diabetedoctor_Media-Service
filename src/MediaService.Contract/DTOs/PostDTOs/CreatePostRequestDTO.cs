@@ -1,5 +1,5 @@
 ﻿namespace MediaService.Contract.DTOs.PostDTOs;
-public class CreatePostRequestDTO
+public record CreatePostRequestDTO
 {
     public string Title { get; set; }
     public string Content { get; set; }

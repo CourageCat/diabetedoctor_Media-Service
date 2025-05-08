@@ -1,13 +1,8 @@
-﻿using LinqKit;
-using MediaService.Contract.Enumarations.Post;
-using MediaService.Contract.Infrastructure.Services;
+﻿using MediaService.Contract.Infrastructure.Services;
 using MediaService.Contract.Services.Post;
 using MediaService.Persistence;
 using MongoDB.Bson;
 using MongoDB.Driver;
-using System.Drawing.Printing;
-using System.Threading;
-using static MediaService.Contract.DTOs.PostDTOs.PostResponseDTO;
 using static MediaService.Contract.Services.Post.Filter;
 namespace MediaService.Application.UseCase.V1.Queries.Post;
 public sealed class GetAllPostsQueryHandler : IQueryHandler<GetAllPostsQuery, Success<PagedResult<PostResponse>>>
@@ -26,70 +21,49 @@ public sealed class GetAllPostsQueryHandler : IQueryHandler<GetAllPostsQuery, Su
     {
         var filter = request.FilterParams;
         var filterExpression = GetExpressionFilter(filter);
-
-        var postsFound = await GetPostsAsync(filterExpression, request.SortType, request.IsSortASC, request.PageIndex, request.PageSize, cancellationToken);
-        var postsAfterMapping = MapListBsonDocumentsToListPostResponses(postsFound);
-        var countResult = await DbSet.Aggregate()
+        var totalCount = (await DbSet.Aggregate()
             .Match(filterExpression)
             .AppendStage<BsonDocument>(new BsonDocument("$count", "total"))
-            .FirstOrDefaultAsync(cancellationToken);
-        var totalCount = countResult?["total"].AsInt32 ?? 0;
+            .FirstOrDefaultAsync(cancellationToken))?["total"].AsInt32 ?? 0;
+        if(totalCount == 0)
+        {
+            // Return empty List<PostResponse>
+            return Result.Success(new Success<PagedResult<PostResponse>>(PostMessage.GetAllPostsSuccessfully.GetMessage().Code, PostMessage.GetAllPostsSuccessfully.GetMessage().Message, new PagedResult<PostResponse>(new List<PostResponse>(), request.PageIndex, request.PageSize, 0, 0)));
+        }
         var totalPages = Math.Ceiling(totalCount / (double)request.PageSize);
 
-        var result = new PagedResult<PostResponse>(postsAfterMapping.ToList(), request.PageIndex, request.PageSize, totalCount, totalPages);
+        var postsFound = await GetPostsAsync(filterExpression, request.SortType, request.IsSortASC, request.PageIndex, request.PageSize, cancellationToken);
+
+        var result = new PagedResult<PostResponse>(postsFound.ToList(), request.PageIndex, request.PageSize, totalCount, totalPages);
         return Result.Success(new Success<PagedResult<PostResponse>>(PostMessage.GetAllPostsSuccessfully.GetMessage().Code, PostMessage.GetAllPostsSuccessfully.GetMessage().Message, result));
     }
 
-    public Expression<Func<Domain.Models.Post, bool>> GetExpressionFilter(PostFilter filter)
+    public FilterDefinition<Domain.Models.Post> GetExpressionFilter(PostFilter filter)
     {
-        var parameter = Expression.Parameter(typeof(Domain.Models.Post), "post");
-        Expression body = Expression.Constant(true);
+        var builder = Builders<Domain.Models.Post>.Filter;
+        var filters = new List<FilterDefinition<Domain.Models.Post>>();
 
         // Title filter
         if (!string.IsNullOrEmpty(filter.Title))
         {
-            var titleProperty = Expression.Property(parameter, nameof(Domain.Models.Post.TitleNormalize));
-            var normalizeValue = Expression.Constant(_normalizeService.GetNormalizeString(filter.Title));
-            var containsMethod = typeof(string).GetMethod(nameof(string.Contains), new[] { typeof(string) }) ?? throw new InvalidOperationException("Could not find 'string.Contains(string)' method.");
-            var containsExpression = Expression.Call(titleProperty, containsMethod, normalizeValue);
-            body = Expression.AndAlso(body, containsExpression);
+            filters.Add(builder.Regex(x => x.TitleNormalize, new BsonRegularExpression(_normalizeService.GetNormalizeString(filter.Title), "i")));
         }
-
         // Content filter
         if (!string.IsNullOrEmpty(filter.Content))
         {
-            var contentProperty = Expression.Property(parameter, nameof(Domain.Models.Post.Content));
-            var contentValue = Expression.Constant(filter.Content);
-            var containsMethod = typeof(string).GetMethod(nameof(string.Contains), new[] { typeof(string) }) ?? throw new InvalidOperationException("Could not find 'string.Contains(string)' method.");
-            var containsExpression = Expression.Call(contentProperty, containsMethod, contentValue);
-            body = Expression.OrElse(body, containsExpression);
+            filters.Add(builder.Regex(x => x.Content, new BsonRegularExpression(filter.Content, "i")));
         }
 
         // CategoryId filter
         if (!string.IsNullOrEmpty(filter.CategoryId))
         {
-            var categoryProperty = Expression.Property(parameter, nameof(Domain.Models.Post.CategoryId));
-            var categoryValue = Expression.Constant(filter.CategoryId);
-            var toStringMethod = typeof(object).GetMethod("ToString") ?? throw new InvalidOperationException("Could not find 'string.Contains(string)' method.");
-            var categoryToString = Expression.Call(categoryProperty, toStringMethod);
-            var categoryEquals = Expression.Equal(categoryToString, categoryValue);
-            body = Expression.OrElse(body, categoryEquals);
+            filters.Add(builder.Eq(x => x.CategoryId.ToString(), filter.CategoryId));
         }
-
-        // UserCreatedId filter
-        if (!string.IsNullOrEmpty(filter.UserCreatedId))
-        {
-            var userProperty = Expression.Property(parameter, nameof(Domain.Models.Post.UserId));
-            var userValue = Expression.Constant(filter.UserCreatedId);
-            var userEquals = Expression.Equal(userProperty, userValue);
-            body = Expression.OrElse(body, userEquals);
-        }
-
-        return Expression.Lambda<Func<Domain.Models.Post, bool>>(body, parameter);
+        return filters.Count != 0 ? builder.Or(filters) : builder.Empty;
     }
 
 
-    public async Task<IEnumerable<BsonDocument>> GetPostsAsync(Expression<Func<Domain.Models.Post, bool>> filterExpression, string sortType, bool isASC, int pageIndex, int pageSize, CancellationToken cancellationToken)
+    public async Task<IEnumerable<PostResponse>> GetPostsAsync(FilterDefinition<Domain.Models.Post> filterExpression, string sortType, bool isASC, int pageIndex, int pageSize, CancellationToken cancellationToken)
     {
         // Sorting stage
         var sortDefinition = new BsonDocument(sortType switch
@@ -127,6 +101,9 @@ public sealed class GetAllPostsQueryHandler : IQueryHandler<GetAllPostsQuery, Su
             {
                 PreserveNullAndEmptyArrays = true
             })
+            .AppendStage<BsonDocument>(new BsonDocument("$addFields", new BsonDocument("image_url", "$image.public_url")))
+            .AppendStage<BsonDocument>(new BsonDocument("$addFields", new BsonDocument("category.image_url", "$category.image.public_url")))
+            .AppendStage<BsonDocument>(new BsonDocument("$addFields", new BsonDocument("user._id", "$user.user_id._id")))
             // Sorting
             .AppendStage<BsonDocument>(new BsonDocument("$sort", sortDefinition))
             // Paging
@@ -137,43 +114,18 @@ public sealed class GetAllPostsQueryHandler : IQueryHandler<GetAllPostsQuery, Su
             {
                 { "_id", 1 },
                 { "title", 1 },
-                { "image", 1 },
+                { "image_url", 1 },
                 { "created_date", 1 },
                 { "category._id", 1 },
                 { "category.name", 1 },
-                { "category.image", 1 },
-                { "user.user_id._id", 1 },
+                { "category.image_url", 1 },
+                { "user._id", 1 },
                 { "user.full_name", 1 },
                 { "user.public_url", 1 }
+
             })
+            .As<PostResponse>()
             .ToListAsync(cancellationToken);
         return documents;
-    }
-
-    public IEnumerable<PostResponse> MapListBsonDocumentsToListPostResponses(IEnumerable<BsonDocument> documents)
-    {
-        var postResponses = documents.Select(post => new PostResponse(
-            post["_id"].AsObjectId.ToString(),
-            post["title"].AsString,
-            null,
-            null,
-            post["image"]["public_url"].AsString,
-            null,
-            post["created_date"].ToUniversalTime(),
-            new CategoryDTO
-            {
-                Id = post["category"]["_id"].AsObjectId.ToString(),
-                Name = post["category"]["name"].AsString,
-                ImageUrl = post["category"]["image"]["public_url"].AsString
-            },
-            new UserDTO
-            {
-                Id = post["user"]["user_id"]["_id"].AsString,
-                FullName = post["user"]["full_name"].AsString,
-                ImageUrl = post["user"]["public_url"].AsString
-            },
-            false
-        )).ToList();
-        return postResponses;
     }
 }

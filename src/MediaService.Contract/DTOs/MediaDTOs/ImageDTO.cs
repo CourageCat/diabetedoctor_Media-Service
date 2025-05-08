@@ -1,7 +1,17 @@
-﻿namespace MediaService.Contract.DTOs.MediaDTOs;
+﻿using MongoDB.Bson.Serialization.Attributes;
 
-public class ImageDTO
+namespace MediaService.Contract.DTOs.MediaDTOs;
+
+public record ImageDTO
 {
-    public string ImageUrl { get; set; }
-    public string PublicImageId { get; set; }
+    public ImageDTO(string imageUrl, string publicImageId)
+    {
+        ImageUrl = imageUrl;
+        PublicImageId = publicImageId;
+    }
+
+    [BsonElement("image_url")]
+    public string ImageUrl { get; init; }
+    [BsonElement("public_image_id")]
+    public string PublicImageId { get; init; }
 }

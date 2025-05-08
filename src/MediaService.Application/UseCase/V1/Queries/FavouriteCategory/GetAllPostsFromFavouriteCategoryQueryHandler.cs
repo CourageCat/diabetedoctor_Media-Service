@@ -1,36 +1,29 @@
-﻿using LinqKit;
-using MediaService.Contract.Services.FavouriteCategory;
+﻿using MediaService.Contract.Services.FavouriteCategory;
 using MediaService.Persistence;
 using MongoDB.Bson;
 using MongoDB.Driver;
-using System.Linq;
-using static MediaService.Contract.DTOs.FavouriteCategoryDTOs.FavouriteCategoryResponseDTO;
 
 namespace MediaService.Application.UseCase.V1.Queries.FavouriteCategory;
 public sealed class GetAllPostsFromFavouriteCategoryQueryHandler : IQueryHandler<GetAllPostsFromFavouriteCategoryQuery, Success<IEnumerable<FavouriteCategoryResponse>>>
 {
     protected readonly IMongoDatabase Database;
-    private readonly IMongoCollection<Domain.Models.FavouriteCategory> FavouriteCategoryDbSet;
-    private readonly IMongoCollection<Domain.Models.User> UserDbSet;
+    private readonly IMongoCollection<Domain.Models.FavouriteCategory> DbSet;
 
     public GetAllPostsFromFavouriteCategoryQueryHandler(MongoDbContext context)
     {
         Database = context.Database;
-        FavouriteCategoryDbSet = Database.GetCollection<Domain.Models.FavouriteCategory>(typeof(Domain.Models.FavouriteCategory).Name);
-        UserDbSet = Database.GetCollection<Domain.Models.User>(typeof(Domain.Models.User).Name);
+        DbSet = Database.GetCollection<Domain.Models.FavouriteCategory>(typeof(Domain.Models.FavouriteCategory).Name);
     }
     public async Task<Result<Success<IEnumerable<FavouriteCategoryResponse>>>> Handle(GetAllPostsFromFavouriteCategoryQuery request, CancellationToken cancellationToken)
     {
-        var favouriteCategories = await GetFavouriteCategoriesWithJoinQueryAsync(request.UserId, cancellationToken);
-        var result = MapListBsonDocumentsToListFavouriteCategoriesResponse(favouriteCategories);
+        var result = await GetFavouriteCategoriesWithJoinQueryAsync(request.UserId, cancellationToken);
         return Result.Success(new Success<IEnumerable<FavouriteCategoryResponse>>(FavouriteCategoryMessage.GetAllPostsFromFavouriteCategorySuccessfully.GetMessage().Code, FavouriteCategoryMessage.GetAllPostsFromFavouriteCategorySuccessfully.GetMessage().Message, result));
     }
 
-    public async Task<IEnumerable<BsonDocument>> GetFavouriteCategoriesWithJoinQueryAsync(string userId, CancellationToken cancellationToken)
+    public async Task<IEnumerable<FavouriteCategoryResponse>> GetFavouriteCategoriesWithJoinQueryAsync(string userId, CancellationToken cancellationToken)
     {
-        var documents = await FavouriteCategoryDbSet.Aggregate()
+        var documents = await DbSet.Aggregate()
         .Match(x => x.UserId == userId)
-
         // Join with Category
         .Lookup(
             foreignCollectionName: "Category",
@@ -69,10 +62,21 @@ public sealed class GetAllPostsFromFavouriteCategoryQueryHandler : IQueryHandler
             PreserveNullAndEmptyArrays = true
         })
 
+        // Take only 3 Posts
+        .AppendStage<BsonDocument>(new BsonDocument("$setWindowFields", new BsonDocument
+        {
+            { "partitionBy", "$category._id" },
+            { "sortBy", new BsonDocument("posts.created_date", -1) },
+            { "output", new BsonDocument("rowNumber", new BsonDocument("$documentNumber", new BsonDocument())) }
+        }))
+        .AppendStage<BsonDocument>(new BsonDocument("$match", new BsonDocument("rowNumber", new BsonDocument("$lte", 3))))
         // Merge post with user data
         .AppendStage<BsonDocument>(new BsonDocument("$addFields",
             new BsonDocument("posts.user", "$post_user")
         ))
+        .AppendStage<BsonDocument>(new BsonDocument("$addFields", new BsonDocument("category.image_url", "$category.image.public_url")))
+        .AppendStage<BsonDocument>(new BsonDocument("$addFields", new BsonDocument("posts.image_url", "$posts.image.public_url")))
+        .AppendStage<BsonDocument>(new BsonDocument("$addFields", new BsonDocument("posts.user.user_id._id", "$posts.user.user_id._id")))
         // Sort posts in each Category based on CreatedDate DESC
         .Sort(new BsonDocument("posts.created_date", -1)) // Sort by created_at descending
         // Group posts back under category
@@ -87,63 +91,20 @@ public sealed class GetAllPostsFromFavouriteCategoryQueryHandler : IQueryHandler
         // Final reshape
         .Project(new BsonDocument
         {
-            { "favouriteCategoryId", 1 },  // Use favouriteCategoryId here
             { "category._id", 1 },
             { "category.name", 1 },
-            { "category.image", 1 },
-            //{ "posts", new BsonDocument("$slice", new BsonArray { "$posts", 3 }) },  // only 3 posts
+            { "category.image_url", 1 },
+            { "category.created_date", 1 },            
             { "posts._id", 1 },
             { "posts.title", 1 },
-            { "posts.image", 1 },
+            { "posts.image_url", 1 },
             { "posts.created_date", 1 },
             { "posts.user.user_id._id", 1 },
             { "posts.user.full_name", 1 },
             { "posts.user.public_url", 1 },
         })
-
+        .As<FavouriteCategoryResponse>()
         .ToListAsync(cancellationToken);
         return documents;
-    }
-
-    public IEnumerable<FavouriteCategoryResponse> MapListBsonDocumentsToListFavouriteCategoriesResponse(IEnumerable<BsonDocument> documents)
-    {
-        var favouriteCategoryResponses = documents.Select(favouriteCategory => {
-            // Convert Post Documents to PostDTOs
-            var postDTOs = new List<PostDTO>();
-            var postBsonDocuments = favouriteCategory["posts"].AsBsonArray;
-            postBsonDocuments.ForEach(post =>
-            {
-                var postBsonDocument = post.AsBsonDocument;
-                if (postBsonDocument.Contains("_id"))
-                {
-                    var postDTO = new PostDTO
-                    {
-                        Id = postBsonDocument["_id"].AsObjectId.ToString(),
-                        Title = postBsonDocument["title"].AsString,
-                        ImageUrl = postBsonDocument["image"]["public_url"].AsString,
-                        CreatedDate = postBsonDocument["created_date"].ToUniversalTime(),
-                        User = new UserDTO
-                        {
-                            Id = postBsonDocument["user"]["user_id"]["_id"].AsString,
-                            FullName = postBsonDocument["user"]["full_name"].AsString,
-                            ImageUrl = postBsonDocument["user"]["public_url"].AsString
-                        }
-                    };
-                    postDTOs.Add(postDTO);
-                }
-            });
-            // Convert BsonDocuments to FavouriteCategoriesResponse
-            return new FavouriteCategoryResponse(
-                favouriteCategory["favouriteCategoryId"].AsObjectId.ToString(),
-                new CategoryDTO
-                {
-                    Id = favouriteCategory["category"]["_id"].AsObjectId.ToString(),
-                    Name = favouriteCategory["category"]["name"].AsString,
-                    ImageUrl = favouriteCategory["category"]["image"]["public_url"].AsString
-                },
-                postDTOs.Take(3).ToList()
-            );
-          }).ToList();
-        return favouriteCategoryResponses;
     }
 }

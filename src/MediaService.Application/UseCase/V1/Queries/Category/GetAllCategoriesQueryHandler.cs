@@ -1,8 +1,6 @@
-﻿using LinqKit;
-using MediaService.Contract.Services.Category;
-using MediaService.Domain.Abstractions.Repositories;
-using MediaService.Domain.Models;
+﻿using MediaService.Contract.Services.Category;
 using MediaService.Persistence;
+using MongoDB.Bson;
 using MongoDB.Driver;
 
 namespace MediaService.Application.UseCase.V1.Queries.Category;
@@ -20,25 +18,27 @@ public sealed class GetAllCategoriesQueryHandler : IQueryHandler<GetAllCategorie
 
     public async Task<Result<Success<IEnumerable<CategoryResponse>>>> Handle(GetAllCategoriesQuery request, CancellationToken cancellationToken)
     {
-        var categories = await DbSet
-        .Find(Builders<Domain.Models.Category>.Filter.Empty)
-        .Project<Domain.Models.Category>(Builders<Domain.Models.Category>.Projection
-        .Include(c => c.Id)
-        .Include(c => c.Name)
-        .Include(c => c.Image)
-        .Include(c => c.CreatedDate))
-        .ToListAsync(cancellationToken);
+        var result = await GetCategoriesAsync(cancellationToken);
 
-        var categorySorted = categories.OrderByDescending(x => x.CreatedDate);
-        var result = MapListCategoryToListCategoryResponse(categories);
         return Result.Success(new Success<IEnumerable<CategoryResponse>>(CategoryMessage.GetAllCategoriesSuccessfully.GetMessage().Code, CategoryMessage.GetAllCategoriesSuccessfully.GetMessage().Message, result));
     }
 
-    public IEnumerable<CategoryResponse> MapListCategoryToListCategoryResponse(IEnumerable<Domain.Models.Category> categories)
+    public async Task<IEnumerable<CategoryResponse>> GetCategoriesAsync(CancellationToken cancellationToken)
     {
-        return categories.Select(c =>
-        {
-            return new CategoryResponse(c.Id.ToString(), c.Name, c.Description, c.Image.PublicUrl, c.CreatedDate.Value, false);
-        });
+        var documents = await DbSet.Aggregate()
+            .AppendStage<BsonDocument>(new BsonDocument("$addFields", new BsonDocument("image_url", "$image.public_url")))
+            .AppendStage<BsonDocument>(new BsonDocument("$sort", new BsonDocument("created_date", -1)))
+            // Select fields
+            .Project(new BsonDocument
+            {
+                { "_id", 1 },
+                { "name", 1 },
+                { "image_url", 1 },
+                { "created_date", 1 },
+                { "is_added_to_favourite", 1 }
+            })
+            .As<CategoryResponse>()
+            .ToListAsync(cancellationToken);
+        return documents;
     }
 }

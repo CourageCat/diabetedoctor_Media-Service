@@ -11,13 +11,10 @@ public class NormalizeService : INormalizeService
     {
         if (string.IsNullOrWhiteSpace(content)) return string.Empty;
 
-        // Bước 1: Trim đầu/cuối và bỏ khoảng trắng dư
         string result = Regex.Replace(content.Trim(), @"\s+", " ");
 
-        // Bước 2: Bỏ dấu
         result = RemoveDiacritics(result);
 
-        // Bước 3: Về lowercase
         result = result.ToLowerInvariant();
 
         return result;

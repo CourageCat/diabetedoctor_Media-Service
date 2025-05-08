@@ -1,6 +1,4 @@
-﻿using static MediaService.Contract.DTOs.PostDTOs.PostEventDTO;
-
-namespace MediaService.Contract.EventBus.Events;
+﻿namespace MediaService.Contract.EventBus.Events;
 
 public class PostCreatedIntegrationEvent : IntegrationEvent
 {

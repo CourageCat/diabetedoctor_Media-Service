@@ -1,14 +1,7 @@
-﻿using MediaService.Contract.Services.Category;
-using MediaService.Contract.Services.Post;
-using MediaService.Domain.Abstractions.Repositories;
-using MediaService.Domain.Models;
+﻿using MediaService.Contract.Services.Post;
 using MediaService.Persistence;
-using MediatR;
 using MongoDB.Bson;
 using MongoDB.Driver;
-using System.Data.Entity.Core.Common.CommandTrees;
-using System.Reflection.Metadata;
-using static MediaService.Contract.DTOs.PostDTOs.PostResponseDTO;
 
 namespace MediaService.Application.UseCase.V1.Queries.Post;
 public sealed class GetPostByIdByUserQueryHandler : IQueryHandler<GetPostByIdByUserQuery, Success<PostResponse>>
@@ -23,12 +16,11 @@ public sealed class GetPostByIdByUserQueryHandler : IQueryHandler<GetPostByIdByU
 
     public async Task<Result<Success<PostResponse>>> Handle(GetPostByIdByUserQuery request, CancellationToken cancellationToken)
     {
-        var document = await GetPostWithFilterAndJoinQueryAsync(request.Id, request.UserId, cancellationToken) ?? throw new PostException.PostNotFoundException();
-        var result = MapBsonDocumentToPostResponse(document);
+        var result = await GetPostAsync(request.Id, request.UserId, cancellationToken) ?? throw new PostException.PostNotFoundException();
         return Result.Success(new Success<PostResponse>(PostMessage.GetPostByIdSuccessfully.GetMessage().Code, PostMessage.GetPostByIdSuccessfully.GetMessage().Message, result));
     }
 
-    public async Task<BsonDocument> GetPostWithFilterAndJoinQueryAsync(string id, string userId, CancellationToken cancellationToken)
+    public async Task<PostResponse> GetPostAsync(string id, string userId, CancellationToken cancellationToken)
     {
         var document = await DbSet.Aggregate()
             // Filter
@@ -77,6 +69,9 @@ public sealed class GetPostByIdByUserQueryHandler : IQueryHandler<GetPostByIdByU
                 },
                 { "as", "bookmark" }
             }))
+            .AppendStage<BsonDocument>(new BsonDocument("$addFields", new BsonDocument("image_url", "$image.public_url")))
+            .AppendStage<BsonDocument>(new BsonDocument("$addFields", new BsonDocument("category.image_url", "$category.image.public_url")))
+            .AppendStage<BsonDocument>(new BsonDocument("$addFields", new BsonDocument("user._id", "$user.user_id._id")))
             .AppendStage<BsonDocument>(new BsonDocument("$addFields",
                 new BsonDocument("is_bookmarked",
                     new BsonDocument("$gt", new BsonArray
@@ -96,43 +91,14 @@ public sealed class GetPostByIdByUserQueryHandler : IQueryHandler<GetPostByIdByU
                 { "created_date", 1 },
                 { "category._id", 1 },
                 { "category.name", 1 },
-                { "category.image", 1 },
-                { "user.user_id._id", 1 },
+                { "category.image_url", 1 },
+                { "user._id", 1 },
                 { "user.full_name", 1 },
                 { "user.public_url", 1 },
                 { "is_bookmarked", 1 }
             })
+            .As<PostResponse>()
             .FirstOrDefaultAsync(cancellationToken);
         return document;
-    }
-
-    public PostResponse MapBsonDocumentToPostResponse(BsonDocument document)
-    {
-        var postResponse = new PostResponse(
-            document["_id"].AsObjectId.ToString(),
-            document["title"].AsString,
-            document["content"].AsString,
-            document["content_html"].AsString,
-            document["image"]["public_url"].AsString,
-            // Safely map references to List<string>
-            document.Contains("references") && document["references"].IsBsonArray
-            ? document["references"].AsBsonArray.Select(r => r.AsString).ToList()
-            : new List<string>(),
-            document["created_date"].ToUniversalTime(),
-            new CategoryDTO
-            {
-                Id = document["category"]["_id"].AsObjectId.ToString(),
-                Name = document["category"]["name"].AsString,
-                ImageUrl = document["category"]["image"]["public_url"].AsString
-            },
-            new UserDTO
-            {
-                Id = document["user"]["user_id"]["_id"].AsString,
-                FullName = document["user"]["full_name"].AsString,
-                ImageUrl = document["user"]["public_url"].AsString
-            },
-            document["is_bookmarked"].AsBoolean
-        );
-        return postResponse;
     }
 }

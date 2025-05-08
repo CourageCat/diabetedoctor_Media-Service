@@ -2,9 +2,7 @@
 using MediaService.Persistence;
 using MongoDB.Bson;
 using MongoDB.Driver;
-using System.Data.Entity.Core.Common.CommandTrees;
 using System.Data.Entity;
-using MediaService.Contract.Services.Post;
 
 namespace MediaService.Application.UseCase.V1.Queries.Category;
 public sealed class GetAllCategoriesByUserQueryHandler : IQueryHandler<GetAllCategoriesByUserQuery, Success<IEnumerable<CategoryResponse>>>
@@ -21,12 +19,11 @@ public sealed class GetAllCategoriesByUserQueryHandler : IQueryHandler<GetAllCat
     }
     public async Task<Result<Success<IEnumerable<CategoryResponse>>>> Handle(GetAllCategoriesByUserQuery request, CancellationToken cancellationToken)
     {
-        var categoriesFound = await GetAllCategoriesWithJoinAsync(request.UserId, cancellationToken);
-        var result = MapListBsonDocumentsToListCategoryResponses(categoriesFound);
+        var result = await GetCategoriesAsync(request.UserId, cancellationToken);
         return Result.Success(new Success<IEnumerable<CategoryResponse>>(CategoryMessage.GetAllCategoriesSuccessfully.GetMessage().Code, CategoryMessage.GetAllCategoriesSuccessfully.GetMessage().Message, result));
     }
 
-    public async Task<IEnumerable<BsonDocument>> GetAllCategoriesWithJoinAsync(string userId, CancellationToken cancellationToken)
+    public async Task<IEnumerable<CategoryResponse>> GetCategoriesAsync(string userId, CancellationToken cancellationToken)
     {
         var documents = await CategoryDbSet.Aggregate()
             // Filter
@@ -61,29 +58,19 @@ public sealed class GetAllCategoriesByUserQueryHandler : IQueryHandler<GetAllCat
                     )
                 )
             ))
+            .AppendStage<BsonDocument>(new BsonDocument("$addFields", new BsonDocument("image_url", "$image.public_url")))
+            .AppendStage<BsonDocument>(new BsonDocument("$sort", new BsonDocument("created_date", -1)))
             // Select fields
             .Project(new BsonDocument
             {
                 { "_id", 1 },
                 { "name", 1 },
-                { "image", 1 },
+                { "image_url", 1 },
                 { "created_date", 1 },
                 { "is_added_to_favourite", 1 }
             })
+            .As<CategoryResponse>()
             .ToListAsync(cancellationToken);
         return documents;
-    }
-
-    public IEnumerable<CategoryResponse> MapListBsonDocumentsToListCategoryResponses(IEnumerable<BsonDocument> documents)
-    {
-        var categoryResponses = documents.Select(category => new CategoryResponse(
-            category["_id"].AsObjectId.ToString(),
-            category["name"].AsString,
-            null,
-            category["image"]["public_url"].AsString,
-            category["created_date"].ToUniversalTime(),
-            category["is_added_to_favourite"].AsBoolean
-        )).ToList();
-        return categoryResponses;
     }
 }
