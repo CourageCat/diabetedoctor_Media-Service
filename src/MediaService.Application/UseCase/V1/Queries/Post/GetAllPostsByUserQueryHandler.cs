@@ -58,7 +58,7 @@ public sealed class GetAllPostsByUserQueryHandler : IQueryHandler<GetAllPostsByU
         // CategoryId filter
         if (!string.IsNullOrEmpty(filter.CategoryId))
         {
-            filters.Add(builder.Eq(x => x.CategoryId.ToString(), filter.CategoryId));
+            filters.Add(builder.Eq(x => x.CategoryId, ObjectId.Parse(filter.CategoryId)));
         }
         return filters.Count != 0 ? builder.Or(filters) : builder.Empty;
     }
