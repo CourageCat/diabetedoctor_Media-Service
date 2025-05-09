@@ -1,6 +1,9 @@
+using MediaService.Domain.Abstractions;
+using MediaService.Domain.Models;
+
 namespace MediaService.Persistence;
 
-public class MongoDbContext
+public class MongoDbContext : IMongoDbContext
 {
     public MongoDbContext(IOptions<MongoDbSetting> mongoDbSetting)
     {
@@ -10,5 +13,10 @@ public class MongoDbContext
 
     public IMongoDatabase Database { get; }
     public IMongoClient Client { get; }
-
+    
+    public IMongoCollection<Post> Posts => Database.GetCollection<Post>(nameof(Post));
+    public IMongoCollection<User> Users => Database.GetCollection<User>(nameof(User));
+    public IMongoCollection<Category> Categories => Database.GetCollection<Category>(nameof(Category));
+    public IMongoCollection<FavouriteCategory> FavouriteCategories => Database.GetCollection<FavouriteCategory>(nameof(FavouriteCategory));
+    public IMongoCollection<BookMark> BookMarks => Database.GetCollection<BookMark>(nameof(BookMark));
 }

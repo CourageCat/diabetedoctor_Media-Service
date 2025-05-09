@@ -30,7 +30,7 @@ public sealed class CreatePostCommandHandler : ICommandHandler<CreatePostCommand
 
     public async Task<Result> Handle(CreatePostCommand request, CancellationToken cancellationToken)
     {
-        var categoryFound = await _categoryRepository.FindSingleAsync(x => x.Id.ToString() == request.CategoryId, cancellationToken) ?? throw new CategoryException.CategoryNotFoundException();
+        var categoryFound = await _categoryRepository.FindSingleAsync(x => x.Id == ObjectId.Parse(request.CategoryId), cancellationToken) ?? throw new CategoryException.CategoryNotFoundException();
         var userFound = await _userRepository.FindSingleAsync(x => x.UserId.Id == request.UserId, cancellationToken) ?? throw new UserException.UserNotFoundException();
         var imageUploaded = await _mediaService.UploadImageAsync(request.Image.Name, request.Image);
         var imageConverted = Image.Of(imageUploaded.PublicImageId, imageUploaded.ImageUrl);
@@ -42,7 +42,7 @@ public sealed class CreatePostCommandHandler : ICommandHandler<CreatePostCommand
             await _postRepository.CreateAsync(_unitOfWork.ClientSession, postAdded, cancellationToken);
             await _unitOfWork.CommitTransactionAsync();
             // Send Event
-            await SendEventToKafka(postAdded);
+            await PublishPostCreatedEvent(postAdded);
             // Return Result
             return Result.Success(new Success(PostMessage.CreatePostSuccessfully.GetMessage().Code, PostMessage.CreatePostSuccessfully.GetMessage().Message));
         }
@@ -53,7 +53,7 @@ public sealed class CreatePostCommandHandler : ICommandHandler<CreatePostCommand
         }
     }
 
-    public async Task SendEventToKafka(Domain.Models.Post postModel)
+    private async Task PublishPostCreatedEvent(Domain.Models.Post postModel)
     {
         // Send Event
         var postCreatedEvent = new PostCreatedEvent(postModel.Id.ToString(), postModel.Title, postModel.Image.PublicUrl);

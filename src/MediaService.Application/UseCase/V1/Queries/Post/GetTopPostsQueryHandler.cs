@@ -7,16 +7,8 @@ using MongoDB.Driver;
 using System.Drawing.Printing;
 using static MediaService.Contract.Services.Post.Filter;
 namespace MediaService.Application.UseCase.V1.Queries.Post;
-public sealed class GetTopPostsQueryHandler : IQueryHandler<GetTopPostsQuery, Success<IEnumerable<PostResponse>>>
+public sealed class GetTopPostsQueryHandler(IMongoDbContext context, INormalizeService normalizeService) : IQueryHandler<GetTopPostsQuery, Success<IEnumerable<PostResponse>>>
 {
-    protected readonly IMongoDatabase Database;
-    private readonly IMongoCollection<Domain.Models.Post> DbSet;
-    public GetTopPostsQueryHandler(MongoDbContext context, INormalizeService normalizeService)
-    {
-        Database = context.Database;
-        DbSet = Database.GetCollection<Domain.Models.Post>(typeof(Domain.Models.Post).Name);
-    }
-
     public async Task<Result<Success<IEnumerable<PostResponse>>>> Handle(GetTopPostsQuery request, CancellationToken cancellationToken)
     {
         var result = await GetTopPostsAsync(request.NumberOfPosts, request.NumberOfDays, cancellationToken);
@@ -28,7 +20,7 @@ public sealed class GetTopPostsQueryHandler : IQueryHandler<GetTopPostsQuery, Su
         var recentThreshold = DateTime.UtcNow.Date.AddDays(numberOfDays);
         var fallbackLimit = numberOfPosts * 2;
 
-        var documents = await DbSet.Aggregate()
+        var documents = await context.Posts.Aggregate()
             .Match(x => x.CreatedDate >= DateTime.Now.AddDays(-numberOfDays) && x.CreatedDate <= DateTime.Now)
             .Lookup(
                 foreignCollectionName: "Category",

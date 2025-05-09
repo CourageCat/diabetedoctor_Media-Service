@@ -4,6 +4,7 @@ using MediaService.Domain.Abstractions;
 using MediaService.Domain.Abstractions.Repositories;
 using MediaService.Domain.ValueObjects;
 using MongoDB.Bson;
+using MongoDB.Driver;
 
 namespace MediaService.Application.UseCase.V1.Commands.Category;
 

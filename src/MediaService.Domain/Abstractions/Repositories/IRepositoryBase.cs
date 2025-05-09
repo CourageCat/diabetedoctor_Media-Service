@@ -8,7 +8,7 @@ namespace MediaService.Domain.Abstractions.Repositories;
 public interface IRepositoryBase<TEntity>
 {
     Task<long> CountAsync(Expression<Func<TEntity, bool>> filter, CancellationToken cancellationToken = default);
-    Task<TEntity> FindSingleAsync(Expression<Func<TEntity, bool>> filter, CancellationToken cancellationToken = default);
+    Task<TEntity?> FindSingleAsync(Expression<Func<TEntity, bool>> filter, CancellationToken cancellationToken = default);
     Task<TEntity> FindByIdAsync(string id, CancellationToken cancellationToken = default);
     Task<IEnumerable<TEntity>> FindListAsync(Expression<Func<TEntity, bool>> filter, CancellationToken cancellationToken = default);
     Task CreateAsync(IClientSessionHandle clientSession, TEntity entity, CancellationToken cancellationToken = default);

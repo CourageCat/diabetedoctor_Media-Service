@@ -8,6 +8,8 @@ public class BookMark : DomainEntity<ObjectId>
 {
     [BsonElement("post_id"), BsonRepresentation(MongoDB.Bson.BsonType.ObjectId)]
     public ObjectId PostId { get; private set; }
+    
+    // đổi thành value object
     [BsonElement("user_id")]
     public string UserId { get; private set; }
 

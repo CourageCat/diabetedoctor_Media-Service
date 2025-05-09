@@ -3,19 +3,11 @@ using MediaService.Persistence;
 using MongoDB.Bson;
 using MongoDB.Driver;
 using System.Data.Entity;
+using MediaService.Domain.Abstractions;
 
 namespace MediaService.Application.UseCase.V1.Queries.BookMark;
-public sealed class GetAllPostsFromBookMarkQueryHandler : IQueryHandler<GetAllPostsFromBookMarkQuery, Success<IEnumerable<BookMarkResponse>>>
+public sealed class GetAllPostsFromBookMarkQueryHandler(IMongoDbContext context) : IQueryHandler<GetAllPostsFromBookMarkQuery, Success<IEnumerable<BookMarkResponse>>>
 {
-    protected readonly IMongoDatabase Database;
-    private readonly IMongoCollection<Domain.Models.BookMark> DbSet;
-
-    public GetAllPostsFromBookMarkQueryHandler(MongoDbContext context)
-    {
-        Database = context.Database;
-        DbSet = Database.GetCollection<Domain.Models.BookMark>(typeof(Domain.Models.BookMark).Name);
-    }
-
     public async Task<Result<Success<IEnumerable<BookMarkResponse>>>> Handle(GetAllPostsFromBookMarkQuery request, CancellationToken cancellationToken)
     {       
         var result = await GetBookMarksByUserIdWithJoinQueryAsync(request.UserId, cancellationToken);
@@ -24,7 +16,7 @@ public sealed class GetAllPostsFromBookMarkQueryHandler : IQueryHandler<GetAllPo
 
     public async Task<IEnumerable<BookMarkResponse>> GetBookMarksByUserIdWithJoinQueryAsync(string userId, CancellationToken cancellationToken)
     {
-        var documents = await DbSet.Aggregate()
+        var documents = await context.BookMarks.Aggregate()
             .Match(x => x.UserId == userId)
             .Lookup(
                 foreignCollectionName: "Post",
@@ -58,26 +50,18 @@ public sealed class GetAllPostsFromBookMarkQueryHandler : IQueryHandler<GetAllPo
             {
                 PreserveNullAndEmptyArrays = true
             })
-            .AppendStage<BsonDocument>(new BsonDocument("$addFields",
-                new BsonDocument("post.user", "$user")))
-            .AppendStage<BsonDocument>(new BsonDocument("$addFields", new BsonDocument("post.image_url", "$post.image.public_url")))
-            .AppendStage<BsonDocument>(new BsonDocument("$addFields", new BsonDocument("post.category.image_url", "$post.category.image.public_url")))
-            .AppendStage<BsonDocument>(new BsonDocument("$addFields", new BsonDocument("post.user.user_id._id", "$post.user.user_id._id")))
-            .AppendStage<BsonDocument>(new BsonDocument("$sort", new BsonDocument("created_date", -1)))
+            .AppendStage<BsonDocument>(new BsonDocument("$addFields", new BsonDocument
+            {
+                { "post.user", "$user" },
+                { "post.image_url", "$post.image.public_url" },
+                { "post.category.image_url", "$post.category.image.public_url" },
+                { "post.user._id", "$post.user.user_id._id" }
+            }))
+            .Sort(Builders<BsonDocument>.Sort.Descending("created_date"))
             .Project(new BsonDocument
             {
                 { "created_date", 1},
-                { "post._id", 1 },
-                { "post.title", 1 },
-                { "post.image_url", 1 },
-                { "post.created_date", 1 },
-                { "post.view", 1 },
-                { "post.category._id", 1 },
-                { "post.category.name", 1 },
-                { "post.category.image_url", 1 },
-                { "post.user.user_id._id", 1 },
-                { "post.user.full_name", 1 },
-                { "post.user.public_url", 1 }
+                { "post", 1 }
             })
             .As<BookMarkResponse>()
             .ToListAsync(cancellationToken);

@@ -1,0 +1,16 @@
+﻿using MediaService.Domain.Models;
+using MongoDB.Driver;
+
+namespace MediaService.Domain.Abstractions;
+
+public interface IMongoDbContext
+{
+    public IMongoDatabase Database { get; }
+    public IMongoClient Client { get; }
+    
+    public IMongoCollection<Post> Posts { get; }
+    public IMongoCollection<User> Users { get; }
+    public IMongoCollection<Category> Categories { get; }
+    public IMongoCollection<FavouriteCategory> FavouriteCategories { get; }
+    public IMongoCollection<BookMark> BookMarks { get; }
+}

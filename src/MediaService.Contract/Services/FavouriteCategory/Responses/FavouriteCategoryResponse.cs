@@ -1,9 +1,9 @@
 ﻿using MediaService.Contract.DTOs.CategoryDTOs;
 using MediaService.Contract.DTOs.PostDTOs;
-using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
 
-namespace MediaService.Contract.Services.FavouriteCategory;
+namespace MediaService.Contract.Services.FavouriteCategory.Responses;
+
 [BsonIgnoreExtraElements]
 public record FavouriteCategoryResponse
 {

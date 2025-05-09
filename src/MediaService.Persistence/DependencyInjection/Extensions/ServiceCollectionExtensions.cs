@@ -11,7 +11,7 @@ public static class ServiceCollectionExtensions
 {
     private static void AddDatabaseConfiguration(this IServiceCollection services, IConfiguration configuration)
     {
-        services.AddSingleton<MongoDbContext>();
+        services.AddScoped<IMongoDbContext, MongoDbContext>();
     }
 
     public static void AddPersistenceServices(this IHostApplicationBuilder builder)

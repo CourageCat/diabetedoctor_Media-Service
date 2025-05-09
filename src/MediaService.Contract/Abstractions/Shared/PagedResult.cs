@@ -5,7 +5,7 @@ public class PagedResult<T>
     public const int UpperPageSize = 100;
     public const int DefaultPageSize = 10;
     public const int DefaultPageIndex = 1;
-    public PagedResult(List<T> items, int pageIndex, int pageSize, int totalCount, double totalPages)
+    public PagedResult(List<T> items, int pageIndex, int pageSize, long totalCount, double totalPages)
     {
         Items = items;
         PageIndex = pageIndex;
@@ -16,7 +16,7 @@ public class PagedResult<T>
     public List<T> Items { get; }
     public int PageIndex { get; }
     public int PageSize { get; }
-    public int TotalCount { get; }
+    public long TotalCount { get; }
     public double TotalPages { get; }
     public bool HasNextPage => PageIndex * PageSize < TotalCount;
     public bool HasPreviousPage => PageIndex > 1;

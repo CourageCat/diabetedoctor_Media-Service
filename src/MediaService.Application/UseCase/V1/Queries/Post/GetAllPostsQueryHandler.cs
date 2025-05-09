@@ -5,23 +5,13 @@ using MongoDB.Bson;
 using MongoDB.Driver;
 using static MediaService.Contract.Services.Post.Filter;
 namespace MediaService.Application.UseCase.V1.Queries.Post;
-public sealed class GetAllPostsQueryHandler : IQueryHandler<GetAllPostsQuery, Success<PagedResult<PostResponse>>>
+public sealed class GetAllPostsQueryHandler(IMongoDbContext context, INormalizeService normalizeService) : IQueryHandler<GetAllPostsQuery, Success<PagedResult<PostResponse>>>
 {
-    protected readonly IMongoDatabase Database;
-    private readonly IMongoCollection<Domain.Models.Post> DbSet;
-    private readonly INormalizeService _normalizeService;
-    public GetAllPostsQueryHandler(MongoDbContext context, INormalizeService normalizeService)
-    {
-        Database = context.Database;
-        DbSet = Database.GetCollection<Domain.Models.Post>(typeof(Domain.Models.Post).Name);
-        _normalizeService = normalizeService;
-    }
-
     public async Task<Result<Success<PagedResult<PostResponse>>>> Handle(GetAllPostsQuery request, CancellationToken cancellationToken)
     {
         var filter = request.FilterParams;
         var filterExpression = GetExpressionFilter(filter);
-        var totalCount = (await DbSet.Aggregate()
+        var totalCount = (await context.Posts.Aggregate()
             .Match(filterExpression)
             .AppendStage<BsonDocument>(new BsonDocument("$count", "total"))
             .FirstOrDefaultAsync(cancellationToken))?["total"].AsInt32 ?? 0;
@@ -46,7 +36,7 @@ public sealed class GetAllPostsQueryHandler : IQueryHandler<GetAllPostsQuery, Su
         // Title filter
         if (!string.IsNullOrEmpty(filter.Title))
         {
-            filters.Add(builder.Regex(x => x.TitleNormalize, new BsonRegularExpression(_normalizeService.GetNormalizeString(filter.Title), "i")));
+            filters.Add(builder.Regex(x => x.TitleNormalize, new BsonRegularExpression(normalizeService.GetNormalizeString(filter.Title), "i")));
         }
         // Content filter
         if (!string.IsNullOrEmpty(filter.Content))
@@ -77,7 +67,7 @@ public sealed class GetAllPostsQueryHandler : IQueryHandler<GetAllPostsQuery, Su
         pageSize = pageSize <= 0 ? 10 : pageSize;
         var skip = (pageIndex - 1) * pageSize;
 
-        var documents = await DbSet.Aggregate()
+        var documents = await context.Posts.Aggregate()
             // Filter
             .Match(filterExpression)
             // Join

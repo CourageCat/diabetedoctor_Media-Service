@@ -2,7 +2,7 @@
 
 namespace MediaService.Persistence;
 
-public class UnitOfWork(MongoDbContext context) : IUnitOfWork
+public class UnitOfWork(IMongoDbContext context) : IUnitOfWork
 {
     private IClientSessionHandle? _clientSession;
     private readonly IMongoClient _client = context.Client;

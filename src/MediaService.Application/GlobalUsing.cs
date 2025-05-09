@@ -12,3 +12,4 @@ global using MediaService.Contract.Abstractions.Shared;
 global using MediaService.Contract.Common.Messages;
 global using MediaService.Contract.Settings;
 global using MediaService.Contract.Exceptions.BussinessExceptions;
+global using MediaService.Domain.Abstractions;

@@ -37,16 +37,14 @@ public class Post : DomainEntity<ObjectId>
             ContentHtml = contentHtml,
             View = 0,
             Image = image,
+            References = references ?? [],
             CategoryId = categoryId,
             UserId = userId,
             CreatedDate = DateTime.Now,
             ModifiedDate = DateTime.Now,
             IsDeleted = false,
         };
-        if(references != null )
-        {
-            post.References = references;
-        }
+        
         return post;
     }
     public void UpdateViewPost()

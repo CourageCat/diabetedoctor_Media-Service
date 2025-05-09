@@ -21,7 +21,7 @@ public sealed class UpdateCategoryCommandHandler : ICommandHandler<UpdateCategor
 
     public async Task<Result> Handle(UpdateCategoryCommand request, CancellationToken cancellationToken)
     {
-        var categoryFound = await _categoryRepository.FindSingleAsync(x => x.Id.ToString() == request.Id) ?? throw new CategoryException.CategoryNotFoundException();
+        var categoryFound = await _categoryRepository.FindSingleAsync(x => x.Id.ToString() == request.Id, cancellationToken) ?? throw new CategoryException.CategoryNotFoundException();
         var imageUpdated = categoryFound.Image;
         // Check if request has image, then remove the old image in Media Service first, then upload the new image and assign new value to imageUpdated
         if (request.Image != null)

@@ -3,20 +3,13 @@ using MediaService.Persistence;
 using MongoDB.Bson;
 using MongoDB.Driver;
 using System.Data.Entity;
+using MediaService.Domain.Abstractions;
+using MediaService.Domain.Models;
 
 namespace MediaService.Application.UseCase.V1.Queries.Category;
-public sealed class GetAllCategoriesByUserQueryHandler : IQueryHandler<GetAllCategoriesByUserQuery, Success<IEnumerable<CategoryResponse>>>
+public sealed class GetAllCategoriesByUserQueryHandler(IMongoDbContext context) : IQueryHandler<GetAllCategoriesByUserQuery, Success<IEnumerable<CategoryResponse>>>
 {
-    protected readonly IMongoDatabase Database;
-    private readonly IMongoCollection<Domain.Models.Category> CategoryDbSet;
-    private readonly IMongoCollection<Domain.Models.User> UserDbSet;
-
-    public GetAllCategoriesByUserQueryHandler(MongoDbContext context)
-    {
-        Database = context.Database;
-        CategoryDbSet = Database.GetCollection<Domain.Models.Category>(typeof(Domain.Models.Category).Name);
-        UserDbSet = Database.GetCollection<Domain.Models.User>(typeof(Domain.Models.User).Name);
-    }
+    
     public async Task<Result<Success<IEnumerable<CategoryResponse>>>> Handle(GetAllCategoriesByUserQuery request, CancellationToken cancellationToken)
     {
         var result = await GetCategoriesAsync(request.UserId, cancellationToken);
@@ -25,7 +18,7 @@ public sealed class GetAllCategoriesByUserQueryHandler : IQueryHandler<GetAllCat
 
     public async Task<IEnumerable<CategoryResponse>> GetCategoriesAsync(string userId, CancellationToken cancellationToken)
     {
-        var documents = await CategoryDbSet.Aggregate()
+        var documents = await context.Categories.Aggregate()
             // Filter
             .Match(x => true)
             // Check if User has Add Category To Favourite or not

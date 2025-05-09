@@ -18,6 +18,7 @@ public record PostDTO
     }
 
     [BsonRepresentation(BsonType.ObjectId)]
+    [BsonElement("_id")]
     public string Id { get; init; }
     [BsonElement("title")]
     public string Title { get; init; }

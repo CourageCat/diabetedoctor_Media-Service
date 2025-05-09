@@ -1,3 +1,4 @@
+using MediaService.Domain.Abstractions;
 using MediaService.Domain.Abstractions.Repositories;
 using MediaService.Persistence;
 using MongoDB.Bson;
@@ -8,13 +9,12 @@ namespace MediaService.Persistence.Repositories;
 
 public class RepositoryBase<TEntity> : IRepositoryBase<TEntity> where TEntity : class
 {
-    private readonly IMongoDatabase Database;
     protected readonly IMongoCollection<TEntity> DbSet;
 
-    public RepositoryBase(MongoDbContext context)
+    public RepositoryBase(IMongoDbContext context)
     {
-        Database = context.Database;
-        DbSet = Database.GetCollection<TEntity>(typeof(TEntity).Name);
+        var database = context.Database;
+        DbSet = database.GetCollection<TEntity>(typeof(TEntity).Name);
     }
 
     public async Task<long> CountAsync(Expression<Func<TEntity, bool>> filter, CancellationToken cancellationToken = default)
@@ -22,7 +22,7 @@ public class RepositoryBase<TEntity> : IRepositoryBase<TEntity> where TEntity : 
         return await DbSet.CountDocumentsAsync(filter, null, cancellationToken);
     }
 
-    public async Task<TEntity> FindSingleAsync(Expression<Func<TEntity, bool>> filter, CancellationToken cancellationToken = default)
+    public async Task<TEntity?> FindSingleAsync(Expression<Func<TEntity, bool>> filter, CancellationToken cancellationToken = default)
     {
         return await DbSet.Find(filter).FirstOrDefaultAsync(cancellationToken);
     }

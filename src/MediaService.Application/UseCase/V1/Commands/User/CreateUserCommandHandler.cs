@@ -18,8 +18,8 @@ public sealed class CreateUserCommandHandler : ICommandHandler<CreateUserCommand
 
     public async Task<Result> Handle(CreateUserCommand request, CancellationToken cancellationToken)
     {
-        var userId = ObjectId.GenerateNewId();
-        var userCreated = Domain.Models.User.Create(userId, request.FullName, request.PublicUrl, UserId.Of(request.Id));
+        var id = ObjectId.GenerateNewId();
+        var userCreated = Domain.Models.User.Create(id, request.FullName, request.PublicUrl, UserId.Of(request.Id));
         await _unitOfWork.StartTransactionAsync();
         try
         {

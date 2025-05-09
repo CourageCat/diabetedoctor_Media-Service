@@ -5,31 +5,21 @@ using MongoDB.Bson;
 using MongoDB.Driver;
 using static MediaService.Contract.Services.Post.Filter;
 namespace MediaService.Application.UseCase.V1.Queries.Post;
-public sealed class GetAllPostsByUserQueryHandler : IQueryHandler<GetAllPostsByUserQuery, Success<PagedResult<PostResponse>>>
+public sealed class GetAllPostsByUserQueryHandler(IMongoDbContext context, INormalizeService normalizeService) : IQueryHandler<GetAllPostsByUserQuery, Success<PagedResult<PostResponse>>>
 {
-    protected readonly IMongoDatabase Database;
-    private readonly IMongoCollection<Domain.Models.Post> DbSet;
-    private readonly INormalizeService _normalizeService;
-    public GetAllPostsByUserQueryHandler(MongoDbContext context, INormalizeService normalizeService)
-    {
-        Database = context.Database;
-        DbSet = Database.GetCollection<Domain.Models.Post>(typeof(Domain.Models.Post).Name);
-        _normalizeService = normalizeService;
-    }
-
     public async Task<Result<Success<PagedResult<PostResponse>>>> Handle(GetAllPostsByUserQuery request, CancellationToken cancellationToken)
     {
         var filter = request.FilterParams;
         var filterExpression = GetExpressionFilter(filter);
-        var totalCount = (await DbSet.Aggregate()
-            .Match(filterExpression)
-            .AppendStage<BsonDocument>(new BsonDocument("$count", "total"))
-            .FirstOrDefaultAsync(cancellationToken))?["total"].AsInt32 ?? 0;
+        
+        var totalCount = await context.Posts.CountDocumentsAsync(filterExpression, cancellationToken: cancellationToken);
+        
         if (totalCount == 0)
         {
             // Return empty List<PostResponse>
             return Result.Success(new Success<PagedResult<PostResponse>>(PostMessage.GetAllPostsSuccessfully.GetMessage().Code, PostMessage.GetAllPostsSuccessfully.GetMessage().Message, new PagedResult<PostResponse>(new List<PostResponse>(), request.PageIndex, request.PageSize, 0, 0)));
         }
+        
         var totalPages = Math.Ceiling(totalCount / (double)request.PageSize);
 
         var userBookMarkedId = request.FilterParams.UserBookMarkedId;
@@ -47,7 +37,7 @@ public sealed class GetAllPostsByUserQueryHandler : IQueryHandler<GetAllPostsByU
         // Title filter
         if (!string.IsNullOrEmpty(filter.Title))
         {
-            filters.Add(builder.Regex(x => x.TitleNormalize, new BsonRegularExpression(_normalizeService.GetNormalizeString(filter.Title), "i")));
+            filters.Add(builder.Regex(x => x.TitleNormalize, new BsonRegularExpression(normalizeService.GetNormalizeString(filter.Title), "i")));
         }
         // Content filter
         if (!string.IsNullOrEmpty(filter.Content))
@@ -77,7 +67,7 @@ public sealed class GetAllPostsByUserQueryHandler : IQueryHandler<GetAllPostsByU
         pageSize = pageSize <= 0 ? 10 : pageSize;
         var skip = (pageIndex - 1) * pageSize;
 
-        var documents = await DbSet.Aggregate()
+        var documents = await context.Posts.Aggregate()
             // Filter
             .Match(filterExpression)
             // Join

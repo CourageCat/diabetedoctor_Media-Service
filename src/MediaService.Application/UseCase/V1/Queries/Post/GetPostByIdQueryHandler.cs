@@ -6,35 +6,24 @@ using MongoDB.Bson;
 using MongoDB.Driver;
 
 namespace MediaService.Application.UseCase.V1.Queries.Post;
-public sealed class GetPostByIdQueryHandler : IQueryHandler<GetPostByIdQuery, Success<PostResponse>>
+public sealed class GetPostByIdQueryHandler(IMongoDbContext context, IPostRepository postRepository, IUnitOfWork unitOfWork) 
+    : IQueryHandler<GetPostByIdQuery, Success<PostResponse>>
 {
-    protected readonly IMongoDatabase Database;
-    private readonly IMongoCollection<Domain.Models.Post> DbSet;
-    private readonly IPostRepository _postRepository;
-    private readonly IUnitOfWork _unitOfWork;
-    public GetPostByIdQueryHandler(MongoDbContext context, IPostRepository postRepository, IUnitOfWork unitOfWork)
-    {
-        Database = context.Database;
-        DbSet = Database.GetCollection<Domain.Models.Post>(typeof(Domain.Models.Post).Name);
-        _postRepository = postRepository;
-        _unitOfWork = unitOfWork;
-    }
-
     public async Task<Result<Success<PostResponse>>> Handle(GetPostByIdQuery request, CancellationToken cancellationToken)
     {
         var result = await GetPostAsync(request.Id, cancellationToken) ?? throw new PostException.PostNotFoundException();
         // Update View for Post
-        var postFound = await _postRepository.FindSingleAsync(post => post.Id == ObjectId.Parse(request.Id), cancellationToken);
+        var postFound = await postRepository.FindSingleAsync(post => post.Id == ObjectId.Parse(request.Id), cancellationToken);
         postFound.UpdateViewPost();
-        await _unitOfWork.StartTransactionAsync();
+        await unitOfWork.StartTransactionAsync();
         try
         {
-            await _postRepository.UpdateAsync(_unitOfWork.ClientSession, postFound.Id, postFound, cancellationToken);
-            await _unitOfWork.CommitTransactionAsync();
+            await postRepository.UpdateAsync(unitOfWork.ClientSession, postFound.Id, postFound, cancellationToken);
+            await unitOfWork.CommitTransactionAsync();
         }
         catch (Exception ex)
         {
-            await _unitOfWork.AbortTransactionAsync();
+            await unitOfWork.AbortTransactionAsync();
             throw;
         }
         return Result.Success(new Success<PostResponse>(PostMessage.GetPostByIdSuccessfully.GetMessage().Code, PostMessage.GetPostByIdSuccessfully.GetMessage().Message, result));
@@ -42,7 +31,7 @@ public sealed class GetPostByIdQueryHandler : IQueryHandler<GetPostByIdQuery, Su
 
     public async Task<PostResponse> GetPostAsync(string id, CancellationToken cancellationToken)
     {
-        var document = await DbSet.Aggregate()
+        var document = await context.Posts.Aggregate()
             // Filter
             .Match(x => x.Id.ToString() == id)
             // Join

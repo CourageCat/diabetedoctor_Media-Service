@@ -59,7 +59,7 @@ public class MediaService : IMediaService
         if (uploadResult?.StatusCode != System.Net.HttpStatusCode.OK) return null;
 
         // Construct the correct download URL with the file extension
-        var fileUrl = $"{uploadResult.SecureUri.AbsoluteUri}";
+        var fileUrl = $"{uploadResult.SecureUrl.AbsoluteUri}";
 
         return new ImageDTO(fileUrl, uploadResult.PublicId);
     }
