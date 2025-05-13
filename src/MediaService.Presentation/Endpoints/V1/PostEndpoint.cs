@@ -20,10 +20,7 @@ public static class PostEndpoint
         group.MapPost("", HandleCreatePostAsync).RequireAuthorization();
         group.MapGet("", HandleGetAllPostsAsync);
         group.MapGet("{id}", HandleGetPostByIdAsync);
-        group.MapGet("/by-user", HandleGetAllPostsByUserAsync).RequireAuthorization();
-        group.MapGet("{id}/by-user", HandleGetPostByIdByUserAsync).RequireAuthorization();
         group.MapGet("/top-view", HandleGetTopViewPostsAsync);
-        group.MapGet("/top-view/by-user", HandleGetTopViewPostsByUserAsync).RequireAuthorization();
         //group.MapDelete("delete-post", HandleDeleteCategoryAsync);
         //group.MapPut("update-post", HandleUpdateCategoryAsync);
 
@@ -41,31 +38,7 @@ public static class PostEndpoint
 
         return Results.Ok(result);
     }
-    private static async Task<IResult> HandleGetAllPostsAsync(ISender sender, [AsParameters] GetAllPostsRequestDTO request,
-    [FromQuery] int PageIndex = 1,
-    [FromQuery] int PageSize = 10,
-    [FromQuery] string SortType = "CreatedDate",
-    [FromQuery] bool IsSortASC = false,
-    [FromQuery] string[] SelectedColumns = null)
-    {
-        var filterParams = new PostFilter(request.Title, request.Content, request.CategoryId, request.UserCreatedId ,null);
-        var result = await sender.Send(new GetAllPostsQuery(PageIndex, PageSize, filterParams, SortType, IsSortASC, SelectedColumns));
-        if (result.IsFailure)
-            return HandlerFailure(result);
-
-        return Results.Ok(result);
-    }
-
-    private static async Task<IResult> HandleGetPostByIdAsync(ISender sender, [FromRoute] string Id)
-    {
-        var result = await sender.Send(new GetPostByIdQuery(Id));
-        if (result.IsFailure)
-            return HandlerFailure(result);
-
-        return Results.Ok(result);
-    }
-
-    private static async Task<IResult> HandleGetAllPostsByUserAsync(ISender sender, IUserContext userContext, [AsParameters] GetAllPostsRequestDTO request,
+    private static async Task<IResult> HandleGetAllPostsAsync(ISender sender, IUserContext userContext, [AsParameters] GetAllPostsRequestDTO request,
     [FromQuery] int PageIndex = 1,
     [FromQuery] int PageSize = 10,
     [FromQuery] string SortType = "CreatedDate",
@@ -73,40 +46,30 @@ public static class PostEndpoint
     [FromQuery] string[] SelectedColumns = null)
     {
         var userBookMarkedId = userContext.UserId;
-        var filterParams = new PostFilter(request.Title, request.Content, request.CategoryId, request.UserCreatedId, userBookMarkedId);
-        var result = await sender.Send(new GetAllPostsByUserQuery(PageIndex, PageSize, filterParams, SortType, IsSortASC, SelectedColumns));
+        var filterParams = new PostFilter(request.Title, request.Content, request.CategoryId, request.UserCreatedId , userBookMarkedId);
+        var result = await sender.Send(new GetAllPostsQuery(PageIndex, PageSize, filterParams, SortType, IsSortASC, SelectedColumns));
         if (result.IsFailure)
             return HandlerFailure(result);
 
         return Results.Ok(result);
     }
 
-    private static async Task<IResult> HandleGetPostByIdByUserAsync(ISender sender, IUserContext userContext, [FromRoute] string Id)
+    private static async Task<IResult> HandleGetPostByIdAsync(ISender sender, IUserContext userContext, [FromRoute] string Id)
     {
-        var userId = userContext.UserId;
-        var result = await sender.Send(new GetPostByIdByUserQuery(Id, userId));
+        var userBookMarkedId = userContext.UserId;
+        var result = await sender.Send(new GetPostByIdQuery(Id, userBookMarkedId));
         if (result.IsFailure)
             return HandlerFailure(result);
 
         return Results.Ok(result);
     }
 
-    private static async Task<IResult> HandleGetTopViewPostsAsync(ISender sender, [AsParameters] GetTopViewPostsQuery request)
+    private static async Task<IResult> HandleGetTopViewPostsAsync(ISender sender, IUserContext userContext, [AsParameters] GetTopViewPostsRequestDTO request)
     {
-        var result = await sender.Send(request);
+        var userBookMarkedId = userContext.UserId;
+        var result = await sender.Send(new GetTopViewPostsQuery(userBookMarkedId, request.NumberOfPosts, request.NumberOfDays));
         if (result.IsFailure)
             return HandlerFailure(result);
-
-        return Results.Ok(result);
-    }
-
-    private static async Task<IResult> HandleGetTopViewPostsByUserAsync(ISender sender, IUserContext userContext, [AsParameters] GetTopViewPostsRequestDTO request)
-    {
-        var userId = userContext.UserId;
-        var result = await sender.Send(new GetTopViewPostsByUserQuery(userId, request.NumberOfPosts, request.NumberOfDays));
-        if (result.IsFailure)
-            return HandlerFailure(result);
-
         return Results.Ok(result);
     }
 

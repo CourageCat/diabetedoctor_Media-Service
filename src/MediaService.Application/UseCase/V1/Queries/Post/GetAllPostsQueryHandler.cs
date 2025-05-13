@@ -22,7 +22,7 @@ public sealed class GetAllPostsQueryHandler(IMongoDbContext context, INormalizeS
         }
         var totalPages = Math.Ceiling(totalCount / (double)request.PageSize);
 
-        var postsFound = await GetPostsAsync(filterExpression, request.SortType, request.IsSortASC, request.PageIndex, request.PageSize, cancellationToken);
+        var postsFound = await GetPostsAsync(filterExpression, filter.UserBookMarkedId, request.SortType, request.IsSortASC, request.PageIndex, request.PageSize, cancellationToken);
 
         var result = new PagedResult<PostResponse>(postsFound.ToList(), request.PageIndex, request.PageSize, totalCount, totalPages);
         return Result.Success(new Success<PagedResult<PostResponse>>(
@@ -55,7 +55,7 @@ public sealed class GetAllPostsQueryHandler(IMongoDbContext context, INormalizeS
     }
 
 
-    private async Task<IEnumerable<PostResponse>> GetPostsAsync(FilterDefinition<Domain.Models.Post> filterExpression, string sortType, bool isASC, int pageIndex, int pageSize, CancellationToken cancellationToken)
+    private async Task<IEnumerable<PostResponse>> GetPostsAsync(FilterDefinition<Domain.Models.Post> filterExpression, string? userBookMarkedId, string sortType, bool isASC, int pageIndex, int pageSize, CancellationToken cancellationToken)
     {
         var postProjection = new BsonDocument()
         {
@@ -79,7 +79,9 @@ public sealed class GetAllPostsQueryHandler(IMongoDbContext context, INormalizeS
                     { "full_name", "$user.full_name" },
                     { "public_url", "$user.avatar.public_url" },
                 }
-            }
+            },
+            { "is_bookmarked", 1 },
+            { "word_count", 1 }
         };
         // Sorting stage
         var sortDefinition = isASC ? Builders<Domain.Models.Post>.Sort.Ascending(post => post.CreatedDate) : Builders<Domain.Models.Post>.Sort.Descending(post => post.CreatedDate);
@@ -116,6 +118,47 @@ public sealed class GetAllPostsQueryHandler(IMongoDbContext context, INormalizeS
             {
                 PreserveNullAndEmptyArrays = true
             })
+            // Check if User has Add Post To BookMark or not
+            .AppendStage<BsonDocument>(new BsonDocument("$lookup", new BsonDocument
+            {
+                { "from", "BookMark" },
+                { "let", new BsonDocument
+                    {
+                    { "postId", "$_id" },
+                        { "userId", userBookMarkedId != null ? userBookMarkedId : ""}
+                    }
+                },
+                { "pipeline", new BsonArray
+                    {
+                        new BsonDocument("$match", new BsonDocument("$expr",
+                            new BsonDocument("$and", new BsonArray
+                            {
+                                new BsonDocument("$eq", new BsonArray { "$post_id", "$$postId" }),
+                                new BsonDocument("$eq", new BsonArray { "$user_id._id", "$$userId" })
+                            })
+                        ))
+                    }
+                },
+                { "as", "bookmark" }
+            }))
+            .AppendStage<BsonDocument>(new BsonDocument("$addFields",
+                new BsonDocument("is_bookmarked",
+                    new BsonDocument("$gt", new BsonArray
+                        {
+                            new BsonDocument("$size", "$bookmark"),
+                            0
+                        }
+                    )
+                )
+            ))
+            .AppendStage<BsonDocument>(new BsonDocument("$addFields",
+                new BsonDocument("word_count",
+                    new BsonDocument("$size", new BsonDocument("$split", new BsonArray {
+                        "$content",
+                        " "
+                    }))
+                )
+            ))
             // Select fields
             .Project(postProjection)
             .As<PostResponse>()

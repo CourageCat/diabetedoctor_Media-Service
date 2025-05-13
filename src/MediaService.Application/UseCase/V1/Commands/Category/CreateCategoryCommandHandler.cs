@@ -36,11 +36,11 @@ public sealed class CreateCategoryCommandHandler : ICommandHandler<CreateCategor
         // Upload image to Media Service and get Url
         var imageUploaded = await _mediaService.UploadImageAsync(request.Image.Name, request.Image);
         var imageConverted = Image.Of(imageUploaded.PublicImageId, imageUploaded.ImageUrl);
-        var categoryAddedId = ObjectId.GenerateNewId();
-        var categoryAdded = Domain.Models.Category.Create(categoryAddedId, request.Name, request.Description, imageConverted);
         await _unitOfWork.StartTransactionAsync();
         try
         {
+            var categoryAddedId = ObjectId.GenerateNewId();
+            var categoryAdded = Domain.Models.Category.Create(categoryAddedId, request.Name, request.Description, imageConverted);
             await _categoryRepository.CreateAsync(_unitOfWork.ClientSession, categoryAdded, cancellationToken);
             // Update Media Collection
             var mediaAddedId = ObjectId.GenerateNewId();

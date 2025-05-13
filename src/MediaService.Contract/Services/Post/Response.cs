@@ -10,7 +10,7 @@ namespace MediaService.Contract.Services.Post;
 [BsonIgnoreExtraElements]
 public record PostResponse
 {
-    public PostResponse(string id, string title, string? content, string? contentHtml, string imageUrl, List<string>? references, DateTime createdDate, int view, CategoryDTO category, UserDTO user, bool isBookMarked)
+    public PostResponse(string id, string title, string? content, string? contentHtml, string imageUrl, List<string>? references, DateTime createdDate, int view, CategoryDTO category, UserDTO user, bool isBookMarked, long wordCount)
     {
         Id = id;
         Title = title;
@@ -23,6 +23,7 @@ public record PostResponse
         Category = category;
         User = user;
         IsBookMarked = isBookMarked;
+        WordCount = wordCount;
     }
 
     [BsonRepresentation(BsonType.ObjectId)]
@@ -47,6 +48,8 @@ public record PostResponse
     public UserDTO User { get; init; }
     [BsonElement("is_bookmarked")]
     public bool IsBookMarked { get; init; }
+    [BsonElement("word_count")]
+    public long WordCount { get; init; }
 }
 
 

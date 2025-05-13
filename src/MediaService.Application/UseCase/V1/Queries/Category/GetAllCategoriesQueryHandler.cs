@@ -16,9 +16,40 @@ public sealed class GetAllCategoriesQueryHandler(IMongoDbContext context) : IQue
             { "name", 1 },
             { "image_url", "$image.public_url" },
             { "created_date", 1 },
+            { "is_added_to_favourite", "$is_added_to_favourite" }
         };
         var result = await context.Categories.Aggregate()
             .Sort(Builders<Domain.Models.Category>.Sort.Descending(c => c.CreatedDate))
+            // Check if User has Add Category To Favourite or not
+            .AppendStage<BsonDocument>(new BsonDocument("$lookup", new BsonDocument
+            {
+                { "from", "FavouriteCategory" },
+                { "let", new BsonDocument
+                    {
+                    { "categoryId", "$_id" },
+                        { "userId", request.UserId != null ? request.UserId : "" }
+                    }
+                },
+                { "pipeline", new BsonArray
+                    {
+                        new BsonDocument("$match", new BsonDocument("$expr",
+                            new BsonDocument("$and", new BsonArray
+                            {
+                                new BsonDocument("$eq", new BsonArray { "$category_id", "$$categoryId" }),
+                                new BsonDocument("$eq", new BsonArray { "$user_id._id", "$$userId" })
+                            })
+                        ))
+                    }
+                },
+                { "as", "favouriteCategory" }
+            }))
+            .AppendStage<BsonDocument>(new BsonDocument("$addFields",
+                new BsonDocument("is_added_to_favourite",
+                    new BsonDocument("$gt", new BsonArray
+                        { new BsonDocument("$size", "$favouriteCategory"),0 }
+                    )
+                )
+            ))
             .Project(categoryProjection)
             .As<CategoryResponse>()
             .ToListAsync(cancellationToken);

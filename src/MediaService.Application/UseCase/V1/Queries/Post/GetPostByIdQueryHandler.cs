@@ -1,6 +1,7 @@
 ﻿using MediaService.Contract.Services.Post;
 using MediaService.Domain.Abstractions;
 using MediaService.Domain.Abstractions.Repositories;
+using MediaService.Domain.ValueObjects;
 using MediaService.Persistence;
 using MongoDB.Bson;
 using MongoDB.Driver;
@@ -11,14 +12,14 @@ public sealed class GetPostByIdQueryHandler(IMongoDbContext context, IPostReposi
 {
     public async Task<Result<Success<PostResponse>>> Handle(GetPostByIdQuery request, CancellationToken cancellationToken)
     {
-        var result = await GetPostAsync(request.Id, cancellationToken) ?? throw new PostException.PostNotFoundException();
+        var result = await GetPostAsync(request.Id, request.UserId, cancellationToken) ?? throw new PostException.PostNotFoundException();
         await UpdateViewPost(request.Id, cancellationToken);
         return Result.Success(new Success<PostResponse>(
             PostMessage.GetPostByIdSuccessfully.GetMessage().Code,
             PostMessage.GetPostByIdSuccessfully.GetMessage().Message, result));
     }
 
-    private async Task<PostResponse> GetPostAsync(string id, CancellationToken cancellationToken)
+    private async Task<PostResponse> GetPostAsync(string id, string? userId, CancellationToken cancellationToken)
     {
         var postProjection = new BsonDocument()
         {
@@ -44,7 +45,9 @@ public sealed class GetPostByIdQueryHandler(IMongoDbContext context, IPostReposi
                     { "full_name", "$user.full_name" },
                     { "public_url", "$user.avatar.public_url" },
                 }
-            }
+            },
+            { "is_bookmarked", 1 },
+            { "word_count", 1 }
         };
         var document = await context.Posts.Aggregate()
             // Filter
@@ -70,6 +73,44 @@ public sealed class GetPostByIdQueryHandler(IMongoDbContext context, IPostReposi
             {
                 PreserveNullAndEmptyArrays = true
             })
+            // Check if User has Add Post To BookMark or not
+            .AppendStage<BsonDocument>(new BsonDocument("$lookup", new BsonDocument
+            {
+                { "from", "BookMark" },
+                { "let", new BsonDocument
+                    {
+                    { "postId", "$_id" },
+                        { "userId", userId != null ? userId : "" }
+                    }
+                },
+                { "pipeline", new BsonArray
+                    {
+                        new BsonDocument("$match", new BsonDocument("$expr",
+                            new BsonDocument("$and", new BsonArray
+                            {
+                                new BsonDocument("$eq", new BsonArray { "$post_id", "$$postId" }),
+                                new BsonDocument("$eq", new BsonArray { "$user_id._id", "$$userId" })
+                            })
+                        ))
+                    }
+                },
+                { "as", "bookmark" }
+            }))
+            .AppendStage<BsonDocument>(new BsonDocument("$addFields",
+                new BsonDocument("is_bookmarked",
+                    new BsonDocument("$gt", new BsonArray
+                        { new BsonDocument("$size", "$bookmark"),0 }
+                    )
+                )
+            ))
+            .AppendStage<BsonDocument>(new BsonDocument("$addFields",
+                new BsonDocument("word_count",
+                    new BsonDocument("$size", new BsonDocument("$split", new BsonArray {
+                        "$content",
+                        " "
+                    }))
+                )
+            ))
             // Select fields
             .Project(postProjection)
             .As<PostResponse>()

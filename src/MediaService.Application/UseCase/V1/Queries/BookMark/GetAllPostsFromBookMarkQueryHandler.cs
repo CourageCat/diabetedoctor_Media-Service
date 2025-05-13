@@ -41,7 +41,7 @@ public sealed class GetAllPostsFromBookMarkQueryHandler(IMongoDbContext context)
                 }
             }
         };
-        var filter = Builders<Domain.Models.BookMark>.Filter.Eq(bm => bm.UserId, UserId.Of(request.UserId));
+        var filter = Builders<Domain.Models.BookMark>.Filter.Eq(bm => bm.UserId.Id, request.UserId);
         var result = await context.BookMarks.Aggregate()
             .Match(filter)
             .Sort(Builders<Domain.Models.BookMark>.Sort.Descending(bookmark => bookmark.CreatedDate))

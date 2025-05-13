@@ -19,9 +19,6 @@ public static class CategoryEndpoint
         group.MapGet("{id}", HandleGetCategoryByIdAsync);
         //group.MapDelete("delete-category", HandleDeleteCategoryAsync);
         group.MapPut("", HandleUpdateCategoryAsync);
-        group.MapGet("/by-user", HandleGetAllCategoriesByUserAsync).RequireAuthorization();
-
-
         return builder;
     }
 
@@ -34,9 +31,10 @@ public static class CategoryEndpoint
 
         return Results.Ok(result);
     }
-    private static async Task<IResult> HandleGetAllCategoriesAsync(ISender sender)
+    private static async Task<IResult> HandleGetAllCategoriesAsync(ISender sender, IUserContext userContext)
     {
-        var result = await sender.Send(new GetAllCategoriesQuery());
+        var userId = userContext.UserId;
+        var result = await sender.Send(new GetAllCategoriesQuery(userId));
         if (result.IsFailure)
             return HandlerFailure(result);
 
@@ -65,15 +63,6 @@ public static class CategoryEndpoint
     {
         var updateCommand = new UpdateCategoryCommand(Id, updateDTO.Name, updateDTO.Description, updateDTO.Image);
         var result = await sender.Send(updateCommand);
-        if (result.IsFailure)
-            return HandlerFailure(result);
-
-        return Results.Ok(result);
-    }
-    private static async Task<IResult> HandleGetAllCategoriesByUserAsync(ISender sender, IUserContext userContext)
-    {
-        var userId = userContext.UserId;
-        var result = await sender.Send(new GetAllCategoriesByUserQuery(userId));
         if (result.IsFailure)
             return HandlerFailure(result);
 
