@@ -1,6 +1,7 @@
 ﻿using MediaService.Contract.Services.BookMark;
 using MediaService.Domain.Abstractions;
 using MediaService.Domain.Abstractions.Repositories;
+using MediaService.Domain.ValueObjects;
 
 namespace MediaService.Application.UseCase.V1.Commands.BookMark;
 public sealed class RemoveAllPostsFromBookMarkCommandHandler : ICommandHandler<RemoveAllPostsFromBookMarkCommand>
@@ -16,7 +17,7 @@ public sealed class RemoveAllPostsFromBookMarkCommandHandler : ICommandHandler<R
 
     public async Task<Result> Handle(RemoveAllPostsFromBookMarkCommand request, CancellationToken cancellationToken)
     {
-        var postsFromBookMark = await _bookMarkRepository.FindListAsync(x => x.UserId == request.UserId, cancellationToken);
+        var postsFromBookMark = await _bookMarkRepository.FindListAsync(x => x.UserId == UserId.Of(request.UserId), cancellationToken);
         var ids = postsFromBookMark.Select(x => x.Id).ToList();
         await _unitOfWork.StartTransactionAsync();
         try

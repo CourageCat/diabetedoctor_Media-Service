@@ -12,16 +12,18 @@ public sealed class CreatePostCommandHandler : ICommandHandler<CreatePostCommand
     private readonly IPostRepository _postRepository;
     private readonly ICategoryRepository _categoryRepository;
     private readonly IUserRepository _userRepository;
+    private readonly IMediaRepository _mediaRepository;
     private readonly IMediaService _mediaService;
     private readonly IPublisher _publisher;
     private readonly INormalizeService _normalizeService;
     private readonly IUnitOfWork _unitOfWork;
 
-    public CreatePostCommandHandler(IPostRepository postRepository, ICategoryRepository categoryRepository, IUserRepository userRepository, IMediaService mediaService, IPublisher publisher, INormalizeService normalizeService, IUnitOfWork unitOfWork)
+    public CreatePostCommandHandler(IPostRepository postRepository, ICategoryRepository categoryRepository, IUserRepository userRepository, IMediaRepository mediaRepository, IMediaService mediaService, IPublisher publisher, INormalizeService normalizeService, IUnitOfWork unitOfWork)
     {
         _postRepository = postRepository;
         _categoryRepository = categoryRepository;
         _userRepository = userRepository;
+        _mediaRepository = mediaRepository;
         _mediaService = mediaService;
         _publisher = publisher;
         _normalizeService = normalizeService;
@@ -40,6 +42,10 @@ public sealed class CreatePostCommandHandler : ICommandHandler<CreatePostCommand
         try
         {
             await _postRepository.CreateAsync(_unitOfWork.ClientSession, postAdded, cancellationToken);
+            // Update Media Collection
+            var mediaAddedId = ObjectId.GenerateNewId();
+            var mediaAdded = Domain.Models.Media.Create(mediaAddedId, imageConverted.PublicId, imageConverted.PublicUrl);
+            await _mediaRepository.CreateAsync(_unitOfWork.ClientSession, mediaAdded, cancellationToken);
             await _unitOfWork.CommitTransactionAsync();
             // Send Event
             await PublishPostCreatedEvent(postAdded);

@@ -12,7 +12,7 @@ public class Category : DomainEntity<ObjectId>
     [BsonElement("description")]
     public string Description { get; private set; } = default!;
     [BsonElement("image")]
-    public ValueObjects.Image Image { get; private set; } = default!;
+    public Image Image { get; private set; } = default!;
 
     public static Category Create(ObjectId id, string name, string description, Image image)
     {

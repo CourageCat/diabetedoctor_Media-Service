@@ -10,18 +10,21 @@ public sealed class GetCategoryByIdQueryHandler(IMongoDbContext context) : IQuer
 {
     public async Task<Result<Success<CategoryResponse>>> Handle(GetCategoryByIdQuery request, CancellationToken cancellationToken)
     {
-        var result = await GetCategorieAsync(request.Id, cancellationToken) ?? throw new CategoryException.CategoryNotFoundException();
-        return Result.Success(new Success<CategoryResponse>(CategoryMessage.GetCategoryByIdSuccessfully.GetMessage().Code, CategoryMessage.GetCategoryByIdSuccessfully.GetMessage().Message, result));
-    }
-
-    public async Task<CategoryResponse> GetCategorieAsync(string id, CancellationToken cancellationToken)
-    {
-        var documents = await context.Categories.Aggregate()
-            .Match(c => c.Id == ObjectId.Parse(id))
-            .AppendStage<CategoryResponse>(new BsonDocument("$addFields", new BsonDocument("image_url", "$image.public_url")))
-            .Sort(Builders<CategoryResponse>.Sort.Descending(c => c.CreatedDate))
+        var categoryProjection = new BsonDocument()
+        {
+            { "_id", 1 },
+            { "name", 1 },
+            { "description", 1 },
+            { "image_url", "$image.public_url" },
+            { "created_date", 1 },
+        };
+        var result = await context.Categories.Aggregate()
+            .Match(c => c.Id == ObjectId.Parse(request.Id))
+            .Sort(Builders<Domain.Models.Category>.Sort.Descending(c => c.CreatedDate))
             .As<CategoryResponse>()
-            .FirstOrDefaultAsync(cancellationToken);
-        return documents;
+            .FirstOrDefaultAsync(cancellationToken) ?? throw new CategoryException.CategoryNotFoundException();
+        return Result.Success(new Success<CategoryResponse>(
+            CategoryMessage.GetCategoryByIdSuccessfully.GetMessage().Code,
+            CategoryMessage.GetCategoryByIdSuccessfully.GetMessage().Message, result));
     }
 }

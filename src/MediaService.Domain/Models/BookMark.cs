@@ -11,9 +11,9 @@ public class BookMark : DomainEntity<ObjectId>
     
     // đổi thành value object
     [BsonElement("user_id")]
-    public string UserId { get; private set; }
+    public UserId UserId { get; private set; }
 
-    public static BookMark Create(ObjectId id, ObjectId postId, string userId)
+    public static BookMark Create(ObjectId id, ObjectId postId, UserId userId)
     {
         return new BookMark
         {

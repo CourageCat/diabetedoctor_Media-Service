@@ -13,4 +13,5 @@ public interface IMongoDbContext
     public IMongoCollection<Category> Categories { get; }
     public IMongoCollection<FavouriteCategory> FavouriteCategories { get; }
     public IMongoCollection<BookMark> BookMarks { get; }
+    public IMongoCollection<Media> Medias { get; }
 }

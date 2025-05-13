@@ -4,22 +4,49 @@ using MongoDB.Bson;
 using MongoDB.Driver;
 using System.Data.Entity;
 using MediaService.Domain.Abstractions;
+using MediaService.Domain.ValueObjects;
 
 namespace MediaService.Application.UseCase.V1.Queries.BookMark;
 public sealed class GetAllPostsFromBookMarkQueryHandler(IMongoDbContext context) : IQueryHandler<GetAllPostsFromBookMarkQuery, Success<IEnumerable<BookMarkResponse>>>
 {
     public async Task<Result<Success<IEnumerable<BookMarkResponse>>>> Handle(GetAllPostsFromBookMarkQuery request, CancellationToken cancellationToken)
-    {       
-        var result = await GetBookMarksByUserIdWithJoinQueryAsync(request.UserId, cancellationToken);
-        return Result.Success(new Success<IEnumerable<BookMarkResponse>>(BookMarkMessage.GetAllPostsFromBookMarkSuccessfully.GetMessage().Code, BookMarkMessage.GetAllPostsFromBookMarkSuccessfully.GetMessage().Message, result));
-    }
-
-    public async Task<IEnumerable<BookMarkResponse>> GetBookMarksByUserIdWithJoinQueryAsync(string userId, CancellationToken cancellationToken)
     {
-        var documents = await context.BookMarks.Aggregate()
-            .Match(x => x.UserId == userId)
+        var bookmarkProjection = new BsonDocument()
+        {
+            { "created_date", 1},
+            {
+                "post", new BsonDocument
+                {
+                    { "_id", 1 },
+                    { "title", 1 },
+                    { "image_url", "$image.public_url" },
+                    { "created_date", 1 },
+                    { "view", 1 },
+                    {
+                        "category", new BsonDocument
+                        {
+                            { "_id", "$category._id" },
+                            { "name", "$category.name" },
+                            { "image_url", "$category.image.public_url" },
+                        }
+                    },
+                    {
+                        "user", new BsonDocument
+                        {
+                            { "_id", "$user.user_id._id" },
+                            { "full_name", "$user.full_name" },
+                            { "public_url", "$user.avatar.public_url" },
+                        }
+                    }
+                }
+            }
+        };
+        var filter = Builders<Domain.Models.BookMark>.Filter.Eq(bm => bm.UserId, UserId.Of(request.UserId));
+        var result = await context.BookMarks.Aggregate()
+            .Match(filter)
+            .Sort(Builders<Domain.Models.BookMark>.Sort.Descending(bookmark => bookmark.CreatedDate))
             .Lookup(
-                foreignCollectionName: "Post",
+                foreignCollectionName: nameof(Domain.Models.Post),
                 localField: "post_id",
                 foreignField: "_id",
                 @as: "post"
@@ -29,7 +56,7 @@ public sealed class GetAllPostsFromBookMarkQueryHandler(IMongoDbContext context)
                 PreserveNullAndEmptyArrays = true
             })
             .Lookup(
-                foreignCollectionName: "Category",
+                foreignCollectionName: nameof(Domain.Models.Category),
                 localField: "post.category_id",
                 foreignField: "_id",
                 @as: "category"
@@ -38,10 +65,8 @@ public sealed class GetAllPostsFromBookMarkQueryHandler(IMongoDbContext context)
             {
                 PreserveNullAndEmptyArrays = true
             })
-            .AppendStage<BsonDocument>(new BsonDocument("$addFields",
-                new BsonDocument("post.category", "$category")))
             .Lookup(
-                foreignCollectionName: "User",
+                foreignCollectionName: nameof(Domain.Models.User),
                 localField: "post.user_id",
                 foreignField: "_id",
                 @as: "user"
@@ -50,21 +75,11 @@ public sealed class GetAllPostsFromBookMarkQueryHandler(IMongoDbContext context)
             {
                 PreserveNullAndEmptyArrays = true
             })
-            .AppendStage<BsonDocument>(new BsonDocument("$addFields", new BsonDocument
-            {
-                { "post.user", "$user" },
-                { "post.image_url", "$post.image.public_url" },
-                { "post.category.image_url", "$post.category.image.public_url" },
-                { "post.user._id", "$post.user.user_id._id" }
-            }))
-            .Sort(Builders<BsonDocument>.Sort.Descending("created_date"))
-            .Project(new BsonDocument
-            {
-                { "created_date", 1},
-                { "post", 1 }
-            })
+            .Project(bookmarkProjection)
             .As<BookMarkResponse>()
             .ToListAsync(cancellationToken);
-        return documents;
+        return Result.Success(new Success<IEnumerable<BookMarkResponse>>(
+            BookMarkMessage.GetAllPostsFromBookMarkSuccessfully.GetMessage().Code,
+            BookMarkMessage.GetAllPostsFromBookMarkSuccessfully.GetMessage().Message, result));
     }
 }

@@ -5,6 +5,7 @@ using MediaService.Contract.Services.FavouriteCategory;
 using MediaService.Contract.Services.FavouriteCategory.Responses;
 using MediaService.Domain.Abstractions;
 using MediaService.Domain.Models;
+using MediaService.Domain.ValueObjects;
 using MediaService.Persistence;
 using MongoDB.Bson;
 using MongoDB.Driver;
@@ -18,15 +19,6 @@ public sealed class GetAllPostsFromFavouriteCategoryQueryHandler(IMongoDbContext
     public async Task<Result<Success<IEnumerable<FavouriteCategoryResponse>>>> Handle(
         GetAllPostsFromFavouriteCategoryQuery request, CancellationToken cancellationToken)
     {
-        var result = await GetFavouriteCategoriesWithJoinQueryAsync(request.UserId, cancellationToken);
-        return Result.Success(new Success<IEnumerable<FavouriteCategoryResponse>>(
-            FavouriteCategoryMessage.GetAllPostsFromFavouriteCategorySuccessfully.GetMessage().Code,
-            FavouriteCategoryMessage.GetAllPostsFromFavouriteCategorySuccessfully.GetMessage().Message, result));
-    }
-
-    public async Task<IEnumerable<FavouriteCategoryResponse>> GetFavouriteCategoriesWithJoinQueryAsync(string userId,
-        CancellationToken cancellationToken)
-    {
         var postProjection = new BsonDocument()
         {
             { "_id", 1 },
@@ -39,11 +31,10 @@ public sealed class GetAllPostsFromFavouriteCategoryQueryHandler(IMongoDbContext
                 {
                     { "_id", "$user.user_id._id" },
                     { "full_name", "$user.full_name" },
-                    { "public_url", "$user.public_url" },
+                    { "public_url", "$user.avatar.public_url" },
                 }
             }
         };
-        
         var pipeline = new EmptyPipelineDefinition<Domain.Models.Post>()
             .Match(new BsonDocument
                 { { "$expr", new BsonDocument("$eq", new BsonArray { "$category_id", "$$categoryId" }) } })
@@ -60,9 +51,8 @@ public sealed class GetAllPostsFromFavouriteCategoryQueryHandler(IMongoDbContext
             })
             .Project(postProjection)
             .As<Domain.Models.Post, BsonDocument, PostDTO>();
-        
-        var filter = Builders<Domain.Models.FavouriteCategory>.Filter.Eq(fc => fc.UserId, userId);
-        var documents = await mongoDbContext.FavouriteCategories.Aggregate()
+        var filter = Builders<Domain.Models.FavouriteCategory>.Filter.Eq(fc => fc.UserId, UserId.Of(request.UserId));
+        var result = await mongoDbContext.FavouriteCategories.Aggregate()
             .Match(filter)
             .Lookup(
                 foreignCollectionName: nameof(Domain.Models.Category),
@@ -81,6 +71,8 @@ public sealed class GetAllPostsFromFavouriteCategoryQueryHandler(IMongoDbContext
             )
             .As<FavouriteCategoryResponse>()
             .ToListAsync(cancellationToken);
-        return documents;
+        return Result.Success(new Success<IEnumerable<FavouriteCategoryResponse>>(
+            FavouriteCategoryMessage.GetAllPostsFromFavouriteCategorySuccessfully.GetMessage().Code,
+            FavouriteCategoryMessage.GetAllPostsFromFavouriteCategorySuccessfully.GetMessage().Message, result));
     }
 }

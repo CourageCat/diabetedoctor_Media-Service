@@ -19,4 +19,6 @@ public class MongoDbContext : IMongoDbContext
     public IMongoCollection<Category> Categories => Database.GetCollection<Category>(nameof(Category));
     public IMongoCollection<FavouriteCategory> FavouriteCategories => Database.GetCollection<FavouriteCategory>(nameof(FavouriteCategory));
     public IMongoCollection<BookMark> BookMarks => Database.GetCollection<BookMark>(nameof(BookMark));
+
+    public IMongoCollection<Media> Medias => Database.GetCollection<Media>(nameof(Media));
 }

@@ -28,7 +28,7 @@ public class Post : DomainEntity<ObjectId>
 
     public static Post Create(ObjectId id, string title, string titleNormalize, string content, string contentHtml, Image image, List<string>? references, ObjectId categoryId, ObjectId userId)
     {
-        var post =  new Post
+        return new Post
         {
             Id = id,
             Title = title,
@@ -43,9 +43,7 @@ public class Post : DomainEntity<ObjectId>
             CreatedDate = DateTime.Now,
             ModifiedDate = DateTime.Now,
             IsDeleted = false,
-        };
-        
-        return post;
+        };       
     }
     public void UpdateViewPost()
     {

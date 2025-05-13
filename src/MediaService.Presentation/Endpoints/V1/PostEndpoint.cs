@@ -22,7 +22,8 @@ public static class PostEndpoint
         group.MapGet("{id}", HandleGetPostByIdAsync);
         group.MapGet("/by-user", HandleGetAllPostsByUserAsync).RequireAuthorization();
         group.MapGet("{id}/by-user", HandleGetPostByIdByUserAsync).RequireAuthorization();
-        group.MapGet("/top", HandleGetTopPostsAsync);
+        group.MapGet("/top-view", HandleGetTopViewPostsAsync);
+        group.MapGet("/top-view/by-user", HandleGetTopViewPostsByUserAsync).RequireAuthorization();
         //group.MapDelete("delete-post", HandleDeleteCategoryAsync);
         //group.MapPut("update-post", HandleUpdateCategoryAsync);
 
@@ -90,9 +91,19 @@ public static class PostEndpoint
         return Results.Ok(result);
     }
 
-    private static async Task<IResult> HandleGetTopPostsAsync(ISender sender, [AsParameters] GetTopPostsQuery request)
+    private static async Task<IResult> HandleGetTopViewPostsAsync(ISender sender, [AsParameters] GetTopViewPostsQuery request)
     {
         var result = await sender.Send(request);
+        if (result.IsFailure)
+            return HandlerFailure(result);
+
+        return Results.Ok(result);
+    }
+
+    private static async Task<IResult> HandleGetTopViewPostsByUserAsync(ISender sender, IUserContext userContext, [AsParameters] GetTopViewPostsRequestDTO request)
+    {
+        var userId = userContext.UserId;
+        var result = await sender.Send(new GetTopViewPostsByUserQuery(userId, request.NumberOfPosts, request.NumberOfDays));
         if (result.IsFailure)
             return HandlerFailure(result);
 

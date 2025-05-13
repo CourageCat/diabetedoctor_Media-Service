@@ -6,23 +6,25 @@ namespace MediaService.Domain.Models;
 
 public class User : DomainEntity<ObjectId>
 {
-    public User(ObjectId id, string fullName, string publicUrl, UserId userId)
-    {
-        Id = id;
-        FullName = fullName;
-        PublicUrl = publicUrl;
-        UserId = userId;
-    }
 
     [BsonElement("full_name")]
-    public string FullName { get; }
-    [BsonElement("public_url")]
-    public string PublicUrl { get; }
+    public string FullName { get; private set; }
+    [BsonElement("avatar")]
+    public Image Avatar { get; private set; }
     [BsonElement("user_id")]
-    public UserId UserId { get; }
+    public UserId UserId { get; private set; }
 
-    public static User Create(ObjectId id, string fullName, string publicUrl, UserId userId)
+    public static User Create(ObjectId id, string fullName, Image avatar, UserId userId)
     {
-        return new User(id, fullName, publicUrl, userId);
+        return new User
+        {
+            Id = id,
+            FullName = fullName,
+            Avatar = avatar,
+            UserId = userId,
+            CreatedDate = DateTime.Now,
+            ModifiedDate = DateTime.Now,
+            IsDeleted = false
+        };
     }
 }

@@ -15,7 +15,7 @@ public sealed class GetAllPostsQueryHandler(IMongoDbContext context, INormalizeS
             .Match(filterExpression)
             .AppendStage<BsonDocument>(new BsonDocument("$count", "total"))
             .FirstOrDefaultAsync(cancellationToken))?["total"].AsInt32 ?? 0;
-        if(totalCount == 0)
+        if (totalCount == 0)
         {
             // Return empty List<PostResponse>
             return Result.Success(new Success<PagedResult<PostResponse>>(PostMessage.GetAllPostsSuccessfully.GetMessage().Code, PostMessage.GetAllPostsSuccessfully.GetMessage().Message, new PagedResult<PostResponse>(new List<PostResponse>(), request.PageIndex, request.PageSize, 0, 0)));
@@ -25,10 +25,12 @@ public sealed class GetAllPostsQueryHandler(IMongoDbContext context, INormalizeS
         var postsFound = await GetPostsAsync(filterExpression, request.SortType, request.IsSortASC, request.PageIndex, request.PageSize, cancellationToken);
 
         var result = new PagedResult<PostResponse>(postsFound.ToList(), request.PageIndex, request.PageSize, totalCount, totalPages);
-        return Result.Success(new Success<PagedResult<PostResponse>>(PostMessage.GetAllPostsSuccessfully.GetMessage().Code, PostMessage.GetAllPostsSuccessfully.GetMessage().Message, result));
+        return Result.Success(new Success<PagedResult<PostResponse>>(
+            PostMessage.GetAllPostsSuccessfully.GetMessage().Code,
+            PostMessage.GetAllPostsSuccessfully.GetMessage().Message, result));
     }
 
-    public FilterDefinition<Domain.Models.Post> GetExpressionFilter(PostFilter filter)
+    private FilterDefinition<Domain.Models.Post> GetExpressionFilter(PostFilter filter)
     {
         var builder = Builders<Domain.Models.Post>.Filter;
         var filters = new List<FilterDefinition<Domain.Models.Post>>();
@@ -53,14 +55,34 @@ public sealed class GetAllPostsQueryHandler(IMongoDbContext context, INormalizeS
     }
 
 
-    public async Task<IEnumerable<PostResponse>> GetPostsAsync(FilterDefinition<Domain.Models.Post> filterExpression, string sortType, bool isASC, int pageIndex, int pageSize, CancellationToken cancellationToken)
+    private async Task<IEnumerable<PostResponse>> GetPostsAsync(FilterDefinition<Domain.Models.Post> filterExpression, string sortType, bool isASC, int pageIndex, int pageSize, CancellationToken cancellationToken)
     {
-        // Sorting stage
-        var sortDefinition = new BsonDocument(sortType switch
+        var postProjection = new BsonDocument()
         {
-            "CreatedDate" => "created_date",
-            _ => "_id"
-        }, isASC ? 1 : -1);
+            { "_id", 1 },
+            { "title", 1 },
+            { "image_url", "$image.public_url" },
+            { "created_date", 1 },
+            { "view", 1 },
+            {
+                "category", new BsonDocument
+                {
+                    { "_id", "$category._id" },
+                    { "name", "$category.name" },
+                    { "image_url", "$category.image.public_url" },
+                }
+            },
+            {
+                "user", new BsonDocument
+                {
+                    { "_id", "$user.user_id._id" },
+                    { "full_name", "$user.full_name" },
+                    { "public_url", "$user.avatar.public_url" },
+                }
+            }
+        };
+        // Sorting stage
+        var sortDefinition = isASC ? Builders<Domain.Models.Post>.Sort.Ascending(post => post.CreatedDate) : Builders<Domain.Models.Post>.Sort.Descending(post => post.CreatedDate);
 
         // Paging values
         pageIndex = pageIndex <= 0 ? 1 : pageIndex;
@@ -70,6 +92,9 @@ public sealed class GetAllPostsQueryHandler(IMongoDbContext context, INormalizeS
         var documents = await context.Posts.Aggregate()
             // Filter
             .Match(filterExpression)
+            .Sort(sortDefinition)
+            .Skip(skip)
+            .Limit(pageSize)
             // Join
             .Lookup(
                 foreignCollectionName: "Category",
@@ -91,30 +116,8 @@ public sealed class GetAllPostsQueryHandler(IMongoDbContext context, INormalizeS
             {
                 PreserveNullAndEmptyArrays = true
             })
-            .AppendStage<BsonDocument>(new BsonDocument("$addFields", new BsonDocument("image_url", "$image.public_url")))
-            .AppendStage<BsonDocument>(new BsonDocument("$addFields", new BsonDocument("category.image_url", "$category.image.public_url")))
-            .AppendStage<BsonDocument>(new BsonDocument("$addFields", new BsonDocument("user._id", "$user.user_id._id")))
-            // Sorting
-            .AppendStage<BsonDocument>(new BsonDocument("$sort", sortDefinition))
-            // Paging
-            .AppendStage<BsonDocument>(new BsonDocument("$skip", skip))
-            .AppendStage<BsonDocument>(new BsonDocument("$limit", pageSize))
             // Select fields
-            .Project(new BsonDocument
-            {
-                { "_id", 1 },
-                { "title", 1 },
-                { "image_url", 1 },
-                { "created_date", 1 },
-                { "view", 1 },
-                { "category._id", 1 },
-                { "category.name", 1 },
-                { "category.image_url", 1 },
-                { "user._id", 1 },
-                { "user.full_name", 1 },
-                { "user.public_url", 1 }
-
-            })
+            .Project(postProjection)
             .As<PostResponse>()
             .ToListAsync(cancellationToken);
         return documents;
