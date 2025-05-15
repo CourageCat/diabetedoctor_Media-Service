@@ -11,8 +11,8 @@ public class UpdateFavouriteCategoryValidator : AbstractValidator<UpdateFavourit
                  && ids.Count >= 3
                  && ids.Count <= 5
                  && ids.Distinct().Count() == ids.Count)
-        .WithMessage("CategoryIds must contain between 3 and 5 unique items.");
+        .WithMessage("Các thể loại phải bao gồm từ 3 đến 5 giá trị không trùng!");
 
-        RuleFor(x => x.UserId).NotNull().NotEmpty();
-    }       
+        RuleFor(x => x.UserId).NotEmpty().WithMessage("Id của người dùng không được để trống!");
+    }
 }

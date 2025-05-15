@@ -9,14 +9,14 @@ namespace MediaService.Contract.Services.Post.Validators
 
         public CreatePostValidator()
         {
-            RuleFor(x => x.Title).NotNull().NotEmpty();
-            RuleFor(x => x.Content).NotNull().NotEmpty();
-            RuleFor(x => x.ContentHtml).NotNull().NotEmpty();
+            RuleFor(x => x.Title).NotEmpty().WithMessage("Tiêu đề không được để trống!");
+            RuleFor(x => x.Content).NotEmpty().WithMessage("Mô tả không được để trống!");
+            RuleFor(x => x.ContentHtml).NotEmpty().WithMessage("Mô tả dạng html không được để trống!");
             RuleFor(x => x.Image)
-            .NotNull().WithMessage("Main Image is required.")
-            .Must(BeAValidImage).WithMessage("Main Image must be in image format (JPG, JPEG, PNG, GIF, BMP).");
-            RuleFor(x => x.CategoryId).NotNull().NotEmpty();
-            RuleFor(x => x.UserId).NotNull().NotEmpty();
+            .NotNull().WithMessage("Hình ảnh không được để trống!")
+            .Must(BeAValidImage).WithMessage("Hình ảnh phải tuân theo các format (JPG, JPEG, PNG, GIF, BMP)!");
+            RuleFor(x => x.CategoryId).NotEmpty().WithMessage("Id của thể loại không được để trống!");
+            RuleFor(x => x.UserId).NotEmpty().WithMessage("Id của người dùng không được để trống!");
         }
         private bool BeAValidImage(IFormFile file)
         {

@@ -7,8 +7,8 @@ namespace MediaService.Contract.Services.BookMark.Validators
     {      
         public UpdateBookMarkValidator()
         {
-            RuleFor(x => x.PostId).NotNull().NotEmpty();
-            RuleFor(x => x.UserId).NotNull().NotEmpty();
-        }       
+            RuleFor(x => x.PostId).NotEmpty().WithMessage("Id của bài viết không được để trống!");
+            RuleFor(x => x.UserId).NotEmpty().WithMessage("Id của người dùng không được để trống!");
+        }
     }
 }

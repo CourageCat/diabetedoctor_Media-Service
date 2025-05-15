@@ -9,11 +9,11 @@ namespace MediaService.Contract.Services.Category.Validators
 
         public CreateCategoryValidator()
         {
-            RuleFor(x => x.Name).NotNull().NotEmpty();
-            RuleFor(x => x.Description).NotNull().NotEmpty();
+            RuleFor(x => x.Name).NotEmpty().WithMessage("Tên của thể loại không được để trống!");
+            RuleFor(x => x.Description).NotEmpty().WithMessage("Mô tả của thể loại không được để trống!");
             RuleFor(x => x.Image)
-            .NotNull().WithMessage("Main Image is required.")
-            .Must(BeAValidImage).WithMessage("Main Image must be in image format (JPG, JPEG, PNG, GIF, BMP).");
+            .NotNull().WithMessage("Thiếu hình ảnh!")
+            .Must(BeAValidImage).WithMessage("Hình ảnh phải tuân theo các format (JPG, JPEG, PNG, GIF, BMP)!");
         }
         private bool BeAValidImage(IFormFile file)
         {

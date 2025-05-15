@@ -8,17 +8,21 @@ public class UpdateCategoryValidator : AbstractValidator<UpdateCategoryCommand>
 
     public UpdateCategoryValidator()
     {
-        RuleFor(x => x.Id).NotNull().NotEmpty();
+        RuleFor(x => x.Id).NotEmpty().WithMessage("Id của thể loại không được để trống!");
 
         // Only validate format if Image is not null
         RuleFor(x => x.Image)
             .Must(BeAValidImage)
-            .WithMessage("Main Image must be in image format (JPG, JPEG, PNG, GIF, BMP).")
+            .WithMessage("Hình ảnh phải tuân theo các format (JPG, JPEG, PNG, GIF, BMP)!")
             .When(x => x.Image != null);
     }
 
-    private bool BeAValidImage(IFormFile file)
+    private bool BeAValidImage(IFormFile? file)
     {
+        if (file == null)
+        {
+            return true;
+        }
         var extension = System.IO.Path.GetExtension(file.FileName).ToLower();
         return _allowedImageExtensions.Contains(extension);
     }

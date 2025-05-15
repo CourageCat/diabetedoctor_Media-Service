@@ -10,11 +10,10 @@ namespace MediaService.Contract.Services.Media.Validators
         public UploadImagesValidator()
         {
             RuleFor(x => x.Images)
-                        .NotNull().WithMessage("Image list is required.")
-                        .NotEmpty().WithMessage("Please upload at least one image.");
+                        .NotEmpty().WithMessage("Danh sách hình ảnh không được để trống!");
 
             RuleForEach(x => x.Images)
-                .Must(BeAValidImage).WithMessage("Each image must be in JPG, JPEG, PNG, GIF, or BMP format.");
+                .Must(BeAValidImage).WithMessage("Mỗi hình ảnh phải tuân theo các format (JPG, JPEG, PNG, GIF, BMP)!");
         }
 
         private bool BeAValidImage(IFormFile file)

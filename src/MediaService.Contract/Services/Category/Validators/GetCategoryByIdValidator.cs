@@ -6,6 +6,6 @@ public class GetCategoryByIdValidator : AbstractValidator<GetCategoryByIdQuery>
 {
     public GetCategoryByIdValidator()
     {
-        RuleFor(x => x.Id).NotNull().NotEmpty();
+        RuleFor(x => x.Id).NotEmpty().WithMessage("Id của thể loại không được để trống!");
     }
 }

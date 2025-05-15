@@ -8,18 +8,18 @@ public enum CategoryMessage
     [Message("Tạo thể loại thành công.", "category02")]
     CreateCategorySuccessfully,
 
-    [Message("Tất cả thể loại: ", "category03")]
+    [Message("Tất cả thể loại:", "category03")]
     GetAllCategoriesSuccessfully,
 
-    [Message("Không tìm thấy thể loại! ", "category03")]
+    [Message("Không tìm thấy thể loại!", "category03")]
     CategoryNotFoundException,
 
-    [Message("Chi tiết của thể loại: ", "category04")]
+    [Message("Chi tiết của thể loại:", "category04")]
     GetCategoryByIdSuccessfully,
 
-    [Message("Xóa thể loại thành công. ", "category05")]
+    [Message("Xóa thể loại thành công.", "category05")]
     DeleteCategorySuccessfully,
 
-    [Message("Cập nhật thể loại thành công. ", "category06")]
+    [Message("Cập nhật thể loại thành công.", "category06")]
     UpdateCategorySuccessfully,
 }

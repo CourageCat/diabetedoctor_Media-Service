@@ -5,6 +5,6 @@ public class RemoveAllPostsFromBookMarkValidator : AbstractValidator<RemoveAllPo
 {
     public RemoveAllPostsFromBookMarkValidator()
     {
-        RuleFor(x => x.UserId).NotNull().NotEmpty();
+        RuleFor(x => x.UserId).NotEmpty().WithMessage("Id của người dùng không được để trống!");
     }
 }

@@ -2,6 +2,6 @@
 
 public enum MediaMessage
 {
-    [Message("Upload hình ảnh thành công", "media01")]
+    [Message("Upload hình ảnh thành công.", "media01")]
     UploadImagesSuccessfully,
 }
