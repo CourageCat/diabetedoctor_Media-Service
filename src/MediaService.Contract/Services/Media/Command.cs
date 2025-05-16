@@ -2,8 +2,8 @@
 
 //public record UploadImagesCommand(List<IFormFile> Images) : ICommand<Success<IEnumerable<MediaResponse>>>;
 
-public class UploadImagesCommand : ICommand<Success<IEnumerable<MediaResponse>>>
+public class UploadImagesCommand : ICommand<Success<MediaResponse>>
 {
-    public List<IFormFile> Images { get; set; }
+    public IFormFile Image { get; set; }
 }
 
