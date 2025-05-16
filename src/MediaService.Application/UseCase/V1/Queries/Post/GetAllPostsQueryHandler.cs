@@ -1,11 +1,12 @@
-﻿using MediaService.Contract.Infrastructure.Services;
+﻿using MediaService.Contract.DTOs.PostDTOs;
+using MediaService.Contract.Infrastructure.Services;
 using MediaService.Contract.Services.Post;
 using MediaService.Persistence;
 using MongoDB.Bson;
 using MongoDB.Driver;
 using static MediaService.Contract.Services.Post.Filter;
 namespace MediaService.Application.UseCase.V1.Queries.Post;
-public sealed class GetAllPostsQueryHandler(IMongoDbContext context, INormalizeService normalizeService) : IQueryHandler<GetAllPostsQuery, Success<PagedResult<PostResponse>>>
+public sealed class GetAllPostsQueryHandler(IMongoDbContext context, INormalizeService normalizeService, ISearchEngineService<PostSearchDTO> searchEngineService) : IQueryHandler<GetAllPostsQuery, Success<PagedResult<PostResponse>>>
 {
     public async Task<Result<Success<PagedResult<PostResponse>>>> Handle(GetAllPostsQuery request, CancellationToken cancellationToken)
     {
@@ -23,6 +24,8 @@ public sealed class GetAllPostsQueryHandler(IMongoDbContext context, INormalizeS
         var totalPages = Math.Ceiling(totalCount / (double)request.PageSize);
 
         var postsFound = await GetPostsAsync(filterExpression, filter.UserBookMarkedId, request.SortType, request.IsSortASC, request.PageIndex, request.PageSize, cancellationToken);
+
+        var postsFromSearchEngine = await searchEngineService.GetAll();
 
         var result = new PagedResult<PostResponse>(postsFound.ToList(), request.PageIndex, request.PageSize, totalCount, totalPages);
         return Result.Success(new Success<PagedResult<PostResponse>>(

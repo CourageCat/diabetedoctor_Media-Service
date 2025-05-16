@@ -1,5 +1,7 @@
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
+using Nest;
+using System.Text.Json.Serialization;
 
 namespace MediaService.Domain.Abstractions.Entities;
 

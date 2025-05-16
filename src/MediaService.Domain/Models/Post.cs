@@ -1,5 +1,4 @@
 ﻿using MediaService.Domain.Abstractions.Entities;
-using MediaService.Domain.ValueObjects;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
 

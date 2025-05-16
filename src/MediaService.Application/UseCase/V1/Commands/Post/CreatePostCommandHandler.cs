@@ -1,4 +1,5 @@
-﻿using MediaService.Contract.Infrastructure.Services;
+﻿using MediaService.Contract.DTOs.PostDTOs;
+using MediaService.Contract.Infrastructure.Services;
 using MediaService.Contract.Services.Post;
 using MediaService.Domain.Abstractions;
 using MediaService.Domain.Abstractions.Repositories;
@@ -16,15 +17,17 @@ public sealed class CreatePostCommandHandler : ICommandHandler<CreatePostCommand
     private readonly IMediaService _mediaService;
     private readonly IPublisher _publisher;
     private readonly INormalizeService _normalizeService;
+    private readonly ISearchEngineService<PostSearchDTO> _searchEngineService;
     private readonly IUnitOfWork _unitOfWork;
 
-    public CreatePostCommandHandler(IPostRepository postRepository, ICategoryRepository categoryRepository, IUserRepository userRepository, IMediaRepository mediaRepository, IMediaService mediaService, IPublisher publisher, INormalizeService normalizeService, IUnitOfWork unitOfWork)
+    public CreatePostCommandHandler(IPostRepository postRepository, ICategoryRepository categoryRepository, IUserRepository userRepository, IMediaRepository mediaRepository, IMediaService mediaService, ISearchEngineService<PostSearchDTO> searchEngineService, IPublisher publisher, INormalizeService normalizeService, IUnitOfWork unitOfWork)
     {
         _postRepository = postRepository;
         _categoryRepository = categoryRepository;
         _userRepository = userRepository;
         _mediaRepository = mediaRepository;
         _mediaService = mediaService;
+        _searchEngineService = searchEngineService;
         _publisher = publisher;
         _normalizeService = normalizeService;
         _unitOfWork = unitOfWork;
@@ -36,19 +39,23 @@ public sealed class CreatePostCommandHandler : ICommandHandler<CreatePostCommand
         var userFound = await _userRepository.FindSingleAsync(x => x.UserId.Id == request.UserId, cancellationToken) ?? throw new UserException.UserNotFoundException();
         var imageUploaded = await _mediaService.UploadImageAsync(request.Image.Name, request.Image);
         var imageConverted = Image.Of(imageUploaded.PublicImageId, imageUploaded.ImageUrl);
-        var postAddedId = ObjectId.GenerateNewId();
-        var postAdded = Domain.Models.Post.Create(postAddedId, request.Title, _normalizeService.GetNormalizeString(request.Title), request.Content, request.ContentHtml, imageConverted, request.References, categoryFound.Id, userFound.Id);
         await _unitOfWork.StartTransactionAsync();
         try
         {
+            var postAddedId = ObjectId.GenerateNewId();
+            var postAdded = Domain.Models.Post.Create(postAddedId, request.Title, _normalizeService.GetNormalizeString(request.Title), request.Content, request.ContentHtml, imageConverted, request.References, categoryFound.Id, userFound.Id);
             await _postRepository.CreateAsync(_unitOfWork.ClientSession, postAdded, cancellationToken);
+            // Add Post to Search Engine
+            await _searchEngineService.CreateIndexIfNotExistsAsync(nameof(Domain.Models.Post));
+            var postSearchAdded = new PostSearchDTO(postAdded.Id.ToString(), postAdded.Title, postAdded.CreatedDate, postAdded.CategoryId.ToString(), postAdded.UserId.ToString());
+            var addedSuccess = await _searchEngineService.AddOrUpdate(postSearchAdded);
             // Update Media Collection
             var mediaAddedId = ObjectId.GenerateNewId();
             var mediaAdded = Domain.Models.Media.Create(mediaAddedId, imageConverted.PublicId, imageConverted.PublicUrl);
             await _mediaRepository.CreateAsync(_unitOfWork.ClientSession, mediaAdded, cancellationToken);
             await _unitOfWork.CommitTransactionAsync();
             // Send Event
-            await PublishPostCreatedEvent(postAdded);
+            //await PublishPostCreatedEvent(postAdded);
             // Return Result
             return Result.Success(new Success(PostMessage.CreatePostSuccessfully.GetMessage().Code, PostMessage.CreatePostSuccessfully.GetMessage().Message));
         }

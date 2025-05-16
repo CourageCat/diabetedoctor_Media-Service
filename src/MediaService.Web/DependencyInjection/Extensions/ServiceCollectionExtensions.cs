@@ -13,7 +13,9 @@ public static class ServiceCollectionExtensions
         services
             .Configure<KafkaSetting>(configuration.GetSection(KafkaSetting.SectionName))
             .Configure<MongoDbSetting>(configuration.GetSection(MongoDbSetting.SectionName))
-            .Configure<CloudinarySetting>(configuration.GetSection(CloudinarySetting.SectionName));
+            .Configure<CloudinarySetting>(configuration.GetSection(CloudinarySetting.SectionName))
+            .Configure<ElasticSearchSetting>(configuration.GetSection(ElasticSearchSetting.SectionName));
+
 
         return services;
     }

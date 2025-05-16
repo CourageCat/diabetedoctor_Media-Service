@@ -1,4 +1,6 @@
-﻿namespace MediaService.Infrastructure.DependencyInjection.Extensions;
+﻿using MediaService.Contract.Infrastructure.Services;
+
+namespace MediaService.Infrastructure.DependencyInjection.Extensions;
 
 public static class ServiceCollectionExtensions
 {
@@ -14,7 +16,8 @@ public static class ServiceCollectionExtensions
         builder.Services
           .AddSingleton<ICurrentTimeService, CurrentTimeService>()
           .AddSingleton<INormalizeService, NormalizeService>()
-          .AddSingleton<IMediaService, MediaService.Infrastructure.Services.MediaService>()
+          .AddSingleton<IMediaService, Services.MediaService>()
+          .AddSingleton(typeof(ISearchEngineService<>), typeof(SearchEngineService<>))
           .AddScoped<IUserContext, UserContext>();
     }
 }

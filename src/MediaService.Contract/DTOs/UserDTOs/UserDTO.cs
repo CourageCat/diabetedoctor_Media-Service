@@ -1,6 +1,8 @@
 ﻿using MediaService.Contract.DTOs.MediaDTOs;
 using MongoDB.Bson.Serialization.Attributes;
 using MongoDB.Bson;
+using Nest;
+using System.Text.Json.Serialization;
 
 namespace MediaService.Contract.DTOs.UserDTOs;
 
@@ -15,10 +17,16 @@ public record UserDTO
     }
 
     [BsonElement("_id")]
+    [Keyword(Name = "id")]
+    [JsonInclude]
     public string Id { get; init; }
     [BsonElement("full_name")]
+    [Keyword(Name = "full_name")]
+    [JsonInclude]
     public string FullName { get; init; }
     [BsonElement("public_url")]
+    [Keyword(Name = "public_url")]
+    [JsonInclude]
     public string ImageUrl { get; init; }
 }
 

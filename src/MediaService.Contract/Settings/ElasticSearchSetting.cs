@@ -1,0 +1,10 @@
+﻿namespace MediaService.Contract.Settings;
+
+public class ElasticSearchSetting
+{
+    public const string SectionName = "ElasticSearchSetting";
+    public string Url { get; set; }
+    public string DefaultIndex { get; set; }
+    public string Username { get; set; }
+    public string Password { get; set; }
+}

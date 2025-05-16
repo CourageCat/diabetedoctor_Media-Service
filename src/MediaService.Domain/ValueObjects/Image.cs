@@ -1,4 +1,6 @@
 using MongoDB.Bson.Serialization.Attributes;
+using Nest;
+using System.Text.Json.Serialization;
 
 namespace MediaService.Domain.ValueObjects;
 
@@ -9,7 +11,6 @@ public record Image
         PublicId = publicId;
         PublicUrl = publicUrl;
     }
-
     [BsonElement("public_id")]
     public string PublicId { get; }
     [BsonElement("public_url")]
