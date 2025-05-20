@@ -1,4 +1,5 @@
-﻿using MediaService.Contract.EventBus.Abstractions;
+﻿using MediaService.Contract.Common.Constant.Event;
+using MediaService.Contract.EventBus.Abstractions;
 using MediaService.Contract.EventBus.Events;
 using MediaService.Contract.Services.Post;
 
@@ -20,7 +21,11 @@ public class WhenUserCreatedEventHandler : IDomainEventHandler<PostCreatedEvent>
             PostId = postCreatedEvent.Id,
             Title = postCreatedEvent.Title,
             Thumbnail = postCreatedEvent.ImageUrl,
+            CreatedDate = postCreatedEvent.CreatedDate,
+            View = postCreatedEvent.View,
+            CategoryId = postCreatedEvent.CategoryId,
+            UserId = postCreatedEvent.UserId,
         };
-        await _eventPublisher.PublishAsync("post_topic", postCreatedIntegrationEvent);
+        await _eventPublisher.PublishAsync(MediaConstant.POST_TOPIC, postCreatedIntegrationEvent);
     }
 }

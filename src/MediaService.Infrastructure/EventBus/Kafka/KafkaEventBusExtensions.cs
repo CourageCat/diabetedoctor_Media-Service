@@ -1,4 +1,5 @@
-﻿using MediaService.Contract.Settings;
+﻿using Elastic.Clients.Elasticsearch.Core.Bulk;
+using MediaService.Contract.Settings;
 using MediaService.Infrastructure.EventBus.Kafka.EventSubscribers;
 
 namespace MediaService.Infrastructure.EventBus.Kafka;
@@ -55,6 +56,7 @@ public static class KafkaEventBusExtensions
     public static void AddKafkaConsumer(this IHostApplicationBuilder builder)
     {
         builder.Services.AddHostedService<UserCreatedSubscriber>();
+        builder.Services.AddHostedService<PostCreatedSubscriber>();
     }
 
     private class EventEnvelopeSerializer : ISerializer<EventEnvelope>

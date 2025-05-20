@@ -25,7 +25,7 @@ public sealed class GetAllPostsQueryHandler(IMongoDbContext context, INormalizeS
 
         var postsFound = await GetPostsAsync(filterExpression, filter.UserBookMarkedId, request.SortType, request.IsSortASC, request.PageIndex, request.PageSize, cancellationToken);
 
-        var postsFromSearchEngine = await searchEngineService.GetAll();
+        var postsFromSearchEngine = await searchEngineService.GetAll(request.PageIndex, request.PageSize, request.SortType, request.IsSortASC, cancellationToken);
 
         var result = new PagedResult<PostResponse>(postsFound.ToList(), request.PageIndex, request.PageSize, totalCount, totalPages);
         return Result.Success(new Success<PagedResult<PostResponse>>(

@@ -45,17 +45,13 @@ public sealed class CreatePostCommandHandler : ICommandHandler<CreatePostCommand
             var postAddedId = ObjectId.GenerateNewId();
             var postAdded = Domain.Models.Post.Create(postAddedId, request.Title, _normalizeService.GetNormalizeString(request.Title), request.Content, request.ContentHtml, imageConverted, request.References, categoryFound.Id, userFound.Id);
             await _postRepository.CreateAsync(_unitOfWork.ClientSession, postAdded, cancellationToken);
-            // Add Post to Search Engine
-            await _searchEngineService.CreateIndexIfNotExistsAsync(nameof(Domain.Models.Post));
-            var postSearchAdded = new PostSearchDTO(postAdded.Id.ToString(), postAdded.Title, postAdded.CreatedDate, postAdded.CategoryId.ToString(), postAdded.UserId.ToString());
-            var addedSuccess = await _searchEngineService.AddOrUpdate(postSearchAdded);
             // Update Media Collection
             var mediaAddedId = ObjectId.GenerateNewId();
             var mediaAdded = Domain.Models.Media.Create(mediaAddedId, imageConverted.PublicId, imageConverted.PublicUrl);
             await _mediaRepository.CreateAsync(_unitOfWork.ClientSession, mediaAdded, cancellationToken);
             await _unitOfWork.CommitTransactionAsync();
             // Send Event
-            //await PublishPostCreatedEvent(postAdded);
+            await PublishPostCreatedEvent(postAdded, request.UserId);
             // Return Result
             return Result.Success(new Success(PostMessage.CreatePostSuccessfully.GetMessage().Code, PostMessage.CreatePostSuccessfully.GetMessage().Message));
         }
@@ -66,10 +62,10 @@ public sealed class CreatePostCommandHandler : ICommandHandler<CreatePostCommand
         }
     }
 
-    private async Task PublishPostCreatedEvent(Domain.Models.Post postModel)
+    private async Task PublishPostCreatedEvent(Domain.Models.Post postModel, string userId)
     {
         // Send Event
-        var postCreatedEvent = new PostCreatedEvent(postModel.Id.ToString(), postModel.Title, postModel.Image.PublicUrl);
+        var postCreatedEvent = new PostCreatedEvent(postModel.Id.ToString(), postModel.Title, postModel.Image.PublicUrl, postModel.CreatedDate, postModel.View, postModel.CategoryId.ToString(), userId);
         await _publisher.Publish(postCreatedEvent);
     }
 }
