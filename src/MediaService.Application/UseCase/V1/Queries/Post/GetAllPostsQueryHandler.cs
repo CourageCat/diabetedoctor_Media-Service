@@ -1,16 +1,18 @@
 ﻿using MediaService.Contract.Infrastructure.Services;
 using MediaService.Contract.Services.Post;
 using MediaService.Persistence;
+using MediatR;
 using MongoDB.Bson;
 using MongoDB.Driver;
+using System.Text;
 using static MediaService.Contract.Services.Post.Filter;
 namespace MediaService.Application.UseCase.V1.Queries.Post;
-public sealed class GetAllPostsQueryHandler(IMongoDbContext context, INormalizeService normalizeService) : IQueryHandler<GetAllPostsQuery, Success<PagedResult<PostResponse>>>
+public sealed class GetAllPostsQueryHandler(IMongoDbContext context, INormalizeService normalizeService) : IQueryHandler<GetAllPostsQuery, Success<PagedList<PostResponse>>>
 {
-    public async Task<Result<Success<PagedResult<PostResponse>>>> Handle(GetAllPostsQuery request, CancellationToken cancellationToken)
+    public async Task<Result<Success<PagedList<PostResponse>>>> Handle(GetAllPostsQuery request, CancellationToken cancellationToken)
     {
         var filter = request.FilterParams;
-        var filterExpression = GetExpressionFilter(filter);
+        var filterExpression = GetExpressionFilter(filter, null);
         var totalCount = (await context.Posts.Aggregate()
             .Match(filterExpression)
             .AppendStage<BsonDocument>(new BsonDocument("$count", "total"))
@@ -18,23 +20,31 @@ public sealed class GetAllPostsQueryHandler(IMongoDbContext context, INormalizeS
         if (totalCount == 0)
         {
             // Return empty List<PostResponse>
-            return Result.Success(new Success<PagedResult<PostResponse>>(PostMessage.GetAllPostsSuccessfully.GetMessage().Code, PostMessage.GetAllPostsSuccessfully.GetMessage().Message, new PagedResult<PostResponse>(new List<PostResponse>(), request.PageIndex, request.PageSize, 0, 0)));
+            return Result.Success(new Success<PagedList<PostResponse>>(PostMessage.GetAllPostsSuccessfully.GetMessage().Code, PostMessage.GetAllPostsSuccessfully.GetMessage().Message, PagedList<PostResponse>.Create(new List<PostResponse>(), 0, request.PageSize, "", false)));
         }
+        filterExpression = GetExpressionFilter(filter, request.Cursor);
         var totalPages = Math.Ceiling(totalCount / (double)request.PageSize);
 
-        var postsFound = await GetPostsAsync(filterExpression, filter.UserBookMarkedId, request.SortType, request.IsSortASC, request.PageIndex, request.PageSize, cancellationToken);
-
-        var result = new PagedResult<PostResponse>(postsFound.ToList(), request.PageIndex, request.PageSize, totalCount, totalPages);
-        return Result.Success(new Success<PagedResult<PostResponse>>(
+        var postsFound = await GetPostsAsync(filterExpression, filter.UserBookMarkedId, request.SortType, request.IsSortASC, request.Cursor, request.PageSize, cancellationToken);
+        var hasNext = postsFound.Count > request.PageSize;
+        if (hasNext)
+        {
+            postsFound.RemoveRange(request.PageSize, postsFound.Count - request.PageSize);
+        }
+        var result = PagedList<PostResponse>.Create(postsFound.ToList(), totalCount, request.PageSize, hasNext ? postsFound[^1].Id : "", hasNext);
+        return Result.Success(new Success<PagedList<PostResponse>>(
             PostMessage.GetAllPostsSuccessfully.GetMessage().Code,
             PostMessage.GetAllPostsSuccessfully.GetMessage().Message, result));
     }
 
-    private FilterDefinition<Domain.Models.Post> GetExpressionFilter(PostFilter filter)
+    private FilterDefinition<Domain.Models.Post> GetExpressionFilter(PostFilter filter, string? cursor)
     {
         var builder = Builders<Domain.Models.Post>.Filter;
         var filters = new List<FilterDefinition<Domain.Models.Post>>();
-
+        if (!string.IsNullOrWhiteSpace(cursor))
+        {
+            filters.Add(builder.Lt(notification => notification.Id, ObjectId.Parse(cursor)));
+        }
         // Title filter
         if (!string.IsNullOrEmpty(filter.Title))
         {
@@ -55,7 +65,7 @@ public sealed class GetAllPostsQueryHandler(IMongoDbContext context, INormalizeS
     }
 
 
-    private async Task<IEnumerable<PostResponse>> GetPostsAsync(FilterDefinition<Domain.Models.Post> filterExpression, string? userBookMarkedId, string sortType, bool isASC, int pageIndex, int pageSize, CancellationToken cancellationToken)
+    private async Task<List<PostResponse>> GetPostsAsync(FilterDefinition<Domain.Models.Post> filterExpression, string? userBookMarkedId, string sortType, bool isASC, string? Cursor, int pageSize, CancellationToken cancellationToken)
     {
         var postProjection = new BsonDocument()
         {
@@ -86,17 +96,11 @@ public sealed class GetAllPostsQueryHandler(IMongoDbContext context, INormalizeS
         // Sorting stage
         var sortDefinition = isASC ? Builders<Domain.Models.Post>.Sort.Ascending(post => post.CreatedDate) : Builders<Domain.Models.Post>.Sort.Descending(post => post.CreatedDate);
 
-        // Paging values
-        pageIndex = pageIndex <= 0 ? 1 : pageIndex;
-        pageSize = pageSize <= 0 ? 10 : pageSize;
-        var skip = (pageIndex - 1) * pageSize;
-
         var documents = await context.Posts.Aggregate()
             // Filter
             .Match(filterExpression)
             .Sort(sortDefinition)
-            .Skip(skip)
-            .Limit(pageSize)
+            .Limit(pageSize + 1)
             // Join
             .Lookup(
                 foreignCollectionName: "Category",

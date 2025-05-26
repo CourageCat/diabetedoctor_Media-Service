@@ -1,4 +1,5 @@
-﻿using MediaService.Contract.Common.Constant.SeedData;
+﻿using MediaService.Contract.Common;
+using MediaService.Contract.Common.Constant.SeedData;
 using MediaService.Contract.DTOs.PostDTOs;
 using MediaService.Contract.Enumarations.Post;
 using MediaService.Contract.Infrastructure.Services;
@@ -39,15 +40,11 @@ public static class PostEndpoint
         return Results.Ok(result);
     }
     private static async Task<IResult> HandleGetAllPostsAsync(ISender sender, IUserContext userContext, [AsParameters] GetAllPostsRequestDTO request,
-    [FromQuery] int PageIndex = 1,
-    [FromQuery] int PageSize = 10,
-    [FromQuery] string SortType = "CreatedDate",
-    [FromQuery] bool IsSortASC = false,
-    [FromQuery] string[] SelectedColumns = null)
+    [AsParameters] QueryFilter filter)
     {
         var userBookMarkedId = userContext.UserId;
         var filterParams = new PostFilter(request.Title, request.Content, request.CategoryId, request.UserCreatedId , userBookMarkedId);
-        var result = await sender.Send(new GetAllPostsQuery(PageIndex, PageSize, filterParams, SortType, IsSortASC, SelectedColumns));
+        var result = await sender.Send(new GetAllPostsQuery(filter.Cursor, filter.PageSize ?? 10, filterParams, filter.SortType ?? "createdDate", filter.IsSortASC ?? false));
         if (result.IsFailure)
             return HandlerFailure(result);
 
