@@ -94,7 +94,7 @@ public sealed class GetAllPostsQueryHandler(IMongoDbContext context, INormalizeS
             { "word_count", 1 }
         };
         // Sorting stage
-        var sortDefinition = isASC ? Builders<Domain.Models.Post>.Sort.Ascending(post => post.CreatedDate) : Builders<Domain.Models.Post>.Sort.Descending(post => post.CreatedDate);
+        var sortDefinition = isASC ? Builders<Domain.Models.Post>.Sort.Ascending(post => post.Id) : Builders<Domain.Models.Post>.Sort.Descending(post => post.Id);
 
         var documents = await context.Posts.Aggregate()
             // Filter
