@@ -2,69 +2,50 @@
 using MediaService.Contract.Infrastructure.Services;
 using MediaService.Contract.Services.Post;
 using MediaService.Persistence;
+using MediatR;
 using MongoDB.Bson;
 using MongoDB.Driver;
-using System.Data.Entity.Core.Common.CommandTrees;
 using System.Text;
 using static MediaService.Contract.Services.Post.Filter;
 namespace MediaService.Application.UseCase.V1.Queries.Post;
-public sealed class GetAllPostsQueryHandler(IMongoDbContext context, ISearchEngineService<PostSearchDTO> searchEngineService) : IQueryHandler<GetAllPostsQuery, Success<PagedList<PostResponse>>>
+public sealed class GetAllPostsQueryHandler(IMongoDbContext context, INormalizeService normalizeService) : IQueryHandler<GetAllPostsQuery, Success<PagedList<PostResponse>>>
 {
     public async Task<Result<Success<PagedList<PostResponse>>>> Handle(GetAllPostsQuery request, CancellationToken cancellationToken)
     {
-        var totalCount = await searchEngineService.Count(GetShouldConditions(request.FilterParams), GetMustConditions(request.FilterParams), cancellationToken);
+        var filter = request.FilterParams;
+        var filterExpression = GetExpressionFilter(filter, null);
+        var totalCount = (await context.Posts.Aggregate()
+            .Match(filterExpression)
+            .AppendStage<BsonDocument>(new BsonDocument("$count", "total"))
+            .FirstOrDefaultAsync(cancellationToken))?["total"].AsInt32 ?? 0;
         if (totalCount == 0)
         {
             // Return empty List<PostResponse>
             return Result.Success(new Success<PagedList<PostResponse>>(PostMessage.GetAllPostsSuccessfully.GetMessage().Code, PostMessage.GetAllPostsSuccessfully.GetMessage().Message, PagedList<PostResponse>.Create(new List<PostResponse>(), 0, request.PageSize, "", false)));
         }
+        filterExpression = GetExpressionFilter(filter, request.Cursor);
         var totalPages = Math.Ceiling(totalCount / (double)request.PageSize);
 
-        var postsFromSearchEngine = await searchEngineService.Search(request.Cursor, request.PageSize, request.SortType, GetSortType(request.SortType), request.IsSortASC, GetShouldConditions(request.FilterParams), GetMustConditions(request.FilterParams), cancellationToken);
-        var hasNext = postsFromSearchEngine.Count > request.PageSize;
-        var nextCursor = "";
+        var postsFound = await GetPostsAsync(filterExpression, filter.UserBookMarkedId, request.SortType, request.IsSortASC, request.Cursor, request.PageSize, cancellationToken);
+        var hasNext = postsFound.Count > request.PageSize;
         if (hasNext)
         {
-            postsFromSearchEngine.RemoveRange(request.PageSize, postsFromSearchEngine.Count - request.PageSize);
-            var lastPost = postsFromSearchEngine.ToList()[^1];
-            nextCursor = Convert.ToBase64String(Encoding.UTF8.GetBytes($"{GetFirstCursorValue(lastPost, request.SortType)}|{lastPost.Id}"));
+            postsFound.RemoveRange(request.PageSize, postsFound.Count - request.PageSize);
         }
-        var listIdsSearch = postsFromSearchEngine.Select(x => ObjectId.Parse(x.Id)).ToList();
-        var postsFound = await GetPostsAsync(listIdsSearch, request.SortType, request.IsSortASC, request.FilterParams.UserBookMarkedId, cancellationToken);
-        var result = PagedList<PostResponse>.Create(postsFound.ToList(), (int)totalCount, request.PageSize, nextCursor, hasNext);
+        var result = PagedList<PostResponse>.Create(postsFound.ToList(), totalCount, request.PageSize, hasNext ? postsFound[^1].Id : "", hasNext);
         return Result.Success(new Success<PagedList<PostResponse>>(
             PostMessage.GetAllPostsSuccessfully.GetMessage().Code,
             PostMessage.GetAllPostsSuccessfully.GetMessage().Message, result));
     }
 
-    private string GetFirstCursorValue(PostSearchDTO post, string sortType)
+    private FilterDefinition<Domain.Models.Post> GetExpressionFilter(PostFilter filter, string? cursor)
     {
-        var result = sortType switch
+        var builder = Builders<Domain.Models.Post>.Filter;
+        var filters = new List<FilterDefinition<Domain.Models.Post>>();
+        if (!string.IsNullOrWhiteSpace(cursor))
         {
-            "id" => post.Id,
-            "title" => post.Title,
-            "createdDate" => post.CreatedDate,
-            "view" => post.View.ToString(),
-            _ => post.Id,
-        };
-        return result;
-    }
-
-    private Type GetSortType(string sortType)
-    {
-        var type = sortType switch
-        {
-            "title" => typeof(string),
-            "content" => typeof(string),
-            _ => typeof(object)
-        };
-        return type;
-    }
-
-    private Dictionary<string, string> GetShouldConditions(PostFilter filter)
-    {
-        var conditions = new Dictionary<string, string>();
-
+            filters.Add(builder.Lt(notification => notification.Id, ObjectId.Parse(cursor)));
+        }
         // Title filter
         if (!string.IsNullOrEmpty(filter.Title))
         {
@@ -95,7 +76,7 @@ public sealed class GetAllPostsQueryHandler(IMongoDbContext context, ISearchEngi
     }
 
 
-    private async Task<IEnumerable<PostResponse>> GetPostsAsync(List<ObjectId> ids, string sortType, bool isSortAsc, string? userBookMarkedId, CancellationToken cancellationToken)
+    private async Task<List<PostResponse>> GetPostsAsync(FilterDefinition<Domain.Models.Post> filterExpression, string? userBookMarkedId, string sortType, bool isASC, string? Cursor, int pageSize, CancellationToken cancellationToken)
     {
         var postProjection = new BsonDocument()
         {
@@ -124,11 +105,14 @@ public sealed class GetAllPostsQueryHandler(IMongoDbContext context, ISearchEngi
             { "word_count", 1 }
         };
         // Sorting stage
-        var sortDefinition = isSortAsc ? Builders<Domain.Models.Post>.Sort.Ascending(new StringFieldDefinition<Domain.Models.Post>(sortType)).Ascending(post => post.Id) : Builders<Domain.Models.Post>.Sort.Descending(new StringFieldDefinition<Domain.Models.Post>(sortType)).Descending(post => post.Id);
+        var sortDefinition = isASC ? Builders<Domain.Models.Post>.Sort.Ascending(post => post.Id) : Builders<Domain.Models.Post>.Sort.Descending(post => post.Id);
+
         var documents = await context.Posts.Aggregate()
             // Filter
             .Match(p => ids.Contains(p.Id))
             .Sort(sortDefinition)
+            .Skip(skip)
+            .Limit(pageSize)
             // Join
             .Lookup(
                 foreignCollectionName: "Category",
