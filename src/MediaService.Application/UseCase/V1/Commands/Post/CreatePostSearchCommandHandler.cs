@@ -19,8 +19,10 @@ public sealed class CreatePostSearchCommandHandler : ICommandHandler<CreatePostS
 
     public async Task<Result> Handle(CreatePostSearchCommand request, CancellationToken cancellationToken)
     {
-        var postSearchAdded = new PostSearchDTO(request.Id, request.Title, request.CreatedDate, request.View, request.CategoryId, request.UserId);
-        await _searchEngineService.CreateIndexIfNotExistsAsync(nameof(PostSearchDTO), cancellationToken);
+        var createdDate = request.CreatedDate.HasValue ? request.CreatedDate.Value.ToString("o") : "";
+        var postSearchAdded = new PostSearchDTO(request.Id, request.Title, createdDate, request.View, request.CategoryId, request.UserId);
+        await _searchEngineService.CreateVietnameseSettingIfNotExistsAsync(cancellationToken);
+        //await _searchEngineService.CreateIndexIfNotExistsAsync(nameof(PostSearchDTO), cancellationToken);
         await _searchEngineService.AddOrUpdate(postSearchAdded, cancellationToken);
         return Result.Success(new Success("", ""));
     }

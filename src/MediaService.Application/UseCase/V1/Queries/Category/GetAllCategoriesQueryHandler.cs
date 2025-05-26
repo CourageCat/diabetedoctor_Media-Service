@@ -19,7 +19,7 @@ public sealed class GetAllCategoriesQueryHandler(IMongoDbContext context) : IQue
             { "is_added_to_favourite", "$is_added_to_favourite" }
         };
         var result = await context.Categories.Aggregate()
-            .Sort(Builders<Domain.Models.Category>.Sort.Descending(c => c.CreatedDate))
+            .Sort(Builders<Domain.Models.Category>.Sort.Descending(c => c.Name))
             // Check if User has Add Category To Favourite or not
             .AppendStage<BsonDocument>(new BsonDocument("$lookup", new BsonDocument
             {

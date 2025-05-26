@@ -8,7 +8,7 @@ using System.Text.Json.Serialization;
 namespace MediaService.Contract.DTOs.PostDTOs;
 public record PostSearchDTO
 {
-    public PostSearchDTO(string id, string title, DateTime? createdDate, int view, string categoryId, string userId)
+    public PostSearchDTO(string id, string title, string? createdDate, int view, string categoryId, string userId)
     {
         Id = id;
         Title = title;
@@ -17,10 +17,15 @@ public record PostSearchDTO
         CategoryId = categoryId;
         UserId = userId;
     }
-    public string Id { get; init; }
-    public string Title { get; init; }
-    public DateTime? CreatedDate { get; init; }
-    public int View { get; init; }
-    public string CategoryId { get; init; }
-    public string UserId { get; init; }
+    public string Id { get; set; }
+    public string Title { get; set; }
+    public string? CreatedDate { get; set; }
+    public int View { get; set; }
+    public string CategoryId { get; set; }
+    public string UserId { get; set; }
+
+    public void UpdateViewPost()
+    {
+        View = View + 1;
+    }
 }

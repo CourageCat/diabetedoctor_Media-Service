@@ -5,11 +5,11 @@ using MediaService.Contract.Services.Post;
 
 namespace MediaService.Application.UseCase.V1.Events;
 
-public class WhenUserCreatedEventHandler : IDomainEventHandler<PostCreatedEvent>
+public class WhenPostCreatedEventHandler : IDomainEventHandler<PostCreatedEvent>
 {
     private readonly IEventPublisher _eventPublisher;
 
-    public WhenUserCreatedEventHandler(IEventPublisher eventPublisher)
+    public WhenPostCreatedEventHandler(IEventPublisher eventPublisher)
     {
         _eventPublisher = eventPublisher;
     }

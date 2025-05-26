@@ -1,13 +1,17 @@
-﻿using MediaService.Contract.Services.Post;
+﻿using MediaService.Contract.DTOs.PostDTOs;
+using MediaService.Contract.Infrastructure.Services;
+using MediaService.Contract.Services.Post;
 using MediaService.Domain.Abstractions;
 using MediaService.Domain.Abstractions.Repositories;
+using MediaService.Domain.Models;
 using MediaService.Domain.ValueObjects;
 using MediaService.Persistence;
+using MediatR;
 using MongoDB.Bson;
 using MongoDB.Driver;
 
 namespace MediaService.Application.UseCase.V1.Queries.Post;
-public sealed class GetPostByIdQueryHandler(IMongoDbContext context, IPostRepository postRepository, IUnitOfWork unitOfWork) 
+public sealed class GetPostByIdQueryHandler(IMongoDbContext context, IPostRepository postRepository, IUnitOfWork unitOfWork, IPublisher _publisher) 
     : IQueryHandler<GetPostByIdQuery, Success<PostResponse>>
 {
     public async Task<Result<Success<PostResponse>>> Handle(GetPostByIdQuery request, CancellationToken cancellationToken)
@@ -128,11 +132,19 @@ public sealed class GetPostByIdQueryHandler(IMongoDbContext context, IPostReposi
         {
             await postRepository.UpdateAsync(unitOfWork.ClientSession, postFound.Id, postFound, cancellationToken);
             await unitOfWork.CommitTransactionAsync();
+            await PublishPostUpdateViewEvent(postFound.Id);
         }
         catch (Exception ex)
         {
             await unitOfWork.AbortTransactionAsync();
             throw;
         }
+    }
+
+    private async Task PublishPostUpdateViewEvent(ObjectId id)
+    {
+        // Send Event
+        var postUpdateViewEvent = new PostUpdateViewEvent(id.ToString());
+        await _publisher.Publish(postUpdateViewEvent);
     }
 }

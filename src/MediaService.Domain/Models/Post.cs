@@ -8,8 +8,6 @@ public class Post : DomainEntity<ObjectId>
 {
     [BsonElement("title")]
     public string Title { get; private set; } = default!;
-    [BsonElement("title_normalize")]
-    public string TitleNormalize { get; private set; } = default!;
     [BsonElement("content")]
     public string Content { get; private set; } = default!;
     [BsonElement("content_html")]
@@ -25,13 +23,12 @@ public class Post : DomainEntity<ObjectId>
     [BsonElement("user_id")]
     public ObjectId UserId { get; private set; }
 
-    public static Post Create(ObjectId id, string title, string titleNormalize, string content, string contentHtml, Image image, List<string>? references, ObjectId categoryId, ObjectId userId)
+    public static Post Create(ObjectId id, string title, string content, string contentHtml, Image image, List<string>? references, ObjectId categoryId, ObjectId userId)
     {
         return new Post
         {
             Id = id,
             Title = title,
-            TitleNormalize = titleNormalize,
             Content = content,
             ContentHtml = contentHtml,
             View = 0,

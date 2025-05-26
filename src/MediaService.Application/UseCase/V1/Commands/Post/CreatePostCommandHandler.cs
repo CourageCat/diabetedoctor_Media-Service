@@ -16,11 +16,10 @@ public sealed class CreatePostCommandHandler : ICommandHandler<CreatePostCommand
     private readonly IMediaRepository _mediaRepository;
     private readonly IMediaService _mediaService;
     private readonly IPublisher _publisher;
-    private readonly INormalizeService _normalizeService;
     private readonly ISearchEngineService<PostSearchDTO> _searchEngineService;
     private readonly IUnitOfWork _unitOfWork;
 
-    public CreatePostCommandHandler(IPostRepository postRepository, ICategoryRepository categoryRepository, IUserRepository userRepository, IMediaRepository mediaRepository, IMediaService mediaService, ISearchEngineService<PostSearchDTO> searchEngineService, IPublisher publisher, INormalizeService normalizeService, IUnitOfWork unitOfWork)
+    public CreatePostCommandHandler(IPostRepository postRepository, ICategoryRepository categoryRepository, IUserRepository userRepository, IMediaRepository mediaRepository, IMediaService mediaService, ISearchEngineService<PostSearchDTO> searchEngineService, IPublisher publisher, IUnitOfWork unitOfWork)
     {
         _postRepository = postRepository;
         _categoryRepository = categoryRepository;
@@ -29,7 +28,6 @@ public sealed class CreatePostCommandHandler : ICommandHandler<CreatePostCommand
         _mediaService = mediaService;
         _searchEngineService = searchEngineService;
         _publisher = publisher;
-        _normalizeService = normalizeService;
         _unitOfWork = unitOfWork;
     }
 
@@ -43,7 +41,8 @@ public sealed class CreatePostCommandHandler : ICommandHandler<CreatePostCommand
         try
         {
             var postAddedId = ObjectId.GenerateNewId();
-            var postAdded = Domain.Models.Post.Create(postAddedId, request.Title, _normalizeService.GetNormalizeString(request.Title), request.Content, request.ContentHtml, imageConverted, request.References, categoryFound.Id, userFound.Id);
+
+            var postAdded = Domain.Models.Post.Create(postAddedId, request.Title, request.Content, request.ContentHtml, imageConverted, request.References, categoryFound.Id, userFound.Id);
             await _postRepository.CreateAsync(_unitOfWork.ClientSession, postAdded, cancellationToken);
             // Update Media Collection
             var mediaAddedId = ObjectId.GenerateNewId();

@@ -4,61 +4,98 @@ using MediaService.Contract.Services.Post;
 using MediaService.Persistence;
 using MongoDB.Bson;
 using MongoDB.Driver;
+using System.Data.Entity.Core.Common.CommandTrees;
+using System.Text;
 using static MediaService.Contract.Services.Post.Filter;
 namespace MediaService.Application.UseCase.V1.Queries.Post;
-public sealed class GetAllPostsQueryHandler(IMongoDbContext context, INormalizeService normalizeService, ISearchEngineService<PostSearchDTO> searchEngineService) : IQueryHandler<GetAllPostsQuery, Success<PagedResult<PostResponse>>>
+public sealed class GetAllPostsQueryHandler(IMongoDbContext context, ISearchEngineService<PostSearchDTO> searchEngineService) : IQueryHandler<GetAllPostsQuery, Success<PagedList<PostResponse>>>
 {
-    public async Task<Result<Success<PagedResult<PostResponse>>>> Handle(GetAllPostsQuery request, CancellationToken cancellationToken)
+    public async Task<Result<Success<PagedList<PostResponse>>>> Handle(GetAllPostsQuery request, CancellationToken cancellationToken)
     {
-        var filter = request.FilterParams;
-        var filterExpression = GetExpressionFilter(filter);
-        var totalCount = (await context.Posts.Aggregate()
-            .Match(filterExpression)
-            .AppendStage<BsonDocument>(new BsonDocument("$count", "total"))
-            .FirstOrDefaultAsync(cancellationToken))?["total"].AsInt32 ?? 0;
+        var totalCount = await searchEngineService.Count(GetShouldConditions(request.FilterParams), GetMustConditions(request.FilterParams), cancellationToken);
         if (totalCount == 0)
         {
             // Return empty List<PostResponse>
-            return Result.Success(new Success<PagedResult<PostResponse>>(PostMessage.GetAllPostsSuccessfully.GetMessage().Code, PostMessage.GetAllPostsSuccessfully.GetMessage().Message, new PagedResult<PostResponse>(new List<PostResponse>(), request.PageIndex, request.PageSize, 0, 0)));
+            return Result.Success(new Success<PagedList<PostResponse>>(PostMessage.GetAllPostsSuccessfully.GetMessage().Code, PostMessage.GetAllPostsSuccessfully.GetMessage().Message, PagedList<PostResponse>.Create(new List<PostResponse>(), 0, request.PageSize, "", false)));
         }
         var totalPages = Math.Ceiling(totalCount / (double)request.PageSize);
 
-        var postsFound = await GetPostsAsync(filterExpression, filter.UserBookMarkedId, request.SortType, request.IsSortASC, request.PageIndex, request.PageSize, cancellationToken);
-
-        var postsFromSearchEngine = await searchEngineService.GetAll(request.PageIndex, request.PageSize, request.SortType, request.IsSortASC, cancellationToken);
-
-        var result = new PagedResult<PostResponse>(postsFound.ToList(), request.PageIndex, request.PageSize, totalCount, totalPages);
-        return Result.Success(new Success<PagedResult<PostResponse>>(
+        var postsFromSearchEngine = await searchEngineService.Search(request.Cursor, request.PageSize, request.SortType, GetSortType(request.SortType), request.IsSortASC, GetShouldConditions(request.FilterParams), GetMustConditions(request.FilterParams), cancellationToken);
+        var hasNext = postsFromSearchEngine.Count > request.PageSize;
+        var nextCursor = "";
+        if (hasNext)
+        {
+            postsFromSearchEngine.RemoveRange(request.PageSize, postsFromSearchEngine.Count - request.PageSize);
+            var lastPost = postsFromSearchEngine.ToList()[^1];
+            nextCursor = Convert.ToBase64String(Encoding.UTF8.GetBytes($"{GetFirstCursorValue(lastPost, request.SortType)}|{lastPost.Id}"));
+        }
+        var listIdsSearch = postsFromSearchEngine.Select(x => ObjectId.Parse(x.Id)).ToList();
+        var postsFound = await GetPostsAsync(listIdsSearch, request.SortType, request.IsSortASC, request.FilterParams.UserBookMarkedId, cancellationToken);
+        var result = PagedList<PostResponse>.Create(postsFound.ToList(), (int)totalCount, request.PageSize, nextCursor, hasNext);
+        return Result.Success(new Success<PagedList<PostResponse>>(
             PostMessage.GetAllPostsSuccessfully.GetMessage().Code,
             PostMessage.GetAllPostsSuccessfully.GetMessage().Message, result));
     }
 
-    private FilterDefinition<Domain.Models.Post> GetExpressionFilter(PostFilter filter)
+    private string GetFirstCursorValue(PostSearchDTO post, string sortType)
     {
-        var builder = Builders<Domain.Models.Post>.Filter;
-        var filters = new List<FilterDefinition<Domain.Models.Post>>();
+        var result = sortType switch
+        {
+            "id" => post.Id,
+            "title" => post.Title,
+            "createdDate" => post.CreatedDate,
+            "view" => post.View.ToString(),
+            _ => post.Id,
+        };
+        return result;
+    }
+
+    private Type GetSortType(string sortType)
+    {
+        var type = sortType switch
+        {
+            "title" => typeof(string),
+            "content" => typeof(string),
+            _ => typeof(object)
+        };
+        return type;
+    }
+
+    private Dictionary<string, string> GetShouldConditions(PostFilter filter)
+    {
+        var conditions = new Dictionary<string, string>();
 
         // Title filter
         if (!string.IsNullOrEmpty(filter.Title))
         {
-            filters.Add(builder.Regex(x => x.TitleNormalize, new BsonRegularExpression(normalizeService.GetNormalizeString(filter.Title), "i")));
+            conditions.Add("title", filter.Title); // Convert to camelCase
         }
         // Content filter
         if (!string.IsNullOrEmpty(filter.Content))
         {
-            filters.Add(builder.Regex(x => x.Content, new BsonRegularExpression(filter.Content, "i")));
+            conditions.Add("content", filter.Content); // Convert to camelCase
         }
+        return conditions;
+    }
 
+    private Dictionary<string, object> GetMustConditions(PostFilter filter)
+    {
+        var conditions = new Dictionary<string, object>();
         // CategoryId filter
         if (!string.IsNullOrEmpty(filter.CategoryId))
         {
-            filters.Add(builder.Eq(x => x.CategoryId, ObjectId.Parse(filter.CategoryId)));
+            conditions.Add("categoryId", filter.CategoryId); // Convert to camelCase
         }
-        return filters.Count != 0 ? builder.Or(filters) : builder.Empty;
+        // UserCreatedId filter
+        if (!string.IsNullOrEmpty(filter.UserCreatedId))
+        {
+            conditions.Add("userId", filter.UserCreatedId); // Convert to camelCase
+        }
+        return conditions;
     }
 
 
-    private async Task<IEnumerable<PostResponse>> GetPostsAsync(FilterDefinition<Domain.Models.Post> filterExpression, string? userBookMarkedId, string sortType, bool isASC, int pageIndex, int pageSize, CancellationToken cancellationToken)
+    private async Task<IEnumerable<PostResponse>> GetPostsAsync(List<ObjectId> ids, string sortType, bool isSortAsc, string? userBookMarkedId, CancellationToken cancellationToken)
     {
         var postProjection = new BsonDocument()
         {
@@ -87,19 +124,11 @@ public sealed class GetAllPostsQueryHandler(IMongoDbContext context, INormalizeS
             { "word_count", 1 }
         };
         // Sorting stage
-        var sortDefinition = isASC ? Builders<Domain.Models.Post>.Sort.Ascending(post => post.CreatedDate) : Builders<Domain.Models.Post>.Sort.Descending(post => post.CreatedDate);
-
-        // Paging values
-        pageIndex = pageIndex <= 0 ? 1 : pageIndex;
-        pageSize = pageSize <= 0 ? 10 : pageSize;
-        var skip = (pageIndex - 1) * pageSize;
-
+        var sortDefinition = isSortAsc ? Builders<Domain.Models.Post>.Sort.Ascending(new StringFieldDefinition<Domain.Models.Post>(sortType)).Ascending(post => post.Id) : Builders<Domain.Models.Post>.Sort.Descending(new StringFieldDefinition<Domain.Models.Post>(sortType)).Descending(post => post.Id);
         var documents = await context.Posts.Aggregate()
             // Filter
-            .Match(filterExpression)
+            .Match(p => ids.Contains(p.Id))
             .Sort(sortDefinition)
-            .Skip(skip)
-            .Limit(pageSize)
             // Join
             .Lookup(
                 foreignCollectionName: "Category",
