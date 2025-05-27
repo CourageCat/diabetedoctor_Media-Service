@@ -22,10 +22,10 @@ public abstract class KafkaSubscriberBase : BackgroundService
             GroupId = groupId,
             AutoOffsetReset = AutoOffsetReset.Earliest,
             EnableAutoCommit = true,
-            //SaslUsername = configuration["Kafka:SaslUsername"],
-            //SaslPassword = configuration["Kafka:SaslPassword"],
-            // SecurityProtocol = SecurityProtocol.SaslSsl,
-            //SaslMechanism = SaslMechanism.Plain,
+            SaslUsername = kafkaSetting.Value.SaslUsername,
+            SaslPassword = kafkaSetting.Value.SaslPassword,
+            SecurityProtocol = SecurityProtocol.SaslPlaintext,
+            SaslMechanism = SaslMechanism.Plain
         };
         _consumer = new ConsumerBuilder<string, EventEnvelope>(consumerConfig)
             .SetValueDeserializer(new EventEnvelopeDeserializer()).Build();

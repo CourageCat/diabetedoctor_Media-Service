@@ -30,12 +30,12 @@ public static class KafkaEventBusExtensions
                 LingerMs = 1000,
                 MessageTimeoutMs = 10000, // Maximum time may use to deliver a message (including retries)
                 RequestTimeoutMs = 10000, // This value is only enforced by the broker and relies on
-                RetryBackoffMs = 1000 // The backoff time in milliseconds before retrying a protocol request
+                RetryBackoffMs = 1000, // The backoff time in milliseconds before retrying a protocol request
                 // Nếu cần SASL:
-                // SaslUsername = kafkaSetting.Value.SaslUsername,
-                // SaslPassword = kafkaSetting.Value.SaslPassword,
-                // SecurityProtocol = SecurityProtocol.SaslPlaintext,
-                // SaslMechanism = SaslMechanism.Plain
+                SaslUsername = kafkaSetting.Value.SaslUsername,
+                SaslPassword = kafkaSetting.Value.SaslPassword,
+                SecurityProtocol = SecurityProtocol.SaslPlaintext,
+                SaslMechanism = SaslMechanism.Plain
             };
 
             return new ProducerBuilder<string, EventEnvelope>(producerConfig)
