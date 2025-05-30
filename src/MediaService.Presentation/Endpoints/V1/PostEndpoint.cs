@@ -43,7 +43,7 @@ public static class PostEndpoint
     [AsParameters] QueryFilter filter)
     {
         var userBookMarkedId = userContext.UserId;
-        var filterParams = new PostFilter(request.Title, request.Content, request.CategoryId, request.UserCreatedId , userBookMarkedId);
+        var filterParams = new PostFilter(request.SearchContent, request.CategoryId, request.UserCreatedId , userBookMarkedId);
         var result = await sender.Send(new GetAllPostsQuery(filter.Cursor, filter.PageSize ?? 10, filterParams, filter.SortType ?? "createdDate", filter.IsSortASC ?? false));
         if (result.IsFailure)
             return HandlerFailure(result);
