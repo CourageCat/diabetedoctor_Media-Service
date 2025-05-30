@@ -7,7 +7,7 @@ public static class KafkaEventBusExtensions
 {
     public static void AddKafkaSettingEventBus(this IHostApplicationBuilder builder)
     {
-        builder.Services.Configure<KafkaSetting>(builder.Configuration.GetSection("KafkaSetting"));
+        builder.Services.Configure<KafkaSetting>(builder.Configuration.GetSection(KafkaSetting.SectionName));
     }
     
     public static void AddKafkaProducer(this IHostApplicationBuilder builder)
@@ -54,7 +54,7 @@ public static class KafkaEventBusExtensions
     
     public static void AddKafkaConsumer(this IHostApplicationBuilder builder)
     {
-        builder.Services.AddHostedService<UserCreatedSubscriber>();
+        builder.Services.AddHostedService<UserSubscriber>();
     }
 
     private class EventEnvelopeSerializer : ISerializer<EventEnvelope>

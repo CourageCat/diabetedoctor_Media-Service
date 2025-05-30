@@ -2,7 +2,7 @@
 using MediaService.Contract.Common.Constant.Event;
 using MediaService.Contract.EventBus.Events;
 namespace MediaService.Infrastructure.EventBus.Kafka.EventSubscribers;
-public class UserCreatedSubscriber(
+public class UserSubscriber(
     ILogger<KafkaSubscriberBase> logger,
     IOptions<KafkaSetting> kafkaSetting,
     IntegrationEventFactory integrationEventFactory,

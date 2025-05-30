@@ -1,12 +1,11 @@
 ﻿using MediaService.Domain.Abstractions.Entities;
-using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
 
 namespace MediaService.Domain.Models;
 
 public class BookMark : DomainEntity<ObjectId>
 {
-    [BsonElement("post_id"), BsonRepresentation(MongoDB.Bson.BsonType.ObjectId)]
+    [BsonElement("post_id"), BsonRepresentation(BsonType.ObjectId)]
     public ObjectId PostId { get; private set; }
     
     // đổi thành value object
@@ -20,8 +19,8 @@ public class BookMark : DomainEntity<ObjectId>
             Id = id,
             PostId = postId,
             UserId = userId,
-            CreatedDate = DateTime.Now,
-            ModifiedDate = DateTime.Now,
+            CreatedDate = DateTime.UtcNow,
+            ModifiedDate = DateTime.UtcNow,
             IsDeleted = false
         };
     }

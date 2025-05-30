@@ -12,7 +12,7 @@ public sealed class GetAllPostsQueryHandler(IMongoDbContext context, INormalizeS
     public async Task<Result<Success<PagedList<PostResponse>>>> Handle(GetAllPostsQuery request, CancellationToken cancellationToken)
     {
         var filter = request.FilterParams;
-        var filterExpression = GetExpressionFilter(filter, null);
+        var filterExpression = GetExpressionFilter(filter, request.IsSortASC, null);
         var totalCount = (await context.Posts.Aggregate()
             .Match(filterExpression)
             .AppendStage<BsonDocument>(new BsonDocument("$count", "total"))
@@ -22,9 +22,7 @@ public sealed class GetAllPostsQueryHandler(IMongoDbContext context, INormalizeS
             // Return empty List<PostResponse>
             return Result.Success(new Success<PagedList<PostResponse>>(PostMessage.GetAllPostsSuccessfully.GetMessage().Code, PostMessage.GetAllPostsSuccessfully.GetMessage().Message, PagedList<PostResponse>.Create(new List<PostResponse>(), 0, request.PageSize, "", false)));
         }
-        filterExpression = GetExpressionFilter(filter, request.Cursor);
-        var totalPages = Math.Ceiling(totalCount / (double)request.PageSize);
-
+        filterExpression = GetExpressionFilter(filter, request.IsSortASC, request.Cursor);
         var postsFound = await GetPostsAsync(filterExpression, filter.UserBookMarkedId, request.SortType, request.IsSortASC, request.Cursor, request.PageSize, cancellationToken);
         var hasNext = postsFound.Count > request.PageSize;
         if (hasNext)
@@ -37,13 +35,20 @@ public sealed class GetAllPostsQueryHandler(IMongoDbContext context, INormalizeS
             PostMessage.GetAllPostsSuccessfully.GetMessage().Message, result));
     }
 
-    private FilterDefinition<Domain.Models.Post> GetExpressionFilter(PostFilter filter, string? cursor)
+    private FilterDefinition<Domain.Models.Post> GetExpressionFilter(PostFilter filter, bool isASC, string? cursor)
     {
         var builder = Builders<Domain.Models.Post>.Filter;
         var filters = new List<FilterDefinition<Domain.Models.Post>>();
         if (!string.IsNullOrWhiteSpace(cursor))
         {
-            filters.Add(builder.Lt(notification => notification.Id, ObjectId.Parse(cursor)));
+            if (isASC)
+            {
+                filters.Add(builder.Gt(x => x.Id, ObjectId.Parse(cursor)));
+            }
+            else
+            {
+                filters.Add(builder.Lt(x => x.Id, ObjectId.Parse(cursor)));
+            }
         }
         // Title filter
         if (!string.IsNullOrEmpty(filter.Title))
@@ -97,9 +102,9 @@ public sealed class GetAllPostsQueryHandler(IMongoDbContext context, INormalizeS
         var sortDefinition = isASC ? Builders<Domain.Models.Post>.Sort.Ascending(post => post.Id) : Builders<Domain.Models.Post>.Sort.Descending(post => post.Id);
 
         var documents = await context.Posts.Aggregate()
+            .Sort(sortDefinition)
             // Filter
             .Match(filterExpression)
-            .Sort(sortDefinition)
             .Limit(pageSize + 1)
             // Join
             .Lookup(
@@ -115,7 +120,7 @@ public sealed class GetAllPostsQueryHandler(IMongoDbContext context, INormalizeS
             .Lookup(
                 foreignCollectionName: "User",
                 localField: "user_id",
-                foreignField: "_id",
+                foreignField: "user_id",
                 @as: "user"
             )
             .Unwind("user", new AggregateUnwindOptions<BsonDocument>

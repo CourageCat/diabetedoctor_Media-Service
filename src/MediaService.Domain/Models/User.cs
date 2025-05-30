@@ -1,5 +1,4 @@
 ﻿using MediaService.Domain.Abstractions.Entities;
-using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
 
 namespace MediaService.Domain.Models;
@@ -22,8 +21,8 @@ public class User : DomainEntity<ObjectId>
             FullName = fullName,
             Avatar = avatar,
             UserId = userId,
-            CreatedDate = DateTime.Now,
-            ModifiedDate = DateTime.Now,
+            CreatedDate = DateTime.UtcNow,
+            ModifiedDate = DateTime.UtcNow,
             IsDeleted = false
         };
     }

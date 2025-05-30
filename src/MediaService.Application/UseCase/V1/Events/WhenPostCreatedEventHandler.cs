@@ -1,5 +1,7 @@
-﻿using MediaService.Contract.EventBus.Abstractions;
+﻿using MediaService.Contract.Common.Constant.Event;
+using MediaService.Contract.EventBus.Abstractions;
 using MediaService.Contract.EventBus.Events;
+using MediaService.Contract.EventBus.Events.PostIntegrationEvents;
 using MediaService.Contract.Services.Post;
 
 namespace MediaService.Application.UseCase.V1.Events;
@@ -21,6 +23,6 @@ public class WhenUserCreatedEventHandler : IDomainEventHandler<PostCreatedEvent>
             Title = postCreatedEvent.Title,
             Thumbnail = postCreatedEvent.ImageUrl,
         };
-        await _eventPublisher.PublishAsync("post_topic", postCreatedIntegrationEvent);
+        await _eventPublisher.PublishAsync(MediaConstant.POST_TOPIC, postCreatedIntegrationEvent);
     }
 }

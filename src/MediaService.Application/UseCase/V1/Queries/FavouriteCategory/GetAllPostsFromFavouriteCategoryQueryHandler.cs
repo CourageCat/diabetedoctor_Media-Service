@@ -43,7 +43,7 @@ public sealed class GetAllPostsFromFavouriteCategoryQueryHandler(IMongoDbContext
             .Lookup<Domain.Models.Post, Domain.Models.Post, User, PostDTO>(
                 foreignCollection: mongoDbContext.Users,
                 localField: post => post.UserId,
-                foreignField: user => user.Id,
+                foreignField: user => user.UserId,
                 @as: postDto => postDto.User)
             .Unwind(postDto => postDto.User, new AggregateUnwindOptions<BsonDocument>
             {

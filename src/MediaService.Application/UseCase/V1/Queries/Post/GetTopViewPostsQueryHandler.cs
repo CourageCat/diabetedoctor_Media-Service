@@ -67,7 +67,7 @@ public sealed class GetTopViewPostsQueryHandler(IMongoDbContext mongoDbContext) 
             .Lookup(
                 foreignCollectionName: "User",
                 localField: "user_id",
-                foreignField: "_id",
+                foreignField: "user_id",
                 @as: "user"
             )
             .Unwind("user", new AggregateUnwindOptions<BsonDocument> { PreserveNullAndEmptyArrays = true })

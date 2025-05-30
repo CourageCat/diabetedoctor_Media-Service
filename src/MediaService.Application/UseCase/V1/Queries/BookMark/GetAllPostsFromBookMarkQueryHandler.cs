@@ -68,7 +68,7 @@ public sealed class GetAllPostsFromBookMarkQueryHandler(IMongoDbContext context)
             .Lookup(
                 foreignCollectionName: nameof(Domain.Models.User),
                 localField: "post.user_id",
-                foreignField: "_id",
+                foreignField: "user_id",
                 @as: "user"
             )
             .Unwind("user", new AggregateUnwindOptions<BsonDocument>

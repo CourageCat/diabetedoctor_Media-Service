@@ -1,4 +1,4 @@
-﻿namespace MediaService.Contract.EventBus.Events;
+﻿namespace MediaService.Contract.EventBus.Events.PostIntegrationEvents;
 
 public class PostCreatedIntegrationEvent : IntegrationEvent
 {

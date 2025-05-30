@@ -1,6 +1,5 @@
 ﻿using MediaService.Domain.Abstractions.Entities;
-using MediaService.Domain.Enums;
-using MongoDB.Bson;
+
 using MongoDB.Bson.Serialization.Attributes;
 
 namespace MediaService.Domain.Models;
@@ -22,8 +21,8 @@ public class Category : DomainEntity<ObjectId>
             Name = name,
             Description = description,
             Image = image,
-            CreatedDate = DateTime.Now,
-            ModifiedDate = DateTime.Now,
+            CreatedDate = DateTime.UtcNow,
+            ModifiedDate = DateTime.UtcNow,
             IsDeleted = false
         };
     }
@@ -33,6 +32,6 @@ public class Category : DomainEntity<ObjectId>
         Name = name;
         Description = description;
         Image = image;
-        ModifiedDate = DateTime.Now;
+        ModifiedDate = DateTime.UtcNow;
     }
 }
