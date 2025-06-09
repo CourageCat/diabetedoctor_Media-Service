@@ -11,7 +11,10 @@ public interface IMongoDbContext
     public IMongoCollection<Post> Posts { get; }
     public IMongoCollection<User> Users { get; }
     public IMongoCollection<Category> Categories { get; }
+    public IMongoCollection<PostCategory> PostCategories { get; }
     public IMongoCollection<FavouriteCategory> FavouriteCategories { get; }
     public IMongoCollection<BookMark> BookMarks { get; }
     public IMongoCollection<Media> Medias { get; }
+    public IMongoCollection<Like> Likes { get; }
+
 }

@@ -1,5 +1,10 @@
-﻿using MediaService.Contract.Infrastructure.Services;
+﻿using MediaService.Contract.DTOs.PostDTOs;
+using MediaService.Contract.Enumarations.Post;
+using MediaService.Contract.Infrastructure.Services;
+using MediaService.Contract.Services.FavouriteCategory.Responses;
 using MediaService.Contract.Services.Post;
+using MediaService.Domain.Abstractions;
+using MediaService.Domain.Models;
 using MediaService.Domain.ValueObjects;
 using MediaService.Persistence;
 using MediatR;
@@ -13,18 +18,14 @@ public sealed class GetAllPostsQueryHandler(IMongoDbContext context, INormalizeS
     public async Task<Result<Success<PagedList<PostResponse>>>> Handle(GetAllPostsQuery request, CancellationToken cancellationToken)
     {
         var filter = request.FilterParams;
-        var filterExpression = GetExpressionFilter(filter, request.IsSortASC, request.SortType, null);
-        var totalCount = (await context.Posts.Aggregate()
-            .Match(filterExpression)
-            .AppendStage<BsonDocument>(new BsonDocument("$count", "total"))
-            .FirstOrDefaultAsync(cancellationToken))?["total"].AsInt32 ?? 0;
-        if (totalCount == 0)
+        var cursorValues = new List<string>();
+        if (request.Cursor != null)
         {
-            // Return empty List<PostResponse>
-            return Result.Success(new Success<PagedList<PostResponse>>(PostMessage.GetAllPostsSuccessfully.GetMessage().Code, PostMessage.GetAllPostsSuccessfully.GetMessage().Message, PagedList<PostResponse>.Create(new List<PostResponse>(), 0, request.PageSize, "", false)));
+            var decoded = Encoding.UTF8.GetString(Convert.FromBase64String(request.Cursor));
+            cursorValues.AddRange(decoded.Split('|').ToList());
         }
-        filterExpression = GetExpressionFilter(filter, request.IsSortASC, request.SortType, request.Cursor);
-        var postsFound = await GetPostsAsync(filterExpression, filter.UserBookMarkedId, request.SortType, request.IsSortASC, request.PageSize, cancellationToken);
+        var filterExpression = GetExpressionFilter(filter, request.IsSortASC, request.SortType, cursorValues);
+        var postsFound = await GetPostsAsync(filterExpression, filter.UserBookMarkedId, filter.CategoryId != null ? ObjectId.Parse(filter.CategoryId) : null, request.SortType, request.IsSortASC, request.PageSize, cancellationToken);
         var hasNext = postsFound.Count > request.PageSize;
         var nextCursor = "";
 
@@ -34,17 +35,17 @@ public sealed class GetAllPostsQueryHandler(IMongoDbContext context, INormalizeS
             var lastPost = postsFound.ToList()[^1];
             nextCursor = Convert.ToBase64String(Encoding.UTF8.GetBytes($"{GetSortCursorValue(lastPost, request.SortType)}|{lastPost.Id}"));
         }
-        var result = PagedList<PostResponse>.Create(postsFound.ToList(), totalCount, request.PageSize, nextCursor, hasNext);
+        var result = PagedList<PostResponse>.Create(postsFound.ToList(), request.PageSize, nextCursor, hasNext);
         return Result.Success(new Success<PagedList<PostResponse>>(
             PostMessage.GetAllPostsSuccessfully.GetMessage().Code,
             PostMessage.GetAllPostsSuccessfully.GetMessage().Message, result));
     }
 
-    private FilterDefinition<Domain.Models.Post> GetExpressionFilter(PostFilter filter, bool isASC, string sortType, string? cursor)
+    private FilterDefinition<Domain.Models.Post> GetExpressionFilter(PostFilter filter, bool isSortASC, string sortType, List<string> cursorValues)
     {
         var builder = Builders<Domain.Models.Post>.Filter;
         var searches = new List<FilterDefinition<Domain.Models.Post>>();
-        var filters = new List<FilterDefinition<Domain.Models.Post>>();
+        var filters = new List<FilterDefinition<Domain.Models.Post>>() { builder.Eq(x => x.Status, Status.Approved) };
         // Search
         if (!string.IsNullOrEmpty(filter.SearchContent))
         {
@@ -53,48 +54,54 @@ public sealed class GetAllPostsQueryHandler(IMongoDbContext context, INormalizeS
         }
 
         // Cursor Filter
-        if (!string.IsNullOrWhiteSpace(cursor))
+        if (cursorValues.Count != 0)
         {
-            var decoded = Encoding.UTF8.GetString(Convert.FromBase64String(cursor));
-            var parts = decoded.Split('|');
-            if (isASC)
+            if (isSortASC)
             {
                 if (sortType.Equals("id"))
                 {
-                    filters.Add(builder.Gt(x => x.Id, ObjectId.Parse(parts[0])));
+                    filters.Add(builder.Gt(x => x.Id, ObjectId.Parse(cursorValues[0])));
                 }
                 else if (sortType.Equals("title"))
                 {
-                    filters.Add(builder.Gt(x => x.Title, parts[0]) | ((builder.Eq(x => x.Title, parts[0])) & (builder.Gt(x => x.Id, ObjectId.Parse(parts[1])))));
+                    filters.Add(builder.Gt(x => x.Title, cursorValues[0]) | ((builder.Eq(x => x.Title, cursorValues[0])) & (builder.Gt(x => x.Id, ObjectId.Parse(cursorValues[1])))));
 
                 }
                 else if (sortType.Equals("view"))
                 {
-                    filters.Add(builder.Gt(x => x.View, int.Parse(parts[0])) | ((builder.Eq(x => x.View, int.Parse(parts[0]))) & (builder.Gt(x => x.Id, ObjectId.Parse(parts[1])))));
+                    filters.Add(builder.Gt(x => x.View, int.Parse(cursorValues[0])) | ((builder.Eq(x => x.View, int.Parse(cursorValues[0]))) & (builder.Gt(x => x.Id, ObjectId.Parse(cursorValues[1])))));
+                }
+                else if (sortType.Equals("like"))
+                {
+                    filters.Add(builder.Gt(x => x.Like, int.Parse(cursorValues[0])) | ((builder.Eq(x => x.Like, int.Parse(cursorValues[0]))) & (builder.Gt(x => x.Id, ObjectId.Parse(cursorValues[1])))));
                 }
                 else if (sortType.Equals("createdDate"))
                 {
-                    filters.Add(builder.Gt(x => x.CreatedDate, DateTime.Parse(parts[0])) | ((builder.Eq(x => x.CreatedDate, DateTime.Parse(parts[0]))) & (builder.Gt(x => x.Id, ObjectId.Parse(parts[1])))));
+                    filters.Add(builder.Gt(x => x.CreatedDate, DateTime.Parse(cursorValues[0])) | ((builder.Eq(x => x.CreatedDate, DateTime.Parse(cursorValues[0]))) & (builder.Gt(x => x.Id, ObjectId.Parse(cursorValues[1])))));
                 }
             }
             else
             {
                 if (sortType.Equals("id"))
                 {
-                    filters.Add(builder.Lt(x => x.Id, ObjectId.Parse(parts[0])));
+                    filters.Add(builder.Lt(x => x.Id, ObjectId.Parse(cursorValues[0])));
                 }
                 else if (sortType.Equals("title"))
                 {
-                    filters.Add(builder.Lt(x => x.Title, parts[0]) | ((builder.Eq(x => x.Title, parts[0])) & (builder.Lt(x => x.Id, ObjectId.Parse(parts[1])))));
+                    filters.Add(builder.Lt(x => x.Title, cursorValues[0]) | ((builder.Eq(x => x.Title, cursorValues[0])) & (builder.Lt(x => x.Id, ObjectId.Parse(cursorValues[1])))));
 
                 }
                 else if (sortType.Equals("view"))
                 {
-                    filters.Add(builder.Lt(x => x.View, int.Parse(parts[0])) | ((builder.Eq(x => x.View, int.Parse(parts[0]))) & (builder.Lt(x => x.Id, ObjectId.Parse(parts[1])))));
+                    filters.Add(builder.Lt(x => x.View, int.Parse(cursorValues[0])) | ((builder.Eq(x => x.View, int.Parse(cursorValues[0]))) & (builder.Lt(x => x.Id, ObjectId.Parse(cursorValues[1])))));
+                }
+                else if (sortType.Equals("like"))
+                {
+                    filters.Add(builder.Lt(x => x.Like, int.Parse(cursorValues[0])) | ((builder.Eq(x => x.Like, int.Parse(cursorValues[0]))) & (builder.Lt(x => x.Id, ObjectId.Parse(cursorValues[1])))));
                 }
                 else if (sortType.Equals("createdDate"))
                 {
-                    filters.Add(builder.Lt(x => x.CreatedDate, DateTime.Parse(parts[0])) | ((builder.Eq(x => x.CreatedDate, DateTime.Parse(parts[0]))) & (builder.Lt(x => x.Id, ObjectId.Parse(parts[1])))));
+                    filters.Add(builder.Lt(x => x.CreatedDate, DateTime.Parse(cursorValues[0])) | ((builder.Eq(x => x.CreatedDate, DateTime.Parse(cursorValues[0]))) & (builder.Lt(x => x.Id, ObjectId.Parse(cursorValues[1])))));
                 }
             }
         }
@@ -102,7 +109,7 @@ public sealed class GetAllPostsQueryHandler(IMongoDbContext context, INormalizeS
         // CategoryId filter
         if (!string.IsNullOrEmpty(filter.CategoryId))
         {
-            filters.Add(builder.Eq(x => x.CategoryId, ObjectId.Parse(filter.CategoryId)));
+            //filters.Add(builder.Eq(x => x.CategoryId, ObjectId.Parse(filter.CategoryId)));
         }
 
         // UserId filter
@@ -111,7 +118,7 @@ public sealed class GetAllPostsQueryHandler(IMongoDbContext context, INormalizeS
             filters.Add(builder.Eq(x => x.UserId, UserId.Of(filter.UserCreatedId)));
         }
         var builderSearches = searches.Count != 0 ? builder.Or(searches) : builder.Empty;
-        var builderFilters = filters.Count != 0 ? builder.And(filters) : builder.Empty;
+        var builderFilters = builder.And(filters);
         return builder.And(builderSearches, builderFilters);
     }
 
@@ -123,14 +130,16 @@ public sealed class GetAllPostsQueryHandler(IMongoDbContext context, INormalizeS
             "title" => post.Title,
             "createdDate" => post.CreatedDate.ToString("o"),
             "view" => post.View.ToString(),
+            "like" => post.Like.ToString(),
             _ => post.Id.ToString(),
         };
         return result;
     }
 
 
-    private async Task<List<PostResponse>> GetPostsAsync(FilterDefinition<Domain.Models.Post> filterExpression, string? userBookMarkedId, string sortType, bool isSortASC, int pageSize, CancellationToken cancellationToken)
+    private async Task<List<PostResponse>> GetPostsAsync(FilterDefinition<Domain.Models.Post> filterExpression, string? userBookMarkedId, ObjectId? categoryId, string sortType, bool isSortASC, int pageSize, CancellationToken cancellationToken)
     {
+
         var postProjection = new BsonDocument()
         {
             { "_id", 1 },
@@ -138,14 +147,8 @@ public sealed class GetAllPostsQueryHandler(IMongoDbContext context, INormalizeS
             { "image_url", "$image.public_url" },
             { "created_date", 1 },
             { "view", 1 },
-            {
-                "category", new BsonDocument
-                {
-                    { "_id", "$category._id" },
-                    { "name", "$category.name" },
-                    { "image_url", "$category.image.public_url" },
-                }
-            },
+            { "like", 1 },
+            { "categories", 1 },
             {
                 "user", new BsonDocument
                 {
@@ -155,29 +158,42 @@ public sealed class GetAllPostsQueryHandler(IMongoDbContext context, INormalizeS
                 }
             },
             { "is_bookmarked", 1 },
+            { "is_liked", 1 },
             { "word_count", 1 }
+        };
+        var categoryProjection = new BsonDocument()
+        {
+            { "_id", "$category._id" },
+            { "name", "$category.name" },
+            { "image_url", "$category.image.public_url" }
         };
         // Sorting stage
         var sortDefinition = isSortASC ? Builders<Domain.Models.Post>.Sort.Ascending(new StringFieldDefinition<Domain.Models.Post>(sortType)).Ascending(post => post.Id) : Builders<Domain.Models.Post>.Sort.Descending(new StringFieldDefinition<Domain.Models.Post>(sortType)).Descending(post => post.Id);
-
-        var documents = await context.Posts.Aggregate()
-            .Sort(sortDefinition)
-            // Filter
-            .Match(filterExpression)
-            .Limit(pageSize + 1)
-            // Join
-            .Lookup(
-                foreignCollectionName: "Category",
-                localField: "category_id",
-                foreignField: "_id",
-                @as: "category"
-            )
-            .Unwind("category", new AggregateUnwindOptions<BsonDocument>
+        var lookupPipeline = new EmptyPipelineDefinition<Domain.Models.PostCategory>()
+            .Match(new BsonDocument
+                { { "$expr", new BsonDocument("$eq", new BsonArray { "$post_id", "$$postId" }) } })
+            .Sort(Builders<Domain.Models.PostCategory>.Sort.Descending(postCategory => postCategory.Id))
+            .Lookup<Domain.Models.PostCategory, Domain.Models.PostCategory, Domain.Models.Category, PostCategoryDTO>(
+                foreignCollection: context.Categories,
+                localField: postCategory => postCategory.CategoryId,
+                foreignField: category => category.Id,
+                @as: postCategoryDTO => postCategoryDTO.Category)
+            .Unwind(postCategory => postCategory.Category, new AggregateUnwindOptions<BsonDocument>
             {
                 PreserveNullAndEmptyArrays = true
             })
+            .Project(categoryProjection)
+            .As<Domain.Models.PostCategory, BsonDocument, Domain.Models.Category>();
+        var documents = await context.Posts.Aggregate()
+            // Join
+            .Lookup<Domain.Models.PostCategory, Domain.Models.Category, IEnumerable<Domain.Models.Category>, PostResponse>(
+                foreignCollection: context.PostCategories,
+                let: new BsonDocument("postId", "$_id"),
+                lookupPipeline: lookupPipeline,
+                @as: "categories"
+            )
             .Lookup(
-                foreignCollectionName: "User",
+                foreignCollectionName: nameof(Domain.Models.User),
                 localField: "user_id",
                 foreignField: "user_id",
                 @as: "user"
@@ -186,14 +202,24 @@ public sealed class GetAllPostsQueryHandler(IMongoDbContext context, INormalizeS
             {
                 PreserveNullAndEmptyArrays = true
             })
+            // Filter by CategoryId
+            .AppendStage<BsonDocument>(categoryId != null ? new BsonDocument("$match", new BsonDocument
+            {
+                { "categories._id", new BsonDocument("$eq", categoryId) }
+            }) : new BsonDocument("$match", new BsonDocument()))
+            .As<Domain.Models.Post>()
+            .Sort(sortDefinition)
+            // Filter
+            .Match(filterExpression)
+            .Limit(pageSize + 1)
             // Check if User has Add Post To BookMark or not
             .AppendStage<BsonDocument>(new BsonDocument("$lookup", new BsonDocument
             {
-                { "from", "BookMark" },
+                { "from", nameof(Domain.Models.BookMark) },
                 { "let", new BsonDocument
                     {
                     { "postId", "$_id" },
-                        { "userId", userBookMarkedId != null ? userBookMarkedId : ""}
+                        { "userId", userBookMarkedId ?? ""}
                     }
                 },
                 { "pipeline", new BsonArray
@@ -214,6 +240,39 @@ public sealed class GetAllPostsQueryHandler(IMongoDbContext context, INormalizeS
                     new BsonDocument("$gt", new BsonArray
                         {
                             new BsonDocument("$size", "$bookmark"),
+                            0
+                        }
+                    )
+                )
+            ))
+            // Check if User has liked post or not
+            .AppendStage<BsonDocument>(new BsonDocument("$lookup", new BsonDocument
+            {
+                { "from", nameof(Domain.Models.Like) },
+                { "let", new BsonDocument
+                    {
+                    { "postId", "$_id" },
+                        { "userId", userBookMarkedId ?? ""}
+                    }
+                },
+                { "pipeline", new BsonArray
+                    {
+                        new BsonDocument("$match", new BsonDocument("$expr",
+                            new BsonDocument("$and", new BsonArray
+                            {
+                                new BsonDocument("$eq", new BsonArray { "$post_id", "$$postId" }),
+                                new BsonDocument("$eq", new BsonArray { "$user_id._id", "$$userId" })
+                            })
+                        ))
+                    }
+                },
+                { "as", "likedpost" }
+            }))
+            .AppendStage<BsonDocument>(new BsonDocument("$addFields",
+                new BsonDocument("is_liked",
+                    new BsonDocument("$gt", new BsonArray
+                        {
+                            new BsonDocument("$size", "$likedpost"),
                             0
                         }
                     )

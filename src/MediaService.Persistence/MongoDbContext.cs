@@ -17,8 +17,10 @@ public class MongoDbContext : IMongoDbContext
     public IMongoCollection<Post> Posts => Database.GetCollection<Post>(nameof(Post));
     public IMongoCollection<User> Users => Database.GetCollection<User>(nameof(User));
     public IMongoCollection<Category> Categories => Database.GetCollection<Category>(nameof(Category));
+    public IMongoCollection<PostCategory> PostCategories => Database.GetCollection<PostCategory>(nameof(PostCategory));
     public IMongoCollection<FavouriteCategory> FavouriteCategories => Database.GetCollection<FavouriteCategory>(nameof(FavouriteCategory));
     public IMongoCollection<BookMark> BookMarks => Database.GetCollection<BookMark>(nameof(BookMark));
 
     public IMongoCollection<Media> Medias => Database.GetCollection<Media>(nameof(Media));
+    public IMongoCollection<Like> Likes => Database.GetCollection<Like>(nameof(Like));
 }

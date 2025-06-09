@@ -1,5 +1,4 @@
-﻿using MediaService.Contract.Common.Constant.SeedData;
-using MediaService.Contract.DTOs.CategoryDTOs;
+﻿using MediaService.Contract.DTOs.CategoryDTOs;
 using MediaService.Contract.Infrastructure.Services;
 using MediaService.Contract.Services.Category;
 using Microsoft.AspNetCore.Authorization;

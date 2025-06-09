@@ -23,7 +23,7 @@ public sealed class GetAllCategoriesQueryHandler(IMongoDbContext context) : IQue
             // Check if User has Add Category To Favourite or not
             .AppendStage<BsonDocument>(new BsonDocument("$lookup", new BsonDocument
             {
-                { "from", "FavouriteCategory" },
+                { "from", nameof(Domain.Models.FavouriteCategory) },
                 { "let", new BsonDocument
                     {
                     { "categoryId", "$_id" },

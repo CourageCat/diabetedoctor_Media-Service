@@ -10,4 +10,8 @@ public enum PostMessage
     PostNotFoundException,
     [Message("Chi tiết bài viết:", "post04")]
     GetPostByIdSuccessfully,
+    [Message("Thích bài viết thành công.", "post05")]
+    LikePostSuccessfully,
+    [Message("Hủy thích bài viết thành công.", "post06")]
+    UnLikePostSuccessfully,
 }

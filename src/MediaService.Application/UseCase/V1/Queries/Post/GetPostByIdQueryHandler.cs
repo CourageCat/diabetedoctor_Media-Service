@@ -1,8 +1,6 @@
-﻿using MediaService.Contract.Services.Post;
-using MediaService.Domain.Abstractions;
+﻿using MediaService.Contract.DTOs.PostDTOs;
+using MediaService.Contract.Services.Post;
 using MediaService.Domain.Abstractions.Repositories;
-using MediaService.Domain.ValueObjects;
-using MediaService.Persistence;
 using MongoDB.Bson;
 using MongoDB.Driver;
 
@@ -30,14 +28,8 @@ public sealed class GetPostByIdQueryHandler(IMongoDbContext context, IPostReposi
             { "image_url", "$image.public_url" },
             { "created_date", 1 },
             { "view", 1 },
-            {
-                "category", new BsonDocument
-                {
-                    { "_id", "$category._id" },
-                    { "name", "$category.name" },
-                    { "image_url", "$category.image.public_url" },
-                }
-            },
+            { "like", 1 },
+            { "categories", 1 },
             {
                 "user", new BsonDocument
                 {
@@ -47,24 +39,42 @@ public sealed class GetPostByIdQueryHandler(IMongoDbContext context, IPostReposi
                 }
             },
             { "is_bookmarked", 1 },
+            { "is_liked", 1 },
             { "word_count", 1 }
         };
-        var document = await context.Posts.Aggregate()
-            // Filter
-            .Match(x => x.Id == ObjectId.Parse(id))
-            // Join
-            .Lookup(
-                foreignCollectionName: "Category",
-                localField: "category_id",
-                foreignField: "_id",
-                @as: "category"
-            )
-            .Unwind("category", new AggregateUnwindOptions<BsonDocument>
+        var categoryProjection = new BsonDocument()
+        {
+            { "_id", "$category._id" },
+            { "name", "$category.name" },
+            { "image_url", "$category.image.public_url" }
+        };
+        var lookupPipeline = new EmptyPipelineDefinition<Domain.Models.PostCategory>()
+            .Match(new BsonDocument
+                { { "$expr", new BsonDocument("$eq", new BsonArray { "$post_id", "$$postId" }) } })
+            .Sort(Builders<Domain.Models.PostCategory>.Sort.Descending(postCategory => postCategory.Id))
+            .Lookup<Domain.Models.PostCategory, Domain.Models.PostCategory, Domain.Models.Category, PostCategoryDTO>(
+                foreignCollection: context.Categories,
+                localField: postCategory => postCategory.CategoryId,
+                foreignField: category => category.Id,
+                @as: postCategoryDTO => postCategoryDTO.Category)
+            .Unwind(postCategory => postCategory.Category, new AggregateUnwindOptions<BsonDocument>
             {
                 PreserveNullAndEmptyArrays = true
             })
+            .Project(categoryProjection)
+            .As<Domain.Models.PostCategory, BsonDocument, Domain.Models.Category>();
+        var document = await context.Posts.Aggregate()
+            // Filter
+            .Match(x => x.Id == ObjectId.Parse(id) && x.Status == Contract.Enumarations.Post.Status.Approved)
+            // Join
+            .Lookup<Domain.Models.PostCategory, Domain.Models.Category, IEnumerable<Domain.Models.Category>, PostResponse>(
+                foreignCollection: context.PostCategories,
+                let: new BsonDocument("postId", "$_id"),
+                lookupPipeline: lookupPipeline,
+                @as: "categories"
+            )
             .Lookup(
-                foreignCollectionName: "User",
+                foreignCollectionName: nameof(Domain.Models.User),
                 localField: "user_id",
                 foreignField: "user_id",
                 @as: "user"
@@ -76,11 +86,11 @@ public sealed class GetPostByIdQueryHandler(IMongoDbContext context, IPostReposi
             // Check if User has Add Post To BookMark or not
             .AppendStage<BsonDocument>(new BsonDocument("$lookup", new BsonDocument
             {
-                { "from", "BookMark" },
+                { "from", nameof(Domain.Models.BookMark) },
                 { "let", new BsonDocument
                     {
                     { "postId", "$_id" },
-                        { "userId", userId != null ? userId : "" }
+                        { "userId", userId ?? "" }
                     }
                 },
                 { "pipeline", new BsonArray
@@ -100,6 +110,39 @@ public sealed class GetPostByIdQueryHandler(IMongoDbContext context, IPostReposi
                 new BsonDocument("is_bookmarked",
                     new BsonDocument("$gt", new BsonArray
                         { new BsonDocument("$size", "$bookmark"),0 }
+                    )
+                )
+            ))
+            // Check if User has liked post or not
+            .AppendStage<BsonDocument>(new BsonDocument("$lookup", new BsonDocument
+            {
+                { "from", nameof(Domain.Models.Like) },
+                { "let", new BsonDocument
+                    {
+                    { "postId", "$_id" },
+                        { "userId", userId ?? ""}
+                    }
+                },
+                { "pipeline", new BsonArray
+                    {
+                        new BsonDocument("$match", new BsonDocument("$expr",
+                            new BsonDocument("$and", new BsonArray
+                            {
+                                new BsonDocument("$eq", new BsonArray { "$post_id", "$$postId" }),
+                                new BsonDocument("$eq", new BsonArray { "$user_id._id", "$$userId" })
+                            })
+                        ))
+                    }
+                },
+                { "as", "likedpost" }
+            }))
+            .AppendStage<BsonDocument>(new BsonDocument("$addFields",
+                new BsonDocument("is_liked",
+                    new BsonDocument("$gt", new BsonArray
+                        {
+                            new BsonDocument("$size", "$likedpost"),
+                            0
+                        }
                     )
                 )
             ))

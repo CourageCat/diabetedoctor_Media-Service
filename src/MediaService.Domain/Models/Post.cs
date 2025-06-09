@@ -1,4 +1,5 @@
-﻿using MediaService.Domain.Abstractions.Entities;
+﻿using MediaService.Contract.Enumarations.Post;
+using MediaService.Domain.Abstractions.Entities;
 using MediaService.Domain.ValueObjects;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
@@ -17,16 +18,18 @@ public class Post : DomainEntity<ObjectId>
     public string ContentHtml { get; private set; } = default!;
     [BsonElement("view")]
     public int View { get; private set; } = default!;
+    [BsonElement("like")]
+    public int Like { get; private set; } = default!;
+    [BsonElement("status")]
+    public Status Status { get; private set; } = default!;
     [BsonElement("image")]
     public Image Image { get; private set; } = default!;
     [BsonElement("references")]
     public List<string> References {  get; private set; }
-    [BsonElement("category_id"), BsonRepresentation(MongoDB.Bson.BsonType.ObjectId)]
-    public ObjectId CategoryId { get; private set; }
     [BsonElement("user_id")]
     public UserId UserId { get; private set; }
 
-    public static Post Create(ObjectId id, string title, string titleNormalize, string content, string contentHtml, Image image, List<string>? references, ObjectId categoryId, UserId userId)
+    public static Post Create(ObjectId id, string title, string titleNormalize, string content, string contentHtml, Status status, Image image, List<string>? references, UserId userId)
     {
         return new Post
         {
@@ -36,9 +39,10 @@ public class Post : DomainEntity<ObjectId>
             Content = content,
             ContentHtml = contentHtml,
             View = 0,
+            Like = 0,
+            Status = status,
             Image = image,
             References = references ?? [],
-            CategoryId = categoryId,
             UserId = userId,
             CreatedDate = DateTime.UtcNow,
             ModifiedDate = DateTime.UtcNow,
@@ -48,5 +52,16 @@ public class Post : DomainEntity<ObjectId>
     public void UpdateViewPost()
     {
         View = View + 1;
+    }
+    public void UpdateLikePost(bool isLike)
+    {
+        if (isLike)
+        {
+            Like = Like + 1;
+        }
+        else
+        {
+            Like = Like - 1;
+        }
     }
 }

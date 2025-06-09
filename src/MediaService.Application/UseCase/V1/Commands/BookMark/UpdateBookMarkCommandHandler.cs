@@ -25,19 +25,19 @@ public sealed class UpdateBookMarkCommandHandler : ICommandHandler<UpdateBookMar
         try
         {
             await _unitOfWork.StartTransactionAsync();
-            // User has not added post to BookMark => Add post to BookMark
+            // User has not bookmarked post => Bookmarked post
             if (addedBookMark == null)
             {
                 var bookMarkAddedId = ObjectId.GenerateNewId();
                 var bookMarkAdded = Domain.Models.BookMark.Create(bookMarkAddedId, postFound.Id, UserId.Of(request.UserId));
                 await _bookMarkRepository.CreateAsync(_unitOfWork.ClientSession, bookMarkAdded, cancellationToken);
                 await _unitOfWork.CommitTransactionAsync();
-                return Result.Success(new Success(BookMarkMessage.AddPostToBookMarkSuccessfully.GetMessage().Code, BookMarkMessage.AddPostToBookMarkSuccessfully.GetMessage().Message));
+                return Result.Success(new Success(BookMarkMessage.BookmarkedSuccessfully.GetMessage().Code, BookMarkMessage.BookmarkedSuccessfully.GetMessage().Message));
             }
-            // User has already added post to BookMark => Remove post from BookMark
+            // User has already bookmarked post => UnBookmarked post
             await _bookMarkRepository.DeleteAsync(_unitOfWork.ClientSession, addedBookMark.Id, cancellationToken);
             await _unitOfWork.CommitTransactionAsync();
-            return Result.Success(new Success(BookMarkMessage.RemovePostFromBookMarkSuccessfully.GetMessage().Code, BookMarkMessage.RemovePostFromBookMarkSuccessfully.GetMessage().Message));
+            return Result.Success(new Success(BookMarkMessage.UnBookmarkedSuccessfully.GetMessage().Code, BookMarkMessage.UnBookmarkedSuccessfully.GetMessage().Message));
         }
         catch (Exception ex)
         {

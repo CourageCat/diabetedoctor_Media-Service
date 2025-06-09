@@ -7,12 +7,16 @@ namespace MediaService.Contract.DTOs.PostDTOs;
 [BsonIgnoreExtraElements]
 public record PostDTO
 {
-    public PostDTO(string id, string title, string imageUrl, DateTime createdDate, CategoryDTO category, UserDTO user)
+    public PostDTO(string id, string title, string imageUrl, DateTime createdDate, int view, int like, bool isBookMarked, bool isLiked, CategoryDTO category, UserDTO user)
     {
         Id = id;
         Title = title;
         ImageUrl = imageUrl;
         CreatedDate = createdDate;
+        View = view;
+        Like = like;
+        IsBookMarked = isBookMarked;
+        IsLiked = isLiked;
         Category = category;
         User = user;
     }
@@ -28,6 +32,12 @@ public record PostDTO
     public DateTime CreatedDate { get; init; }
     [BsonElement("view")]
     public int View { get; init; }
+    [BsonElement("like")]
+    public int Like { get; init; }
+    [BsonElement("is_bookmarked")]
+    public bool IsBookMarked { get; init; }
+    [BsonElement("is_liked")]
+    public bool IsLiked { get; init; }
     [BsonElement("category")]
     public CategoryDTO Category { get; init; }
     [BsonElement("user")]

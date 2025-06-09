@@ -1,4 +1,5 @@
 ﻿using MediaService.Contract.DTOs.CategoryDTOs;
+using MediaService.Contract.DTOs.PostDTOs;
 using MediaService.Contract.DTOs.UserDTOs;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
@@ -10,7 +11,7 @@ namespace MediaService.Contract.Services.Post;
 [BsonIgnoreExtraElements]
 public record PostResponse
 {
-    public PostResponse(string id, string title, string? content, string? contentHtml, string imageUrl, List<string>? references, DateTime createdDate, int view, CategoryDTO category, UserDTO user, bool isBookMarked, long wordCount)
+    public PostResponse(string id, string title, string? content, string? contentHtml, string imageUrl, List<string>? references, DateTime createdDate, int view, int like, List<CategoryDTO> categories, UserDTO user, bool isBookMarked, bool isLiked, long wordCount)
     {
         Id = id;
         Title = title;
@@ -20,9 +21,11 @@ public record PostResponse
         References = references;
         CreatedDate = createdDate;
         View = view;
-        Category = category;
+        Like = like;
+        Categories = categories;
         User = user;
         IsBookMarked = isBookMarked;
+        IsLiked = isLiked;
         WordCount = wordCount;
     }
 
@@ -42,14 +45,47 @@ public record PostResponse
     public DateTime CreatedDate { get; init; }
     [BsonElement("view")]
     public int View { get; init; }
-    [BsonElement("category")]
-    public CategoryDTO Category { get; init; }
+    [BsonElement("like")]
+    public int Like { get; init; }
+    [BsonElement("categories")]
+    public List<CategoryDTO> Categories { get; init; }
     [BsonElement("user")]
     public UserDTO User { get; init; }
     [BsonElement("is_bookmarked")]
     public bool IsBookMarked { get; init; }
+    [BsonElement("is_liked")]
+    public bool IsLiked { get; init; }
     [BsonElement("word_count")]
     public long WordCount { get; init; }
+}
+
+[BsonIgnoreExtraElements]
+public record PostFromBookMarkResponse
+{
+    [BsonRepresentation(BsonType.ObjectId)]
+    [BsonElement("_id")]
+    public string Id { get; init; }
+    [BsonElement("title")]
+    public string Title { get; init; }
+    [BsonElement("image_url")]
+    public string ImageUrl { get; init; }
+    [BsonElement("created_date")]
+    public DateTime CreatedDate { get; init; }
+    [BsonElement("view")]
+    public int View { get; init; }
+    [BsonElement("like")]
+    public int Like { get; init; }
+    [BsonElement("is_liked")]
+    public bool IsLiked { get; init; }
+    [BsonElement("word_count")]
+    public long WordCount { get; init; }
+    [BsonElement("categories")]
+    public List<CategoryDTO> Categories { get; init; }
+    [BsonElement("user")]
+    public UserDTO User { get; init; }
+
+    [BsonElement("bookmarked_date")]
+    public DateTime BookmarkedDate { get; init; }
 }
 
 

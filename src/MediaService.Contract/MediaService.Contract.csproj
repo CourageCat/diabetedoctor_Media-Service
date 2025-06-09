@@ -21,7 +21,6 @@
 	</ItemGroup>
 	
 	<ItemGroup>
-	  <Folder Include="DTOs\BookMarkDTOs\" />
 	  <Folder Include="DTOs\FavouriteCategoryDTOs\" />
 	</ItemGroup>
 </Project>
