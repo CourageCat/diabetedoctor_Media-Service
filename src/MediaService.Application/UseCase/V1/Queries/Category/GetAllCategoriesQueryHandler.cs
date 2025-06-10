@@ -16,10 +16,17 @@ public sealed class GetAllCategoriesQueryHandler(IMongoDbContext context) : IQue
             { "name", 1 },
             { "image_url", "$image.public_url" },
             { "created_date", 1 },
-            { "is_added_to_favourite", "$is_added_to_favourite" }
+            { "is_added_to_favourite", "$is_added_to_favourite" },
+            { "number_of_posts", 1 }
         };
         var result = await context.Categories.Aggregate()
             .Sort(Builders<Domain.Models.Category>.Sort.Descending(c => c.CreatedDate).Ascending(c => c.Name))
+            .Lookup(
+                foreignCollectionName: nameof(Domain.Models.PostCategory),
+                localField: "_id",
+                foreignField: "category_id",
+                @as: "postCategories"
+            )
             // Check if User has Add Category To Favourite or not
             .AppendStage<BsonDocument>(new BsonDocument("$lookup", new BsonDocument
             {
@@ -48,6 +55,12 @@ public sealed class GetAllCategoriesQueryHandler(IMongoDbContext context) : IQue
                     new BsonDocument("$gt", new BsonArray
                         { new BsonDocument("$size", "$favouriteCategory"),0 }
                     )
+                )
+            ))
+            // Count number of posts of each Category
+            .AppendStage<BsonDocument>(new BsonDocument("$addFields",
+                new BsonDocument("number_of_posts",
+                    new BsonDocument("$size", "$postCategories")
                 )
             ))
             .Project(categoryProjection)

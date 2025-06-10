@@ -25,7 +25,7 @@ public sealed class GetAllPostsQueryHandler(IMongoDbContext context, INormalizeS
             cursorValues.AddRange(decoded.Split('|').ToList());
         }
         var filterExpression = GetExpressionFilter(filter, request.IsSortASC, request.SortType, cursorValues);
-        var postsFound = await GetPostsAsync(filterExpression, filter.UserBookMarkedId, filter.CategoryId != null ? ObjectId.Parse(filter.CategoryId) : null, request.SortType, request.IsSortASC, request.PageSize, cancellationToken);
+        var postsFound = await GetPostsAsync(filterExpression, filter.UserId, filter.CategoryId != null ? ObjectId.Parse(filter.CategoryId) : null, request.SortType, request.IsSortASC, request.PageSize, cancellationToken);
         var hasNext = postsFound.Count > request.PageSize;
         var nextCursor = "";
 
@@ -137,7 +137,7 @@ public sealed class GetAllPostsQueryHandler(IMongoDbContext context, INormalizeS
     }
 
 
-    private async Task<List<PostResponse>> GetPostsAsync(FilterDefinition<Domain.Models.Post> filterExpression, string? userBookMarkedId, ObjectId? categoryId, string sortType, bool isSortASC, int pageSize, CancellationToken cancellationToken)
+    private async Task<List<PostResponse>> GetPostsAsync(FilterDefinition<Domain.Models.Post> filterExpression, string? userId, ObjectId? categoryId, string sortType, bool isSortASC, int pageSize, CancellationToken cancellationToken)
     {
 
         var postProjection = new BsonDocument()
@@ -219,7 +219,7 @@ public sealed class GetAllPostsQueryHandler(IMongoDbContext context, INormalizeS
                 { "let", new BsonDocument
                     {
                     { "postId", "$_id" },
-                        { "userId", userBookMarkedId ?? ""}
+                        { "userId", userId ?? ""}
                     }
                 },
                 { "pipeline", new BsonArray
@@ -252,7 +252,7 @@ public sealed class GetAllPostsQueryHandler(IMongoDbContext context, INormalizeS
                 { "let", new BsonDocument
                     {
                     { "postId", "$_id" },
-                        { "userId", userBookMarkedId ?? ""}
+                        { "userId", userId ?? ""}
                     }
                 },
                 { "pipeline", new BsonArray

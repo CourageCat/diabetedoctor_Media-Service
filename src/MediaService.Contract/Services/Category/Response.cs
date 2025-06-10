@@ -18,8 +18,10 @@ public record CategoryResponse
     public DateTime CreatedDate { get; init; }
     [BsonElement("is_added_to_favourite")]
     public bool IsAddedToFavourite { get; init; }
+    [BsonElement("number_of_posts")]
+    public int NumberOfPosts { get; init; }
 
-    public CategoryResponse(string id, string name, string description, string imageUrl, DateTime createdDate, bool isAddedToFavourite)
+    public CategoryResponse(string id, string name, string description, string imageUrl, DateTime createdDate, bool isAddedToFavourite, int numberOfPosts)
     {
         Id = id;
         Name = name;
@@ -27,5 +29,6 @@ public record CategoryResponse
         ImageUrl = imageUrl;
         CreatedDate = createdDate;
         IsAddedToFavourite = isAddedToFavourite;
+        NumberOfPosts = numberOfPosts;
     }
 }

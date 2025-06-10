@@ -4,6 +4,7 @@ using MediaService.Contract.Enumarations.Post;
 using MediaService.Contract.Infrastructure.Services;
 using MediaService.Contract.Services.BookMark;
 using MediaService.Contract.Services.Post;
+using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using static MediaService.Contract.Services.Post.Filter;
 namespace MediaService.Presentation.Endpoints.V1;
@@ -22,7 +23,7 @@ public static class PostEndpoint
         group.MapGet("", HandleGetAllPostsAsync).RequireAuthorization();
         group.MapGet("{id}", HandleGetPostByIdAsync).RequireAuthorization();
         group.MapGet("/top-view", HandleGetTopViewPostsAsync).RequireAuthorization();
-        //group.MapGet("/like", HandleGetAllLikePostsAsync).RequireAuthorization();
+        group.MapGet("/like", HandleGetAllLikePostsAsync).RequireAuthorization();
         group.MapGet("/bookmark", HandleGetAllPostsFromBookMarkAsync).RequireAuthorization();
         //group.MapDelete("delete-post", HandleDeleteCategoryAsync);
         //group.MapPut("update-post", HandleUpdateCategoryAsync);
@@ -72,20 +73,22 @@ public static class PostEndpoint
         return Results.Ok(result);
     }
 
-    private static async Task<IResult> HandleGetAllLikePostsAsync(ISender sender, IUserContext userContext)
+    private static async Task<IResult> HandleGetAllLikePostsAsync(ISender sender, IUserContext userContext, [AsParameters] GetAllPostsRequestDTO request,
+    [AsParameters] QueryFilter filter)
     {
-        var userBookMarkedId = userContext.UserId;
-        var result = await sender.Send(new GetAllLikePostsQuery(userBookMarkedId ?? ""));
+        var userId = userContext.UserId;
+        var filterParams = new PostFilter(request.SearchContent, request.CategoryId, request.UserCreatedId, userId);
+        var result = await sender.Send(new GetAllLikePostsQuery(filter.Cursor, filter.PageSize ?? 10, filterParams, filter.SortType ?? "createdDate", filter.IsSortASC ?? false));
         if (result.IsFailure)
             return HandlerFailure(result);
         return Results.Ok(result);
     }
 
-    private static async Task<IResult> HandleGetAllPostsFromBookMarkAsync(ISender sender, IUserContext userContext, [AsParameters] GetAllPostsFromBookMarkRequestDTO request,
+    private static async Task<IResult> HandleGetAllPostsFromBookMarkAsync(ISender sender, IUserContext userContext, [AsParameters] GetAllPostsRequestDTO request,
     [AsParameters] QueryFilter filter)
     {
-        var userBookMarkedId = userContext.UserId;
-        var filterParams = new PostFilter(request.SearchContent, request.CategoryId, request.UserCreatedId, userBookMarkedId);
+        var userId = userContext.UserId;
+        var filterParams = new PostFilter(request.SearchContent, request.CategoryId, request.UserCreatedId, userId);
         var result = await sender.Send(new GetAllPostsFromBookMarkQuery(filter.Cursor, filter.PageSize ?? 10, filterParams, filter.SortType ?? "createdDate", filter.IsSortASC ?? false));
         if (result.IsFailure)
             return HandlerFailure(result);

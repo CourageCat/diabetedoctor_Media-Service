@@ -17,10 +17,23 @@ public sealed class GetCategoryByIdQueryHandler(IMongoDbContext context) : IQuer
             { "description", 1 },
             { "image_url", "$image.public_url" },
             { "created_date", 1 },
+            { "number_of_posts", 1 }
         };
         var result = await context.Categories.Aggregate()
             .Match(c => c.Id == ObjectId.Parse(request.Id))
             .Sort(Builders<Domain.Models.Category>.Sort.Descending(c => c.CreatedDate))
+            .Lookup(
+                foreignCollectionName: nameof(Domain.Models.PostCategory),
+                localField: "_id",
+                foreignField: "category_id",
+                @as: "postCategories"
+            )
+            // Count number of posts of each Category
+            .AppendStage<BsonDocument>(new BsonDocument("$addFields",
+                new BsonDocument("number_of_posts",
+                    new BsonDocument("$size", "$postCategories")
+                )
+            ))
             .As<CategoryResponse>()
             .FirstOrDefaultAsync(cancellationToken) ?? throw new CategoryException.CategoryNotFoundException();
         return Result.Success(new Success<CategoryResponse>(

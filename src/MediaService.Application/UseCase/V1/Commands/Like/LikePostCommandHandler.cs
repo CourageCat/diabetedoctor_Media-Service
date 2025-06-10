@@ -35,7 +35,7 @@ public sealed class LikePostCommandHandler : ICommandHandler<LikePostCommand>
                 postFound.UpdateLikePost(true);
                 await _postRepository.UpdateAsync(_unitOfWork.ClientSession, postFound.Id, postFound, cancellationToken); 
                 await _unitOfWork.CommitTransactionAsync();
-                return Result.Success(new Success(PostMessage.LikePostSuccessfully.GetMessage().Code, PostMessage.LikePostSuccessfully.GetMessage().Message));
+                return Result.Success(new Success(LikeMessage.LikePostSuccessfully.GetMessage().Code, LikeMessage.LikePostSuccessfully.GetMessage().Message));
             }
             // User has already liked post => Unlike post
             await _postLikeRepository.DeleteAsync(_unitOfWork.ClientSession, likedPostFound.Id, cancellationToken);
@@ -43,7 +43,7 @@ public sealed class LikePostCommandHandler : ICommandHandler<LikePostCommand>
             postFound.UpdateLikePost(false);
             await _postRepository.UpdateAsync(_unitOfWork.ClientSession, postFound.Id, postFound, cancellationToken); 
             await _unitOfWork.CommitTransactionAsync();
-            return Result.Success(new Success(PostMessage.UnLikePostSuccessfully.GetMessage().Code, PostMessage.UnLikePostSuccessfully.GetMessage().Message));
+            return Result.Success(new Success(LikeMessage.UnLikePostSuccessfully.GetMessage().Code, LikeMessage.UnLikePostSuccessfully.GetMessage().Message));
         }
         catch (Exception ex)
         {
