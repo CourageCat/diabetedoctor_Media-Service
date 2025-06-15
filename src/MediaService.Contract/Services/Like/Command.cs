@@ -1,4 +1,6 @@
-﻿namespace MediaService.Contract.Services.Like;
+﻿using MongoDB.Bson;
 
-public record LikePostCommand(string UserId, string PostId) : ICommand;
+namespace MediaService.Contract.Services.Like;
+
+public record LikePostCommand(string UserId, ObjectId PostId) : ICommand;
 

@@ -1,5 +1,7 @@
-﻿namespace MediaService.Contract.Services.BookMark;
+﻿using MongoDB.Bson;
 
-public record UpdateBookMarkCommand(string PostId, string UserId) : ICommand;
+namespace MediaService.Contract.Services.BookMark;
+
+public record UpdateBookMarkCommand(ObjectId PostId, string UserId) : ICommand;
 public record RemoveAllPostsFromBookMarkCommand(string UserId) : ICommand;
 

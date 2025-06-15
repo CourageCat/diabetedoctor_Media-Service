@@ -22,7 +22,7 @@ public sealed class GetAllLikePostsQueryHandler(IMongoDbContext context, INormal
             cursorValues.AddRange(decoded.Split('|').ToList());
         }
         var filterExpression = GetExpressionFilter(filter, request.IsSortASC, request.SortType, cursorValues);
-        var postsLikedFound = await GetAllLikePostsAsync(filterExpression, filter.UserId, filter.CategoryId != null ? ObjectId.Parse(filter.CategoryId) : null, request.SortType, (request.SortType.Equals("likedDate") && cursorValues.Count != 0) ? DateTime.Parse(cursorValues[0]) : null, request.IsSortASC, request.PageSize, cancellationToken);
+        var postsLikedFound = await GetAllLikePostsAsync(filterExpression, filter.UserId, filter.CategoryId != null ? filter.CategoryId : null, request.SortType, (request.SortType.Equals("likedDate") && cursorValues.Count != 0) ? DateTime.Parse(cursorValues[0]) : null, request.IsSortASC, request.PageSize, cancellationToken);
         var hasNext = postsLikedFound.Count > request.PageSize;
         var nextCursor = "";
 
@@ -103,10 +103,15 @@ public sealed class GetAllLikePostsQueryHandler(IMongoDbContext context, INormal
             }
         }
 
-        // UserId filter
-        if (!string.IsNullOrEmpty(filter.UserCreatedId))
+        // ModeratorId filter
+        if (!string.IsNullOrEmpty(filter.ModeratorId))
         {
-            filters.Add(builder.Eq(x => x.UserId, UserId.Of(filter.UserCreatedId)));
+            filters.Add(builder.Eq(x => x.ModeratorId, UserId.Of(filter.ModeratorId)));
+        }
+        // DoctorId filter
+        if (!string.IsNullOrEmpty(filter.DoctorId))
+        {
+            filters.Add(builder.Eq(x => x.DoctorId, UserId.Of(filter.DoctorId)));
         }
         var builderSearches = searches.Count != 0 ? builder.Or(searches) : builder.Empty;
         var builderFilters = builder.And(filters);
@@ -135,17 +140,25 @@ public sealed class GetAllLikePostsQueryHandler(IMongoDbContext context, INormal
         {
             { "_id", 1 },
             { "title", 1 },
-            { "image_url", "$image.public_url" },
+            { "thumbnail", "$thumbnail.public_url" },
             { "created_date", 1 },
             { "view", 1 },
             { "like", 1 },
             { "categories", 1 },
             {
-                "user", new BsonDocument
+                "moderator", new BsonDocument
                 {
-                    { "_id", "$user.user_id._id" },
-                    { "full_name", "$user.full_name" },
-                    { "public_url", "$user.avatar.public_url" },
+                    { "_id", "$moderator.user_id._id" },
+                    { "full_name", "$moderator.full_name" },
+                    { "public_url", "$moderator.avatar.public_url" },
+                }
+            },
+            {
+                "doctor", new BsonDocument
+                {
+                    { "_id", "$doctor.user_id._id" },
+                    { "full_name", "$doctor.full_name" },
+                    { "public_url", "$doctor.avatar.public_url" },
                 }
             },
             { "is_bookmarked", 1 },
@@ -219,11 +232,21 @@ public sealed class GetAllLikePostsQueryHandler(IMongoDbContext context, INormal
             )
             .Lookup(
                 foreignCollectionName: nameof(Domain.Models.User),
-                localField: "user_id",
+                localField: "moderator_id",
                 foreignField: "user_id",
-                @as: "user"
+                @as: "moderator"
             )
-            .Unwind("user", new AggregateUnwindOptions<BsonDocument>
+            .Unwind("moderator", new AggregateUnwindOptions<BsonDocument>
+            {
+                PreserveNullAndEmptyArrays = true
+            })
+            .Lookup(
+                foreignCollectionName: nameof(Domain.Models.User),
+                localField: "doctor_id",
+                foreignField: "user_id",
+                @as: "doctor"
+            )
+            .Unwind("doctor", new AggregateUnwindOptions<BsonDocument>
             {
                 PreserveNullAndEmptyArrays = true
             })

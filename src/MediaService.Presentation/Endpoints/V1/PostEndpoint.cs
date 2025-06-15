@@ -6,6 +6,7 @@ using MediaService.Contract.Services.BookMark;
 using MediaService.Contract.Services.Post;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
+using MongoDB.Bson;
 using static MediaService.Contract.Services.Post.Filter;
 namespace MediaService.Presentation.Endpoints.V1;
 
@@ -35,7 +36,7 @@ public static class PostEndpoint
         [FromForm] CreatePostRequestDTO request)
     {
         var userId = userContext.UserId;
-        var createCommand = new CreatePostCommand(request.Title, request.Content, request.ContentHtml, request.Image, request.References, request.CategoryId, userId ?? "");
+        var createCommand = new CreatePostCommand(request.Title, request.Content, request.ContentHtml, request.Image, request.References, request.CategoryId, userId ?? "", request.DoctorId);
         var result = await sender.Send(createCommand);
         if (result.IsFailure)
             return HandlerFailure(result);
@@ -46,7 +47,7 @@ public static class PostEndpoint
     [AsParameters] QueryFilter filter)
     {
         var userBookMarkedId = userContext.UserId;
-        var filterParams = new PostFilter(request.SearchContent, request.CategoryId, request.UserCreatedId , userBookMarkedId);
+        var filterParams = new PostFilter(request.SearchContent, request.CategoryId, userBookMarkedId, request.ModeratorId, request.DoctorId);
         var result = await sender.Send(new GetAllPostsQuery(filter.Cursor, filter.PageSize ?? 10, filterParams, filter.SortType ?? "createdDate", filter.IsSortASC ?? false));
         if (result.IsFailure)
             return HandlerFailure(result);
@@ -54,7 +55,7 @@ public static class PostEndpoint
         return Results.Ok(result);
     }
 
-    private static async Task<IResult> HandleGetPostByIdAsync(ISender sender, IUserContext userContext, [FromRoute] string Id)
+    private static async Task<IResult> HandleGetPostByIdAsync(ISender sender, IUserContext userContext, [FromRoute] ObjectId Id)
     {
         var userBookMarkedId = userContext.UserId;
         var result = await sender.Send(new GetPostByIdQuery(Id, userBookMarkedId));
@@ -77,7 +78,7 @@ public static class PostEndpoint
     [AsParameters] QueryFilter filter)
     {
         var userId = userContext.UserId;
-        var filterParams = new PostFilter(request.SearchContent, request.CategoryId, request.UserCreatedId, userId);
+        var filterParams = new PostFilter(request.SearchContent, request.CategoryId, userId, request.ModeratorId, request.DoctorId);
         var result = await sender.Send(new GetAllLikePostsQuery(filter.Cursor, filter.PageSize ?? 10, filterParams, filter.SortType ?? "createdDate", filter.IsSortASC ?? false));
         if (result.IsFailure)
             return HandlerFailure(result);
@@ -88,7 +89,7 @@ public static class PostEndpoint
     [AsParameters] QueryFilter filter)
     {
         var userId = userContext.UserId;
-        var filterParams = new PostFilter(request.SearchContent, request.CategoryId, request.UserCreatedId, userId);
+        var filterParams = new PostFilter(request.SearchContent, request.CategoryId, userId, request.ModeratorId, request.DoctorId);
         var result = await sender.Send(new GetAllPostsFromBookMarkQuery(filter.Cursor, filter.PageSize ?? 10, filterParams, filter.SortType ?? "createdDate", filter.IsSortASC ?? false));
         if (result.IsFailure)
             return HandlerFailure(result);
@@ -122,7 +123,7 @@ public static class PostEndpoint
         {
             Title = title,
             Type = error.Code,
-            Detail = error.Message,
+            Detail = (string)error.Message,
             Status = status,
             Extensions = { { nameof(errors), errors } }
         };

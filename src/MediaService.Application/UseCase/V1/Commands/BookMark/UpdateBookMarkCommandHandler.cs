@@ -20,8 +20,8 @@ public sealed class UpdateBookMarkCommandHandler : ICommandHandler<UpdateBookMar
 
     public async Task<Result> Handle(UpdateBookMarkCommand request, CancellationToken cancellationToken)
     {
-        var postFound = await _postRepository.FindSingleAsync(x => x.Id == ObjectId.Parse(request.PostId), cancellationToken) ?? throw new PostException.PostNotFoundException();
-        var addedBookMark = await _bookMarkRepository.FindSingleAsync(x => x.PostId == ObjectId.Parse(request.PostId) && x.UserId == UserId.Of(request.UserId), cancellationToken);
+        var postFound = await _postRepository.FindSingleAsync(x => x.Id == request.PostId, cancellationToken) ?? throw new PostException.PostNotFoundException();
+        var addedBookMark = await _bookMarkRepository.FindSingleAsync(x => x.PostId == request.PostId && x.UserId == UserId.Of(request.UserId), cancellationToken);
         try
         {
             await _unitOfWork.StartTransactionAsync();

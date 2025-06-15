@@ -11,24 +11,6 @@ namespace MediaService.Contract.Services.Post;
 [BsonIgnoreExtraElements]
 public record PostResponse
 {
-    public PostResponse(string id, string title, string? content, string? contentHtml, string imageUrl, List<string>? references, DateTime createdDate, int view, int like, List<CategoryDTO> categories, UserDTO user, bool isBookMarked, bool isLiked, long wordCount)
-    {
-        Id = id;
-        Title = title;
-        Content = content;
-        ContentHtml = contentHtml;
-        ImageUrl = imageUrl;
-        References = references;
-        CreatedDate = createdDate;
-        View = view;
-        Like = like;
-        Categories = categories;
-        User = user;
-        IsBookMarked = isBookMarked;
-        IsLiked = isLiked;
-        WordCount = wordCount;
-    }
-
     [BsonRepresentation(BsonType.ObjectId)]
     public string Id { get; init; }
     [BsonElement("title")]
@@ -37,8 +19,8 @@ public record PostResponse
     public string? Content { get; init; }
     [BsonElement("content_html")]
     public string? ContentHtml { get; init; }
-    [BsonElement("image_url")]
-    public string ImageUrl { get; init; }
+    [BsonElement("thumbnail")]
+    public string Thumbnail { get; init; }
     [BsonElement("references")]
     public List<string>? References { get; init; }
     [BsonElement("created_date")]
@@ -49,8 +31,10 @@ public record PostResponse
     public int Like { get; init; }
     [BsonElement("categories")]
     public List<CategoryDTO> Categories { get; init; }
-    [BsonElement("user")]
-    public UserDTO User { get; init; }
+    [BsonElement("moderator")]
+    public UserDTO Moderator { get; init; }
+    [BsonElement("doctor")]
+    public UserDTO Doctor { get; init; }
     [BsonElement("is_bookmarked")]
     public bool IsBookMarked { get; init; }
     [BsonElement("is_liked")]
@@ -81,8 +65,10 @@ public record PostFromBookMarkResponse
     public long WordCount { get; init; }
     [BsonElement("categories")]
     public List<CategoryDTO> Categories { get; init; }
-    [BsonElement("user")]
-    public UserDTO User { get; init; }
+    [BsonElement("moderator")]
+    public UserDTO Moderator { get; init; }
+    [BsonElement("doctor")]
+    public UserDTO Doctor { get; init; }
 
     [BsonElement("bookmarked_date")]
     public DateTime BookmarkedDate { get; init; }
@@ -110,8 +96,10 @@ public record PostLikeResponse
     public long WordCount { get; init; }
     [BsonElement("categories")]
     public List<CategoryDTO> Categories { get; init; }
-    [BsonElement("user")]
-    public UserDTO User { get; init; }
+    [BsonElement("moderator")]
+    public UserDTO Moderator { get; init; }
+    [BsonElement("doctor")]
+    public UserDTO Doctor { get; init; }
 
     [BsonElement("liked_date")]
     public DateTime LikedDate { get; init; }

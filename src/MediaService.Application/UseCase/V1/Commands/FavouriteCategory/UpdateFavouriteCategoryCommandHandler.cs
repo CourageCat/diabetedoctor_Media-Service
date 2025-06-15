@@ -25,7 +25,7 @@ public sealed class UpdateFavouriteCategoryCommandHandler : ICommandHandler<Upda
     public async Task<Result> Handle(UpdateFavouriteCategoryCommand request, CancellationToken cancellationToken)
     {
         // Find the correct list Categories (Remove the case Request contains incorrect CategoryId)
-        var existedCategories = await _categoryRepository.FindListAsync(x => request.CategoryIds.Contains(x.Id.ToString()), cancellationToken);
+        var existedCategories = await _categoryRepository.FindListAsync(x => request.CategoryIds.Contains(x.Id), cancellationToken);
         var ids = existedCategories.Select(x => x.Id).ToList();
         // Check if there are existed Category to Update then update, if not then do nothing
         if (!existedCategories.Any())

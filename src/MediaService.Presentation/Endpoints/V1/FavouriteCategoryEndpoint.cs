@@ -1,5 +1,6 @@
 ﻿using MediaService.Contract.Infrastructure.Services;
 using MediaService.Contract.Services.FavouriteCategory;
+using MongoDB.Bson;
 namespace MediaService.Presentation.Endpoints.V1;
 public static class FavouriteCategoryEndpoint
 {
@@ -17,7 +18,7 @@ public static class FavouriteCategoryEndpoint
     }
 
     private static async Task<IResult> HandleUpdateFavouriteCategoryAsync(ISender sender, IUserContext userContext,
-        [FromBody] List<string> categoryIds)
+        [FromBody] List<ObjectId> categoryIds)
     {
         var userId = userContext.UserId;
         var result = await sender.Send(new UpdateFavouriteCategoryCommand(categoryIds, userId));
@@ -63,7 +64,7 @@ public static class FavouriteCategoryEndpoint
         {
             Title = title,
             Type = error.Code,
-            Detail = error.Message,
+            Detail = (string)error.Message,
             Status = status,
             Extensions = { { nameof(errors), errors } }
         };

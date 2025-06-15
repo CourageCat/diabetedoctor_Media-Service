@@ -23,7 +23,7 @@ public sealed class GetAllPostsFromFavouriteCategoryQueryHandler(IMongoDbContext
         {
             { "_id", 1 },
             { "title", 1 },
-            { "image_url", "$image.public_url" },
+            { "thumbnail", "$thumbnail.public_url" },
             { "created_date", 1 },
             { "view", 1 },
             {
@@ -42,7 +42,7 @@ public sealed class GetAllPostsFromFavouriteCategoryQueryHandler(IMongoDbContext
             .Limit(3)
             .Lookup<Domain.Models.Post, Domain.Models.Post, User, PostDTO>(
                 foreignCollection: mongoDbContext.Users,
-                localField: post => post.UserId,
+                localField: post => post.ModeratorId,
                 foreignField: user => user.UserId,
                 @as: postDto => postDto.User)
             .Unwind(postDto => postDto.User, new AggregateUnwindOptions<BsonDocument>

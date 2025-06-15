@@ -22,14 +22,16 @@ public class Post : DomainEntity<ObjectId>
     public int Like { get; private set; } = default!;
     [BsonElement("status")]
     public Status Status { get; private set; } = default!;
-    [BsonElement("image")]
-    public Image Image { get; private set; } = default!;
+    [BsonElement("thumbnail")]
+    public Image Thumbnail { get; private set; } = default!;
     [BsonElement("references")]
-    public List<string> References {  get; private set; }
-    [BsonElement("user_id")]
-    public UserId UserId { get; private set; }
+    public List<string> References { get; private set; } = default!;
+    [BsonElement("moderator_id")]
+    public UserId ModeratorId { get; private set; } = default!;
+    [BsonElement("doctor_id")]
+    public UserId DoctorId { get; private set; } = default!;
 
-    public static Post Create(ObjectId id, string title, string titleNormalize, string content, string contentHtml, Status status, Image image, List<string>? references, UserId userId)
+    public static Post Create(ObjectId id, string title, string titleNormalize, string content, string contentHtml, Status status, Image thumbnail, List<string>? references, UserId moderatorId, UserId doctorId)
     {
         return new Post
         {
@@ -41,9 +43,10 @@ public class Post : DomainEntity<ObjectId>
             View = 0,
             Like = 0,
             Status = status,
-            Image = image,
+            Thumbnail = thumbnail,
             References = references ?? [],
-            UserId = userId,
+            ModeratorId = moderatorId,
+            DoctorId = doctorId,
             CreatedDate = DateTime.UtcNow,
             ModifiedDate = DateTime.UtcNow,
             IsDeleted = false,

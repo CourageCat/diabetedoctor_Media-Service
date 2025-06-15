@@ -17,7 +17,7 @@ public sealed class GetPostByIdQueryHandler(IMongoDbContext context, IPostReposi
             PostMessage.GetPostByIdSuccessfully.GetMessage().Message, result));
     }
 
-    private async Task<PostResponse> GetPostAsync(string id, string? userId, CancellationToken cancellationToken)
+    private async Task<PostResponse> GetPostAsync(ObjectId id, string? userId, CancellationToken cancellationToken)
     {
         var postProjection = new BsonDocument()
         {
@@ -25,17 +25,25 @@ public sealed class GetPostByIdQueryHandler(IMongoDbContext context, IPostReposi
             { "title", 1 },
             { "content", 1 },
             { "content_html", 1 },
-            { "image_url", "$image.public_url" },
+            { "thumbnail", "$thumbnail.public_url" },
             { "created_date", 1 },
             { "view", 1 },
             { "like", 1 },
             { "categories", 1 },
             {
-                "user", new BsonDocument
+                "moderator", new BsonDocument
                 {
-                    { "_id", "$user.user_id._id" },
-                    { "full_name", "$user.full_name" },
-                    { "public_url", "$user.avatar.public_url" },
+                    { "_id", "$moderator.user_id._id" },
+                    { "full_name", "$moderator.full_name" },
+                    { "public_url", "$moderator.avatar.public_url" },
+                }
+            },
+            {
+                "doctor", new BsonDocument
+                {
+                    { "_id", "$doctor.user_id._id" },
+                    { "full_name", "$doctor.full_name" },
+                    { "public_url", "$doctor.avatar.public_url" },
                 }
             },
             { "is_bookmarked", 1 },
@@ -65,7 +73,7 @@ public sealed class GetPostByIdQueryHandler(IMongoDbContext context, IPostReposi
             .As<Domain.Models.PostCategory, BsonDocument, Domain.Models.Category>();
         var document = await context.Posts.Aggregate()
             // Filter
-            .Match(x => x.Id == ObjectId.Parse(id) && x.Status == Contract.Enumarations.Post.Status.Approved)
+            .Match(x => x.Id == id && x.Status == Contract.Enumarations.Post.Status.Approved)
             // Join
             .Lookup<Domain.Models.PostCategory, Domain.Models.Category, IEnumerable<Domain.Models.Category>, PostResponse>(
                 foreignCollection: context.PostCategories,
@@ -75,14 +83,24 @@ public sealed class GetPostByIdQueryHandler(IMongoDbContext context, IPostReposi
             )
             .Lookup(
                 foreignCollectionName: nameof(Domain.Models.User),
-                localField: "user_id",
+                localField: "moderator_id",
                 foreignField: "user_id",
-                @as: "user"
+                @as: "moderator"
             )
-            .Unwind("user", new AggregateUnwindOptions<BsonDocument>
+            .Unwind("moderator", new AggregateUnwindOptions<BsonDocument>
             {
                 PreserveNullAndEmptyArrays = true
             })
+            .Lookup(
+                foreignCollectionName: nameof(Domain.Models.User),
+                localField: "doctor_id",
+                foreignField: "user_id",
+                @as: "doctor"
+            )
+            .Unwind("doctor", new AggregateUnwindOptions<BsonDocument>
+            {
+                PreserveNullAndEmptyArrays = true
+            })            
             // Check if User has Add Post To BookMark or not
             .AppendStage<BsonDocument>(new BsonDocument("$lookup", new BsonDocument
             {
@@ -161,10 +179,10 @@ public sealed class GetPostByIdQueryHandler(IMongoDbContext context, IPostReposi
         return document;
     }
 
-    private async Task UpdateViewPost(string id, CancellationToken cancellationToken)
+    private async Task UpdateViewPost(ObjectId id, CancellationToken cancellationToken)
     {
         // Update View for Post
-        var postFound = await postRepository.FindSingleAsync(post => post.Id == ObjectId.Parse(id), cancellationToken) ?? throw new PostException.PostNotFoundException();
+        var postFound = await postRepository.FindSingleAsync(post => post.Id == id, cancellationToken) ?? throw new PostException.PostNotFoundException();
         postFound.UpdateViewPost();
         await unitOfWork.StartTransactionAsync();
         try

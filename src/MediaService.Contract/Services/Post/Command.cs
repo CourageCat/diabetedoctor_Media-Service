@@ -1,2 +1,4 @@
-﻿namespace MediaService.Contract.Services.Post;
-public record CreatePostCommand(string Title, string Content, string ContentHtml, IFormFile Image, List<string>? References, string CategoryId, string UserId) : ICommand;
+﻿using MongoDB.Bson;
+
+namespace MediaService.Contract.Services.Post;
+public record CreatePostCommand(string Title, string Content, string ContentHtml, IFormFile Image, List<string>? References, ObjectId CategoryId, string ModeratorId, string DoctorId) : ICommand;

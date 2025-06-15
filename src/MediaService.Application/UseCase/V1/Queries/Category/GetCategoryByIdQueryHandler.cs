@@ -20,7 +20,7 @@ public sealed class GetCategoryByIdQueryHandler(IMongoDbContext context) : IQuer
             { "number_of_posts", 1 }
         };
         var result = await context.Categories.Aggregate()
-            .Match(c => c.Id == ObjectId.Parse(request.Id))
+            .Match(c => c.Id == request.Id)
             .Sort(Builders<Domain.Models.Category>.Sort.Descending(c => c.CreatedDate))
             .Lookup(
                 foreignCollectionName: nameof(Domain.Models.PostCategory),

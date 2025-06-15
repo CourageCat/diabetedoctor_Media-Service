@@ -4,6 +4,7 @@ using MediaService.Contract.Infrastructure.Services;
 using MediaService.Contract.Services.BookMark;
 using MediaService.Contract.Services.Post;
 using Microsoft.AspNetCore.Authorization;
+using MongoDB.Bson;
 using static MediaService.Contract.Services.Post.Filter;
 namespace MediaService.Presentation.Endpoints.V1;
 public static class BookMarkEndpoint
@@ -21,7 +22,7 @@ public static class BookMarkEndpoint
         return builder;
     }
     private static async Task<IResult> HandleUpdateBookMarkAsync(ISender sender, IUserContext userContext,
-        [FromRoute] string postId)
+        [FromRoute] ObjectId postId)
     {
         var userId = userContext.UserId;
         var result = await sender.Send(new UpdateBookMarkCommand(postId, userId));
@@ -65,7 +66,7 @@ public static class BookMarkEndpoint
         {
             Title = title,
             Type = error.Code,
-            Detail = error.Message,
+            Detail = (string)error.Message,
             Status = status,
             Extensions = { { nameof(errors), errors } }
         };

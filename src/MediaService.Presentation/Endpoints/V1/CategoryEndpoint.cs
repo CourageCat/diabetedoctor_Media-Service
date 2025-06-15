@@ -2,6 +2,7 @@
 using MediaService.Contract.Infrastructure.Services;
 using MediaService.Contract.Services.Category;
 using Microsoft.AspNetCore.Authorization;
+using MongoDB.Bson;
 namespace MediaService.Presentation.Endpoints.V1;
 public static class CategoryEndpoint
 {
@@ -40,7 +41,7 @@ public static class CategoryEndpoint
         return Results.Ok(result);
     }
 
-    private static async Task<IResult> HandleGetCategoryByIdAsync(ISender sender, [FromRoute] string Id)
+    private static async Task<IResult> HandleGetCategoryByIdAsync(ISender sender, [FromRoute] ObjectId Id)
     {
         var result = await sender.Send(new GetCategoryByIdQuery(Id));
         if (result.IsFailure)
@@ -49,7 +50,7 @@ public static class CategoryEndpoint
         return Results.Ok(result);
     }
 
-    private static async Task<IResult> HandleDeleteCategoryAsync(ISender sender, [FromQuery] string Id)
+    private static async Task<IResult> HandleDeleteCategoryAsync(ISender sender, [FromQuery] ObjectId Id)
     {
         var result = await sender.Send(new DeleteCategoryCommand(Id));
         if (result.IsFailure)
@@ -58,7 +59,7 @@ public static class CategoryEndpoint
         return Results.Ok(result);
     }
 
-    private static async Task<IResult> HandleUpdateCategoryAsync(ISender sender, [FromQuery] string Id, [FromForm] UpdateCategoryRequestDTO updateDTO)
+    private static async Task<IResult> HandleUpdateCategoryAsync(ISender sender, [FromQuery] ObjectId Id, [FromForm] UpdateCategoryRequestDTO updateDTO)
     {
         var updateCommand = new UpdateCategoryCommand(Id, updateDTO.Name, updateDTO.Description, updateDTO.Image);
         var result = await sender.Send(updateCommand);
@@ -94,7 +95,7 @@ public static class CategoryEndpoint
         {
             Title = title,
             Type = error.Code,
-            Detail = error.Message,
+            Detail = (string)error.Message,
             Status = status,
             Extensions = { { nameof(errors), errors } }
         };

@@ -1,5 +1,6 @@
 ﻿using MediaService.Contract.Infrastructure.Services;
 using MediaService.Contract.Services.Like;
+using MongoDB.Bson;
 namespace MediaService.Presentation.Endpoints.V1;
 public static class LikeEndpoint
 {
@@ -14,7 +15,7 @@ public static class LikeEndpoint
         group.MapPost("{postId}", HandleLikePostAsync).RequireAuthorization();
         return builder;
     }
-    private static async Task<IResult> HandleLikePostAsync(ISender sender, IUserContext userContext, [FromRoute] string postId)
+    private static async Task<IResult> HandleLikePostAsync(ISender sender, IUserContext userContext, [FromRoute] ObjectId postId)
     {
         var userBookMarkedId = userContext.UserId;
         var result = await sender.Send(new LikePostCommand(userBookMarkedId ?? "", postId));
@@ -48,7 +49,7 @@ public static class LikeEndpoint
         {
             Title = title,
             Type = error.Code,
-            Detail = error.Message,
+            Detail = (string)error.Message,
             Status = status,
             Extensions = { { nameof(errors), errors } }
         };

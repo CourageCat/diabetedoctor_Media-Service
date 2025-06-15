@@ -1,3 +1,5 @@
-﻿namespace MediaService.Contract.Services.FavouriteCategory;
+﻿using MongoDB.Bson;
 
-public record UpdateFavouriteCategoryCommand(List<string> CategoryIds, string UserId) : ICommand;
+namespace MediaService.Contract.Services.FavouriteCategory;
+
+public record UpdateFavouriteCategoryCommand(List<ObjectId> CategoryIds, string UserId) : ICommand;

@@ -20,8 +20,8 @@ public sealed class LikePostCommandHandler : ICommandHandler<LikePostCommand>
 
     public async Task<Result> Handle(LikePostCommand request, CancellationToken cancellationToken)
     {
-        var postFound = await _postRepository.FindSingleAsync(x => x.Id == ObjectId.Parse(request.PostId), cancellationToken) ?? throw new PostException.PostNotFoundException();
-        var likedPostFound = await _postLikeRepository.FindSingleAsync(x => x.PostId == ObjectId.Parse(request.PostId) && x.UserId == UserId.Of(request.UserId), cancellationToken);
+        var postFound = await _postRepository.FindSingleAsync(x => x.Id == request.PostId, cancellationToken) ?? throw new PostException.PostNotFoundException();
+        var likedPostFound = await _postLikeRepository.FindSingleAsync(x => x.PostId == request.PostId && x.UserId == UserId.Of(request.UserId), cancellationToken);
         try
         {
             await _unitOfWork.StartTransactionAsync();
