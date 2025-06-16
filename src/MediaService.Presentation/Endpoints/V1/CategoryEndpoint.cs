@@ -1,6 +1,8 @@
 ﻿using MediaService.Contract.DTOs.CategoryDTOs;
+using MediaService.Contract.DTOs.PostDTOs;
 using MediaService.Contract.Infrastructure.Services;
 using MediaService.Contract.Services.Category;
+using MediaService.Contract.Services.Post;
 using Microsoft.AspNetCore.Authorization;
 using MongoDB.Bson;
 namespace MediaService.Presentation.Endpoints.V1;
@@ -17,6 +19,7 @@ public static class CategoryEndpoint
         group.MapPost("", HandleCreateCategoryAsync);
         group.MapGet("", HandleGetAllCategoriesAsync).RequireAuthorization();
         group.MapGet("{id}", HandleGetCategoryByIdAsync).RequireAuthorization();
+        group.MapGet("/top-post", HandleGetTopPostCategoriesAsync).RequireAuthorization();
         //group.MapDelete("delete-category", HandleDeleteCategoryAsync);
         group.MapPut("", HandleUpdateCategoryAsync);
         return builder;
@@ -47,6 +50,15 @@ public static class CategoryEndpoint
         if (result.IsFailure)
             return HandlerFailure(result);
 
+        return Results.Ok(result);
+    }
+
+    private static async Task<IResult> HandleGetTopPostCategoriesAsync(ISender sender, IUserContext userContext, [AsParameters] GetTopPostCategoriesRequestDTO request)
+    {
+        var userAddedToFavouriteId = userContext.UserId;
+        var result = await sender.Send(new GetTopPostCategoriesQuery(userAddedToFavouriteId, request.NumberOfCategories));
+        if (result.IsFailure)
+            return HandlerFailure(result);
         return Results.Ok(result);
     }
 

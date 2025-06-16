@@ -22,8 +22,8 @@ public sealed class GetTopViewPostsQueryHandler(IMongoDbContext mongoDbContext) 
         }
         result = result.OrderByDescending(post => post.View).ToList();
         return Result.Success(new Success<IEnumerable<PostResponse>>(
-            PostMessage.GetAllPostsSuccessfully.GetMessage().Code,
-            PostMessage.GetAllPostsSuccessfully.GetMessage().Message, result));
+            PostMessage.GetTopViewPostsSuccessfully.GetMessage().Code,
+            PostMessage.GetTopViewPostsSuccessfully.GetMessage().Message, result));
     }
 
     private async Task<IEnumerable<PostResponse>> GetPostsAsync(string? userBookMarkedId, int numberOfPosts, DateTime startDate, DateTime endDate, CancellationToken cancellationToken)

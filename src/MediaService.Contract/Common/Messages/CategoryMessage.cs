@@ -10,16 +10,18 @@ public enum CategoryMessage
 
     [Message("Tất cả thể loại:", "category03")]
     GetAllCategoriesSuccessfully,
+    [Message("Tất cả thể loại có số lượng bài viết cao nhất:", "category04")]
+    GetTopPostCategoriesSuccessfully,
 
-    [Message("Không tìm thấy thể loại!", "category03")]
+    [Message("Không tìm thấy thể loại!", "category05")]
     CategoryNotFoundException,
 
-    [Message("Chi tiết của thể loại:", "category04")]
+    [Message("Chi tiết của thể loại:", "category06")]
     GetCategoryByIdSuccessfully,
 
-    [Message("Xóa thể loại thành công.", "category05")]
+    [Message("Xóa thể loại thành công.", "category07")]
     DeleteCategorySuccessfully,
 
-    [Message("Cập nhật thể loại thành công.", "category06")]
+    [Message("Cập nhật thể loại thành công.", "category08")]
     UpdateCategorySuccessfully,
 }
