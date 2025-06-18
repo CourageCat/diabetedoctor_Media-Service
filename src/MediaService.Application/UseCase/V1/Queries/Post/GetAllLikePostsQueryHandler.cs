@@ -10,9 +10,9 @@ using System.Text;
 using static MediaService.Contract.Services.Post.Filter;
 
 namespace MediaService.Application.UseCase.V1.Queries.Post;
-public sealed class GetAllLikePostsQueryHandler(IMongoDbContext context, INormalizeService normalizeService) : IQueryHandler<GetAllLikePostsQuery, Success<PagedList<PostLikeResponse>>>
+public sealed class GetAllLikePostsQueryHandler(IMongoDbContext context, INormalizeService normalizeService) : IQueryHandler<GetAllLikePostsQuery, Success<PagedList<PostResponse>>>
 {
-    public async Task<Result<Success<PagedList<PostLikeResponse>>>> Handle(GetAllLikePostsQuery request, CancellationToken cancellationToken)
+    public async Task<Result<Success<PagedList<PostResponse>>>> Handle(GetAllLikePostsQuery request, CancellationToken cancellationToken)
     {
         var filter = request.FilterParams;
         var cursorValues = new List<string>();
@@ -32,8 +32,8 @@ public sealed class GetAllLikePostsQueryHandler(IMongoDbContext context, INormal
             var lastPostFromBookMark = postsLikedFound.ToList()[^1];
             nextCursor = Convert.ToBase64String(Encoding.UTF8.GetBytes($"{GetSortCursorValue(lastPostFromBookMark, request.SortType)}|{lastPostFromBookMark.Id}"));
         }
-        var result = PagedList<PostLikeResponse>.Create(postsLikedFound.ToList(), request.PageSize, nextCursor, hasNext);
-        return Result.Success(new Success<PagedList<PostLikeResponse>>(
+        var result = PagedList<PostResponse>.Create(postsLikedFound.ToList(), request.PageSize, nextCursor, hasNext);
+        return Result.Success(new Success<PagedList<PostResponse>>(
             PostMessage.GetAllLikePostsSuccessfully.GetMessage().Code,
             PostMessage.GetAllLikePostsSuccessfully.GetMessage().Message, result));
     }
@@ -118,7 +118,7 @@ public sealed class GetAllLikePostsQueryHandler(IMongoDbContext context, INormal
         return builder.And(builderSearches, builderFilters);
     }
 
-    private string GetSortCursorValue(PostLikeResponse post, string sortType)
+    private string GetSortCursorValue(PostResponse post, string sortType)
     {
         var result = sortType switch
         {
@@ -134,7 +134,7 @@ public sealed class GetAllLikePostsQueryHandler(IMongoDbContext context, INormal
     }
 
 
-    private async Task<List<PostLikeResponse>> GetAllLikePostsAsync(FilterDefinition<Domain.Models.Post> filterExpression, string? userId, ObjectId? categoryId, string sortType, DateTime? cursorLikedDate, bool isSortASC, int pageSize, CancellationToken cancellationToken)
+    private async Task<List<PostResponse>> GetAllLikePostsAsync(FilterDefinition<Domain.Models.Post> filterExpression, string? userId, ObjectId? categoryId, string sortType, DateTime? cursorLikedDate, bool isSortASC, int pageSize, CancellationToken cancellationToken)
     {
         var postProjection = new BsonDocument()
         {
@@ -153,15 +153,8 @@ public sealed class GetAllLikePostsQueryHandler(IMongoDbContext context, INormal
                     { "public_url", "$moderator.avatar.public_url" },
                 }
             },
-            {
-                "doctor", new BsonDocument
-                {
-                    { "_id", "$doctor.user_id._id" },
-                    { "full_name", "$doctor.full_name" },
-                    { "public_url", "$doctor.avatar.public_url" },
-                }
-            },
             { "is_bookmarked", 1 },
+            { "is_liked", true },
             { "word_count", 1 },
             { "liked_date", "$likedpost.created_date" }
         };
@@ -224,7 +217,7 @@ public sealed class GetAllLikePostsQueryHandler(IMongoDbContext context, INormal
                 { "likedpost", new BsonDocument("$ne", new BsonArray()) }
             }))
             // Join
-            .Lookup<Domain.Models.PostCategory, Domain.Models.Category, IEnumerable<Domain.Models.Category>, PostFromBookMarkResponse>(
+            .Lookup<Domain.Models.PostCategory, Domain.Models.Category, IEnumerable<Domain.Models.Category>, PostResponse>(
                 foreignCollection: context.PostCategories,
                 let: new BsonDocument("postId", "$_id"),
                 lookupPipeline: lookupPipeline,
@@ -237,16 +230,6 @@ public sealed class GetAllLikePostsQueryHandler(IMongoDbContext context, INormal
                 @as: "moderator"
             )
             .Unwind("moderator", new AggregateUnwindOptions<BsonDocument>
-            {
-                PreserveNullAndEmptyArrays = true
-            })
-            .Lookup(
-                foreignCollectionName: nameof(Domain.Models.User),
-                localField: "doctor_id",
-                foreignField: "user_id",
-                @as: "doctor"
-            )
-            .Unwind("doctor", new AggregateUnwindOptions<BsonDocument>
             {
                 PreserveNullAndEmptyArrays = true
             })
@@ -264,6 +247,10 @@ public sealed class GetAllLikePostsQueryHandler(IMongoDbContext context, INormal
                 { "likedpost.created_date", new BsonDocument(isSortASC ? "$gt" : "$lt", cursorLikedDate) }
             }) : new BsonDocument("$match", new BsonDocument()))
             .Limit(pageSize + 1)
+            // Add Field IsLiked and assign true value
+            .AppendStage<BsonDocument>(new BsonDocument("$addFields",
+                new BsonDocument("is_liked", true)
+            ))
             // Check if User has bookmarked post or not
             .AppendStage<BsonDocument>(new BsonDocument("$lookup", new BsonDocument
             {
@@ -307,7 +294,7 @@ public sealed class GetAllLikePostsQueryHandler(IMongoDbContext context, INormal
             ))
             // Select fields
             .Project(postProjection)
-            .As<PostLikeResponse>()
+            .As<PostResponse>()
             .ToListAsync(cancellationToken);
         return documents;
     }

@@ -156,17 +156,9 @@ public sealed class GetAllPostsQueryHandler(IMongoDbContext context, INormalizeS
                     { "public_url", "$moderator.avatar.public_url" },
                 }
             },
-            {
-                "doctor", new BsonDocument
-                {
-                    { "_id", "$doctor.user_id._id" },
-                    { "full_name", "$doctor.full_name" },
-                    { "public_url", "$doctor.avatar.public_url" },
-                }
-            },
             { "is_bookmarked", 1 },
             { "is_liked", 1 },
-            { "word_count", 1 }
+            { "word_count", 1 },
         };
         var categoryProjection = new BsonDocument()
         {
@@ -206,16 +198,6 @@ public sealed class GetAllPostsQueryHandler(IMongoDbContext context, INormalizeS
                 @as: "moderator"
             )
             .Unwind("moderator", new AggregateUnwindOptions<BsonDocument>
-            {
-                PreserveNullAndEmptyArrays = true
-            })
-            .Lookup(
-                foreignCollectionName: nameof(Domain.Models.User),
-                localField: "doctor_id",
-                foreignField: "user_id",
-                @as: "doctor"
-            )
-            .Unwind("doctor", new AggregateUnwindOptions<BsonDocument>
             {
                 PreserveNullAndEmptyArrays = true
             })

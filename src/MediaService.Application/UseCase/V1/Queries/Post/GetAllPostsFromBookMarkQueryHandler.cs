@@ -10,9 +10,9 @@ using System.Text;
 using static MediaService.Contract.Services.Post.Filter;
 
 namespace MediaService.Application.UseCase.V1.Queries.Post;
-public sealed class GetAllPostsFromBookMarkQueryHandler(IMongoDbContext context, INormalizeService normalizeService) : IQueryHandler<GetAllPostsFromBookMarkQuery, Success<PagedList<PostFromBookMarkResponse>>>
+public sealed class GetAllPostsFromBookMarkQueryHandler(IMongoDbContext context, INormalizeService normalizeService) : IQueryHandler<GetAllPostsFromBookMarkQuery, Success<PagedList<PostResponse>>>
 {
-    public async Task<Result<Success<PagedList<PostFromBookMarkResponse>>>> Handle(GetAllPostsFromBookMarkQuery request, CancellationToken cancellationToken)
+    public async Task<Result<Success<PagedList<PostResponse>>>> Handle(GetAllPostsFromBookMarkQuery request, CancellationToken cancellationToken)
     {
         var filter = request.FilterParams;
         var cursorValues = new List<string>();
@@ -32,8 +32,8 @@ public sealed class GetAllPostsFromBookMarkQueryHandler(IMongoDbContext context,
             var lastPostFromBookMark = postsFromBookMarkFound.ToList()[^1];
             nextCursor = Convert.ToBase64String(Encoding.UTF8.GetBytes($"{GetSortCursorValue(lastPostFromBookMark, request.SortType)}|{lastPostFromBookMark.Id}"));
         }
-        var result = PagedList<PostFromBookMarkResponse>.Create(postsFromBookMarkFound.ToList(), request.PageSize, nextCursor, hasNext);
-        return Result.Success(new Success<PagedList<PostFromBookMarkResponse>>(
+        var result = PagedList<PostResponse>.Create(postsFromBookMarkFound.ToList(), request.PageSize, nextCursor, hasNext);
+        return Result.Success(new Success<PagedList<PostResponse>>(
             PostMessage.GetAllPostsFromBookMarkSuccessfully.GetMessage().Code,
             PostMessage.GetAllPostsFromBookMarkSuccessfully.GetMessage().Message, result));
     }
@@ -118,7 +118,7 @@ public sealed class GetAllPostsFromBookMarkQueryHandler(IMongoDbContext context,
         return builder.And(builderSearches, builderFilters);
     }
 
-    private string GetSortCursorValue(PostFromBookMarkResponse post, string sortType)
+    private string GetSortCursorValue(PostResponse post, string sortType)
     {
         var result = sortType switch
         {
@@ -134,7 +134,7 @@ public sealed class GetAllPostsFromBookMarkQueryHandler(IMongoDbContext context,
     }
 
 
-    private async Task<List<PostFromBookMarkResponse>> GetAllPostsFromBookMarkAsync(FilterDefinition<Domain.Models.Post> filterExpression, string? userId, ObjectId? categoryId, string sortType, DateTime? cursorBookMarkedDate, bool isSortASC, int pageSize, CancellationToken cancellationToken)
+    private async Task<List<PostResponse>> GetAllPostsFromBookMarkAsync(FilterDefinition<Domain.Models.Post> filterExpression, string? userId, ObjectId? categoryId, string sortType, DateTime? cursorBookMarkedDate, bool isSortASC, int pageSize, CancellationToken cancellationToken)
     {
         var postProjection = new BsonDocument()
         {
@@ -153,14 +153,7 @@ public sealed class GetAllPostsFromBookMarkQueryHandler(IMongoDbContext context,
                     { "public_url", "$moderator.avatar.public_url" },
                 }
             },
-            {
-                "doctor", new BsonDocument
-                {
-                    { "_id", "$doctor.user_id._id" },
-                    { "full_name", "$doctor.full_name" },
-                    { "public_url", "$doctor.avatar.public_url" },
-                }
-            },
+            { "is_bookmarked", 1 },
             { "is_liked", 1 },
             { "word_count", 1 },
             { "bookmarked_date", "$bookmark.created_date" }
@@ -224,7 +217,7 @@ public sealed class GetAllPostsFromBookMarkQueryHandler(IMongoDbContext context,
                 { "bookmark", new BsonDocument("$ne", new BsonArray()) }
             }))
             // Join
-            .Lookup<Domain.Models.PostCategory, Domain.Models.Category, IEnumerable<Domain.Models.Category>, PostFromBookMarkResponse>(
+            .Lookup<Domain.Models.PostCategory, Domain.Models.Category, IEnumerable<Domain.Models.Category>, PostResponse>(
                 foreignCollection: context.PostCategories,
                 let: new BsonDocument("postId", "$_id"),
                 lookupPipeline: lookupPipeline,
@@ -237,16 +230,6 @@ public sealed class GetAllPostsFromBookMarkQueryHandler(IMongoDbContext context,
                 @as: "moderator"
             )
             .Unwind("moderator", new AggregateUnwindOptions<BsonDocument>
-            {
-                PreserveNullAndEmptyArrays = true
-            })
-            .Lookup(
-                foreignCollectionName: nameof(Domain.Models.User),
-                localField: "doctor_id",
-                foreignField: "user_id",
-                @as: "doctor"
-            )
-            .Unwind("doctor", new AggregateUnwindOptions<BsonDocument>
             {
                 PreserveNullAndEmptyArrays = true
             })
@@ -264,6 +247,10 @@ public sealed class GetAllPostsFromBookMarkQueryHandler(IMongoDbContext context,
                 { "bookmark.created_date", new BsonDocument(isSortASC ? "$gt" : "$lt", cursorBookMarkedDate) }
             }) : new BsonDocument("$match", new BsonDocument()))
             .Limit(pageSize + 1)
+            // Add Field IsBookMarked and assign true value
+            .AppendStage<BsonDocument>(new BsonDocument("$addFields",
+                new BsonDocument("is_bookmarked", true)
+            ))
             // Check if User has liked post or not
             .AppendStage<BsonDocument>(new BsonDocument("$lookup", new BsonDocument
             {
@@ -307,7 +294,7 @@ public sealed class GetAllPostsFromBookMarkQueryHandler(IMongoDbContext context,
             ))
             // Select fields
             .Project(postProjection)
-            .As<PostFromBookMarkResponse>()
+            .As<PostResponse>()
             .ToListAsync(cancellationToken);
         return documents;
     }
