@@ -22,7 +22,7 @@ public sealed class GetAllPostsFromBookMarkQueryHandler(IMongoDbContext context,
             cursorValues.AddRange(decoded.Split('|').ToList());
         }
         var filterExpression = GetExpressionFilter(filter, request.IsSortASC, request.SortType, cursorValues);
-        var postsFromBookMarkFound = await GetAllPostsFromBookMarkAsync(filterExpression, filter.UserId, filter.CategoryId != null ? filter.CategoryId : null, request.SortType, (request.SortType.Equals("bookmarkedDate") && cursorValues.Count != 0) ? DateTime.Parse(cursorValues[0]) : null, request.IsSortASC, request.PageSize, cancellationToken);
+        var postsFromBookMarkFound = await GetAllPostsFromBookMarkAsync(filterExpression, filter.UserId, filter.CategoryIds, request.SortType, (request.SortType.Equals("bookmarkedDate") && cursorValues.Count != 0) ? DateTime.Parse(cursorValues[0]) : null, request.IsSortASC, request.PageSize, cancellationToken);
         var hasNext = postsFromBookMarkFound.Count > request.PageSize;
         var nextCursor = "";
 
@@ -134,7 +134,7 @@ public sealed class GetAllPostsFromBookMarkQueryHandler(IMongoDbContext context,
     }
 
 
-    private async Task<List<PostResponse>> GetAllPostsFromBookMarkAsync(FilterDefinition<Domain.Models.Post> filterExpression, string? userId, ObjectId? categoryId, string sortType, DateTime? cursorBookMarkedDate, bool isSortASC, int pageSize, CancellationToken cancellationToken)
+    private async Task<List<PostResponse>> GetAllPostsFromBookMarkAsync(FilterDefinition<Domain.Models.Post> filterExpression, string? userId, ObjectId[]? categoryIds, string sortType, DateTime? cursorBookMarkedDate, bool isSortASC, int pageSize, CancellationToken cancellationToken)
     {
         var postProjection = new BsonDocument()
         {
@@ -234,10 +234,12 @@ public sealed class GetAllPostsFromBookMarkQueryHandler(IMongoDbContext context,
                 PreserveNullAndEmptyArrays = true
             })
             // Filter by CategoryId
-            .AppendStage<BsonDocument>(categoryId != null ? new BsonDocument("$match", new BsonDocument
+            .AppendStage<BsonDocument>(categoryIds != null && categoryIds.Any()
+            ? new BsonDocument("$match", new BsonDocument
             {
-                { "categories._id", new BsonDocument("$eq", categoryId) }
-            }) : new BsonDocument("$match", new BsonDocument()))
+                { "categories._id", new BsonDocument("$all", new BsonArray(categoryIds)) }
+            })
+            : new BsonDocument("$match", new BsonDocument()))
             .As<Domain.Models.Post>()
             .Sort(sortType.Equals("bookmarkedDate") ? new BsonDocument("bookmark.created_date", isSortASC ? 1 : -1) : sortDefinition)
             // Filter

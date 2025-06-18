@@ -47,7 +47,7 @@ public static class PostEndpoint
     [AsParameters] QueryFilter filter)
     {
         var userBookMarkedId = userContext.UserId;
-        var filterParams = new PostFilter(request.SearchContent, request.CategoryId, userBookMarkedId, request.ModeratorId, request.DoctorId);
+        var filterParams = new PostFilter(request.SearchContent, request.CategoryIds, userBookMarkedId, request.ModeratorId, request.DoctorId);
         var result = await sender.Send(new GetAllPostsQuery(filter.Cursor, filter.PageSize ?? 10, filterParams, filter.SortType ?? "createdDate", filter.IsSortASC ?? false));
         if (result.IsFailure)
             return HandlerFailure(result);
@@ -78,7 +78,7 @@ public static class PostEndpoint
     [AsParameters] QueryFilter filter)
     {
         var userId = userContext.UserId;
-        var filterParams = new PostFilter(request.SearchContent, request.CategoryId, userId, request.ModeratorId, request.DoctorId);
+        var filterParams = new PostFilter(request.SearchContent, request.CategoryIds, userId, request.ModeratorId, request.DoctorId);
         var result = await sender.Send(new GetAllLikePostsQuery(filter.Cursor, filter.PageSize ?? 10, filterParams, filter.SortType ?? "createdDate", filter.IsSortASC ?? false));
         if (result.IsFailure)
             return HandlerFailure(result);
@@ -89,7 +89,7 @@ public static class PostEndpoint
     [AsParameters] QueryFilter filter)
     {
         var userId = userContext.UserId;
-        var filterParams = new PostFilter(request.SearchContent, request.CategoryId, userId, request.ModeratorId, request.DoctorId);
+        var filterParams = new PostFilter(request.SearchContent, request.CategoryIds, userId, request.ModeratorId, request.DoctorId);
         var result = await sender.Send(new GetAllPostsFromBookMarkQuery(filter.Cursor, filter.PageSize ?? 10, filterParams, filter.SortType ?? "createdDate", filter.IsSortASC ?? false));
         if (result.IsFailure)
             return HandlerFailure(result);

@@ -25,7 +25,7 @@ public sealed class GetAllPostsQueryHandler(IMongoDbContext context, INormalizeS
             cursorValues.AddRange(decoded.Split('|').ToList());
         }
         var filterExpression = GetExpressionFilter(filter, request.IsSortASC, request.SortType, cursorValues);
-        var postsFound = await GetPostsAsync(filterExpression, filter.UserId, filter.CategoryId, request.SortType, request.IsSortASC, request.PageSize, cancellationToken);
+        var postsFound = await GetPostsAsync(filterExpression, filter.UserId, filter.CategoryIds, request.SortType, request.IsSortASC, request.PageSize, cancellationToken);
         var hasNext = postsFound.Count > request.PageSize;
         var nextCursor = "";
 
@@ -136,7 +136,7 @@ public sealed class GetAllPostsQueryHandler(IMongoDbContext context, INormalizeS
     }
 
 
-    private async Task<List<PostResponse>> GetPostsAsync(FilterDefinition<Domain.Models.Post> filterExpression, string? userId, ObjectId? categoryId, string sortType, bool isSortASC, int pageSize, CancellationToken cancellationToken)
+    private async Task<List<PostResponse>> GetPostsAsync(FilterDefinition<Domain.Models.Post> filterExpression, string? userId, ObjectId[]? categoryIds, string sortType, bool isSortASC, int pageSize, CancellationToken cancellationToken)
     {
 
         var postProjection = new BsonDocument()
@@ -202,10 +202,12 @@ public sealed class GetAllPostsQueryHandler(IMongoDbContext context, INormalizeS
                 PreserveNullAndEmptyArrays = true
             })
             // Filter by CategoryId
-            .AppendStage<BsonDocument>(categoryId != null ? new BsonDocument("$match", new BsonDocument
+            .AppendStage<BsonDocument>(categoryIds != null && categoryIds.Any()
+            ? new BsonDocument("$match", new BsonDocument
             {
-                { "categories._id", new BsonDocument("$eq", categoryId) }
-            }) : new BsonDocument("$match", new BsonDocument()))
+                { "categories._id", new BsonDocument("$all", new BsonArray(categoryIds)) }
+            })
+            : new BsonDocument("$match", new BsonDocument()))
             .As<Domain.Models.Post>()
             .Sort(sortDefinition)
             // Filter

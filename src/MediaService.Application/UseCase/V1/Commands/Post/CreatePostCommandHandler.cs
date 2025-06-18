@@ -42,17 +42,19 @@ public sealed class CreatePostCommandHandler : ICommandHandler<CreatePostCommand
         var imageUploaded = await _mediaService.UploadImageAsync(request.Image.Name, request.Image);
         var imageConverted = Image.Of(imageUploaded.PublicImageId, imageUploaded.ImageUrl);
 
+        // Update Media Collection
+        var mediaAddedId = ObjectId.GenerateNewId();
+        var mediaAdded = Domain.Models.Media.Create(mediaAddedId, imageConverted.PublicId, imageConverted.PublicUrl);
+
         var postAddedId = ObjectId.GenerateNewId();
         var postAdded = Domain.Models.Post.Create(postAddedId, request.Title, _normalizeService.GetNormalizeString(request.Title), request.Content, request.ContentHtml, Status.Pending, imageConverted, request.References, moderatorFound.UserId, doctorFound.UserId);
+
         await _unitOfWork.StartTransactionAsync();
 
         try
         {
-            await _postRepository.CreateAsync(_unitOfWork.ClientSession, postAdded, cancellationToken);
-            // Update Media Collection
-            var mediaAddedId = ObjectId.GenerateNewId();
-            var mediaAdded = Domain.Models.Media.Create(mediaAddedId, imageConverted.PublicId, imageConverted.PublicUrl);
             await _mediaRepository.CreateAsync(_unitOfWork.ClientSession, mediaAdded, cancellationToken);
+            await _postRepository.CreateAsync(_unitOfWork.ClientSession, postAdded, cancellationToken);
             await _unitOfWork.CommitTransactionAsync();
             // Send Event
             await PublishPostCreatedEvent(postAdded);
