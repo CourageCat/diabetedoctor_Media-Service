@@ -237,7 +237,7 @@ public sealed class GetAllPostsFromBookMarkQueryHandler(IMongoDbContext context,
             .AppendStage<BsonDocument>(categoryIds != null && categoryIds.Any()
             ? new BsonDocument("$match", new BsonDocument
             {
-                { "categories._id", new BsonDocument("$all", new BsonArray(categoryIds)) }
+                { "categories._id", new BsonDocument("$in", new BsonArray(categoryIds)) }
             })
             : new BsonDocument("$match", new BsonDocument()))
             .As<Domain.Models.Post>()
