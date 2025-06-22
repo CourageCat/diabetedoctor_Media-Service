@@ -20,9 +20,7 @@ public record PostResponse
     [BsonElement("content_html")]
     public string? ContentHtml { get; init; }
     [BsonElement("thumbnail")]
-    public string Thumbnail { get; init; }
-    [BsonElement("references")]
-    public List<string>? References { get; init; }
+    public string Thumbnail { get; init; } = default!;
     [BsonElement("created_date")]
     public DateTime CreatedDate { get; init; }
     [BsonElement("view")]

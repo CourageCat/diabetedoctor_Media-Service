@@ -26,6 +26,7 @@ public static class ServiceCollectionExtensions
             .AddScoped(typeof(IBookMarkRepository), typeof(BookMarkRepository))
             .AddScoped(typeof(IFavouriteCategoryRepository), typeof(FavouriteCategoryRepository))
             .AddScoped(typeof(IMediaRepository), typeof(MediaRepository))
-            .AddScoped(typeof(ILikeRepository), typeof(LikeRepository));
+            .AddScoped(typeof(ILikeRepository), typeof(LikeRepository))
+            .AddScoped(typeof(IPostCategoryRepository), typeof(PostCategoryRepository));
     }
 }

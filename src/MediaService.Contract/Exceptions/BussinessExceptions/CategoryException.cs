@@ -21,4 +21,12 @@ public static class CategoryException
                     CategoryMessage.CategoryNotFoundException.GetMessage().Code)
         { }
     }
+
+    public sealed class CategoriesNotFoundException : NotFoundException
+    {
+        public CategoriesNotFoundException()
+                : base(CategoryMessage.CategoriesNotFoundException.GetMessage().Message,
+                    CategoryMessage.CategoriesNotFoundException.GetMessage().Code)
+        { }
+    }
 }

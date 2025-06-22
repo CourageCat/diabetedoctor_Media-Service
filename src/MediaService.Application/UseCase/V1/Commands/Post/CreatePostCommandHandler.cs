@@ -1,8 +1,10 @@
-﻿using MediaService.Contract.Enumarations.Post;
+﻿using LinqKit;
+using MediaService.Contract.Enumarations.Post;
 using MediaService.Contract.Infrastructure.Services;
 using MediaService.Contract.Services.Post;
 using MediaService.Domain.Abstractions;
 using MediaService.Domain.Abstractions.Repositories;
+using MediaService.Domain.Models;
 using MediaService.Domain.ValueObjects;
 using MediatR;
 using MongoDB.Bson;
@@ -12,6 +14,7 @@ public sealed class CreatePostCommandHandler : ICommandHandler<CreatePostCommand
 {
     private readonly IPostRepository _postRepository;
     private readonly ICategoryRepository _categoryRepository;
+    private readonly IPostCategoryRepository _postCategoryRepository;
     private readonly IUserRepository _userRepository;
     private readonly IMediaRepository _mediaRepository;
     private readonly IMediaService _mediaService;
@@ -19,10 +22,11 @@ public sealed class CreatePostCommandHandler : ICommandHandler<CreatePostCommand
     private readonly INormalizeService _normalizeService;
     private readonly IUnitOfWork _unitOfWork;
 
-    public CreatePostCommandHandler(IPostRepository postRepository, ICategoryRepository categoryRepository, IUserRepository userRepository, IMediaRepository mediaRepository, IMediaService mediaService, IPublisher publisher, INormalizeService normalizeService, IUnitOfWork unitOfWork)
+    public CreatePostCommandHandler(IPostRepository postRepository, ICategoryRepository categoryRepository, IPostCategoryRepository postCategoryRepository, IUserRepository userRepository, IMediaRepository mediaRepository, IMediaService mediaService, IPublisher publisher, INormalizeService normalizeService, IUnitOfWork unitOfWork)
     {
         _postRepository = postRepository;
         _categoryRepository = categoryRepository;
+        _postCategoryRepository = postCategoryRepository;
         _userRepository = userRepository;
         _mediaRepository = mediaRepository;
         _mediaService = mediaService;
@@ -33,11 +37,26 @@ public sealed class CreatePostCommandHandler : ICommandHandler<CreatePostCommand
 
     public async Task<Result> Handle(CreatePostCommand request, CancellationToken cancellationToken)
     {
-        var categoryFound = await _categoryRepository.FindSingleAsync(x => x.Id == request.CategoryId, cancellationToken) ?? throw new CategoryException.CategoryNotFoundException();
+        // Find the correct list Categories
+        var categoryIds = request.CategoryIds.Select(x => ObjectId.Parse(x));
+        var existedCategories = await _categoryRepository.FindListAsync(x => categoryIds.Contains(x.Id), cancellationToken);
+        // Check if there are existed Category to Update then update, if not then do nothing
+        if (!existedCategories.Any())
+        {
+            throw new CategoryException.CategoriesNotFoundException();
+        }
 
-        var moderatorFound = await _userRepository.FindSingleAsync(x => x.UserId.Id == request.ModeratorId, cancellationToken) ?? throw new UserException.UserNotFoundException();
+        var moderatorFound = await _userRepository.FindSingleAsync(x => x.UserId.Id == request.ModeratorId, cancellationToken);
+        if (moderatorFound == null)
+        {
+            throw new UserException.UserNotFoundException();
+        }
 
-        var doctorFound = await _userRepository.FindSingleAsync(x => x.UserId.Id == request.DoctorId, cancellationToken) ?? throw new UserException.UserNotFoundException();
+        var doctorFound = await _userRepository.FindSingleAsync(x => x.UserId.Id == request.DoctorId, cancellationToken);
+        if (doctorFound == null)
+        {
+            throw new UserException.UserNotFoundException();
+        }
 
         var imageUploaded = await _mediaService.UploadImageAsync(request.Image.Name, request.Image);
         var imageConverted = Image.Of(imageUploaded.PublicImageId, imageUploaded.ImageUrl);
@@ -46,8 +65,17 @@ public sealed class CreatePostCommandHandler : ICommandHandler<CreatePostCommand
         var mediaAddedId = ObjectId.GenerateNewId();
         var mediaAdded = Domain.Models.Media.Create(mediaAddedId, imageConverted.PublicId, imageConverted.PublicUrl);
 
+        // Update Post Collection
+        request.ImageIds.Add(imageConverted.PublicId);
         var postAddedId = ObjectId.GenerateNewId();
-        var postAdded = Domain.Models.Post.Create(postAddedId, request.Title, _normalizeService.GetNormalizeString(request.Title), request.Content, request.ContentHtml, Status.Pending, imageConverted, request.References, moderatorFound.UserId, doctorFound.UserId);
+        var postAdded = Domain.Models.Post.Create(postAddedId, request.Title, _normalizeService.GetNormalizeString(request.Title), request.Content, request.ContentHtml, Status.Pending, imageConverted, request.ImageIds, moderatorFound.UserId, doctorFound.UserId);
+
+        // Update PostCategory Collection
+        var postCategoriesAdded = existedCategories.Select(pc =>
+        {
+            var postCategoryAddedId = ObjectId.GenerateNewId();
+            return PostCategory.Create(postCategoryAddedId, postAddedId, pc.Id);
+        });
 
         await _unitOfWork.StartTransactionAsync();
 
@@ -55,9 +83,10 @@ public sealed class CreatePostCommandHandler : ICommandHandler<CreatePostCommand
         {
             await _mediaRepository.CreateAsync(_unitOfWork.ClientSession, mediaAdded, cancellationToken);
             await _postRepository.CreateAsync(_unitOfWork.ClientSession, postAdded, cancellationToken);
+            await _postCategoryRepository.CreateManyAsync(_unitOfWork.ClientSession, postCategoriesAdded, cancellationToken);
             await _unitOfWork.CommitTransactionAsync();
             // Send Event
-            await PublishPostCreatedEvent(postAdded);
+            //await PublishPostCreatedEvent(postAdded);
             // Return Result
             return Result.Success(new Success(PostMessage.CreatePostSuccessfully.GetMessage().Code, PostMessage.CreatePostSuccessfully.GetMessage().Message));
         }

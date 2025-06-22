@@ -20,6 +20,7 @@ public sealed class GetAllCategoriesQueryHandler(IMongoDbContext context) : IQue
             { "number_of_posts", 1 }
         };
         var result = await context.Categories.Aggregate()
+            .Match(c => c.IsDeleted == false)
             .Sort(Builders<Domain.Models.Category>.Sort.Descending(c => c.CreatedDate).Ascending(c => c.Name))
             .Lookup(
                 foreignCollectionName: nameof(Domain.Models.PostCategory),

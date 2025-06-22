@@ -36,7 +36,7 @@ public static class PostEndpoint
         [FromForm] CreatePostRequestDTO request)
     {
         var userId = userContext.UserId;
-        var createCommand = new CreatePostCommand(request.Title, request.Content, request.ContentHtml, request.Image, request.References, request.CategoryId, userId ?? "", request.DoctorId);
+        var createCommand = new CreatePostCommand(request.Title, request.Content, request.ContentHtml, request.Image,  request.CategoryIds, request.ImageIds, userId ?? "", request.DoctorId);
         var result = await sender.Send(createCommand);
         if (result.IsFailure)
             return HandlerFailure(result);

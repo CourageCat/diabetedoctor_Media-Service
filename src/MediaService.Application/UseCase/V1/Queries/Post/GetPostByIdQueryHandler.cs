@@ -1,4 +1,5 @@
 ﻿using MediaService.Contract.DTOs.PostDTOs;
+using MediaService.Contract.Enumarations.Post;
 using MediaService.Contract.Services.Post;
 using MediaService.Domain.Abstractions.Repositories;
 using MongoDB.Bson;
@@ -73,7 +74,7 @@ public sealed class GetPostByIdQueryHandler(IMongoDbContext context, IPostReposi
             .As<Domain.Models.PostCategory, BsonDocument, Domain.Models.Category>();
         var document = await context.Posts.Aggregate()
             // Filter
-            .Match(x => x.Id == id && x.Status == Contract.Enumarations.Post.Status.Approved)
+            .Match(x => x.Id == id && x.Status == Status.Approved && x.IsDeleted == false)
             // Join
             .Lookup<Domain.Models.PostCategory, Domain.Models.Category, IEnumerable<Domain.Models.Category>, PostResponse>(
                 foreignCollection: context.PostCategories,

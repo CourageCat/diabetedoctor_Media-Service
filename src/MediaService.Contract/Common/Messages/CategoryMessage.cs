@@ -15,13 +15,15 @@ public enum CategoryMessage
 
     [Message("Không tìm thấy thể loại!", "category05")]
     CategoryNotFoundException,
+    [Message("Không tìm thấy các thể loại đã chọn!", "category06")]
+    CategoriesNotFoundException,
 
-    [Message("Chi tiết của thể loại:", "category06")]
+    [Message("Chi tiết của thể loại:", "category07")]
     GetCategoryByIdSuccessfully,
 
-    [Message("Xóa thể loại thành công.", "category07")]
+    [Message("Xóa thể loại thành công.", "category08")]
     DeleteCategorySuccessfully,
 
-    [Message("Cập nhật thể loại thành công.", "category08")]
+    [Message("Cập nhật thể loại thành công.", "category09")]
     UpdateCategorySuccessfully,
 }

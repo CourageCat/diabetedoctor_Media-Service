@@ -15,7 +15,8 @@ namespace MediaService.Contract.Services.Post.Validators
             RuleFor(x => x.Image)
             .NotNull().WithMessage("Hình ảnh không được để trống!")
             .Must(BeAValidImage).WithMessage("Hình ảnh phải tuân theo các format (JPG, JPEG, PNG, GIF, BMP)!");
-            RuleFor(x => x.CategoryId).NotEmpty().WithMessage("Id của thể loại không được để trống!");
+            RuleFor(x => x.CategoryIds).NotEmpty().WithMessage("Các thể loại của người dùng không được để trống!");
+            RuleFor(x => x.ImageIds).NotEmpty().WithMessage("Id của các hình ảnh không được để trống!");
             RuleFor(x => x.ModeratorId).NotEmpty().WithMessage("Id của người dùng không được để trống!");
             RuleFor(x => x.DoctorId).NotEmpty().WithMessage("Id của người dùng không được để trống!");
         }

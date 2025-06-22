@@ -1,4 +1,5 @@
-﻿using MongoDB.Bson;
+﻿using Microsoft.AspNetCore.Mvc;
+using MongoDB.Bson;
 
 namespace MediaService.Contract.DTOs.PostDTOs;
 public record CreatePostRequestDTO
@@ -6,8 +7,10 @@ public record CreatePostRequestDTO
     public string Title { get; set; } = string.Empty;
     public string Content { get; set; } = string.Empty;
     public string ContentHtml { get; set; } = string.Empty;
-    public IFormFile Image { get; set; }
-    public List<string>? References { get; set; } = new List<string>();
-    public ObjectId CategoryId { get; set; }
+    public IFormFile Image { get; set; } = default!;
+    [FromBody]
+    public List<string> CategoryIds { get; set; } = default!;
+    [FromBody]
+    public List<string> ImageIds { get; set; } = default!;
     public string DoctorId { get; set; } = string.Empty;
 }

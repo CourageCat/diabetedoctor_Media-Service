@@ -79,7 +79,7 @@ public sealed class GetTopViewPostsQueryHandler(IMongoDbContext mongoDbContext) 
             .Project(categoryProjection)
             .As<Domain.Models.PostCategory, BsonDocument, Domain.Models.Category>();
         var documents = await mongoDbContext.Posts.Aggregate()
-            .Match(x => x.CreatedDate >= startDate && x.CreatedDate <= endDate && x.Status == Status.Approved)
+            .Match(x => x.CreatedDate >= startDate && x.CreatedDate <= endDate && x.Status == Status.Approved && x.IsDeleted == false)
             .Sort(Builders<Domain.Models.Post>.Sort.Descending(x => x.View))
             .Limit(numberOfPosts)
             .Lookup<Domain.Models.PostCategory, Domain.Models.Category, IEnumerable<Domain.Models.Category>, PostResponse>(

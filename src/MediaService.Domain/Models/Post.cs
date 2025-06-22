@@ -24,14 +24,14 @@ public class Post : DomainEntity<ObjectId>
     public Status Status { get; private set; } = default!;
     [BsonElement("thumbnail")]
     public Image Thumbnail { get; private set; } = default!;
-    [BsonElement("references")]
-    public List<string> References { get; private set; } = default!;
+    [BsonElement("image_ids")]
+    public List<string> ImageIds { get; private set; } = default!;
     [BsonElement("moderator_id")]
     public UserId ModeratorId { get; private set; } = default!;
     [BsonElement("doctor_id")]
     public UserId DoctorId { get; private set; } = default!;
 
-    public static Post Create(ObjectId id, string title, string titleNormalize, string content, string contentHtml, Status status, Image thumbnail, List<string>? references, UserId moderatorId, UserId doctorId)
+    public static Post Create(ObjectId id, string title, string titleNormalize, string content, string contentHtml, Status status, Image thumbnail, List<string> imageIds, UserId moderatorId, UserId doctorId)
     {
         return new Post
         {
@@ -44,7 +44,7 @@ public class Post : DomainEntity<ObjectId>
             Like = 0,
             Status = status,
             Thumbnail = thumbnail,
-            References = references ?? [],
+            ImageIds = imageIds,
             ModeratorId = moderatorId,
             DoctorId = doctorId,
             CreatedDate = DateTime.UtcNow,

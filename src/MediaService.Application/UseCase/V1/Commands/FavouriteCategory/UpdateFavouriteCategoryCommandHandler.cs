@@ -26,12 +26,12 @@ public sealed class UpdateFavouriteCategoryCommandHandler : ICommandHandler<Upda
     {
         // Find the correct list Categories (Remove the case Request contains incorrect CategoryId)
         var existedCategories = await _categoryRepository.FindListAsync(x => request.CategoryIds.Contains(x.Id), cancellationToken);
-        var ids = existedCategories.Select(x => x.Id).ToList();
         // Check if there are existed Category to Update then update, if not then do nothing
         if (!existedCategories.Any())
         {
-            return Result.Success(new Success(FavouriteCategoryMessage.UpdateFavouriteCategorySuccessfully.GetMessage().Code, FavouriteCategoryMessage.UpdateFavouriteCategorySuccessfully.GetMessage().Message));
+            throw new CategoryException.CategoriesNotFoundException();
         }
+        var ids = existedCategories.Select(x => x.Id).ToList();
         // Find the duplicated Id between CategoryId in Request and CategoryId in Favourite Category
         var duplicatedCategory = await _favouriteCategoryRepository.FindListAsync(x => ids.Contains(x.CategoryId) && x.UserId == UserId.Of(request.UserId), cancellationToken);
         var duplicatedIds = duplicatedCategory.Select(x => x.CategoryId).ToList();

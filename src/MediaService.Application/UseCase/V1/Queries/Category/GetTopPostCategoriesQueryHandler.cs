@@ -21,6 +21,7 @@ public sealed class GetTopPostCategoriesQueryHandler(IMongoDbContext context) : 
             { "number_of_posts", 1 }
         };
         var result = await context.Categories.Aggregate()
+            .Match(c => c.IsDeleted == false)
             .Lookup(
                 foreignCollectionName: nameof(Domain.Models.PostCategory),
                 localField: "_id",
@@ -34,7 +35,7 @@ public sealed class GetTopPostCategoriesQueryHandler(IMongoDbContext context) : 
                 { "let", new BsonDocument
                     {
                     { "categoryId", "$_id" },
-                        { "userId", request.UserId != null ? request.UserId : "" }
+                        { "userId", request.UserId ?? "" }
                     }
                 },
                 { "pipeline", new BsonArray

@@ -45,7 +45,7 @@ public sealed class GetAllPostsQueryHandler(IMongoDbContext context, INormalizeS
     {
         var builder = Builders<Domain.Models.Post>.Filter;
         var searches = new List<FilterDefinition<Domain.Models.Post>>();
-        var filters = new List<FilterDefinition<Domain.Models.Post>>() { builder.Eq(x => x.Status, Status.Approved) };
+        var filters = new List<FilterDefinition<Domain.Models.Post>>() { builder.Eq(x => x.Status, Status.Approved), builder.Eq(x => x.IsDeleted, false) };
         // Search
         if (!string.IsNullOrEmpty(filter.SearchContent))
         {
