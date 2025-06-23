@@ -28,10 +28,10 @@ public sealed class CreateCategoryCommandHandler : ICommandHandler<CreateCategor
     {
         // Checking if duplicated category name in request
         var existedCategoryByName = await _categoryRepository
-            .FindSingleAsync(c => Regex.IsMatch(c.Name, $"^{Regex.Escape(request.Name)}$", RegexOptions.IgnoreCase), cancellationToken);
-        if (existedCategoryByName != null)
+            .ExistAsync(c => Regex.IsMatch(c.Name, $"^{Regex.Escape(request.Name)}$", RegexOptions.IgnoreCase), cancellationToken);
+        if (!existedCategoryByName)
         {
-            throw new CategoryException.CategoryNameExistException();
+
         }
         // Upload image to Media Service and get Url
         var imageUploaded = await _mediaService.UploadImageAsync(request.Image.Name, request.Image);
@@ -44,15 +44,15 @@ public sealed class CreateCategoryCommandHandler : ICommandHandler<CreateCategor
             await _categoryRepository.CreateAsync(_unitOfWork.ClientSession, categoryAdded, cancellationToken);
             // Update Media Collection
             var mediaAddedId = ObjectId.GenerateNewId();
-            var mediaAdded = Domain.Models.Media.Create(mediaAddedId, imageConverted.PublicId, imageConverted.PublicUrl);
+            var mediaAdded = Domain.Models.Media.Create(mediaAddedId, imageConverted.PublicId, imageConverted.PublicUrl, Contract.Enumarations.Media.Type.Image);
             await _mediaRepository.CreateAsync(_unitOfWork.ClientSession, mediaAdded, cancellationToken);
             await _unitOfWork.CommitTransactionAsync();
-            return Result.Success(new Success(CategoryMessage.CreateCategorySuccessfully.GetMessage().Code, CategoryMessage.CreateCategorySuccessfully.GetMessage().Message));
         }
         catch (Exception ex)
         {
             await _unitOfWork.AbortTransactionAsync();
             throw;
         }
+        return Result.Success(new Success(CategoryMessage.CreateCategorySuccessfully.GetMessage().Code, CategoryMessage.CreateCategorySuccessfully.GetMessage().Message));
     }
 }

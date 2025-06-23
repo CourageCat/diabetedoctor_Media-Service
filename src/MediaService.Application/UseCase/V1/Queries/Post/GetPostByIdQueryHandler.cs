@@ -184,11 +184,10 @@ public sealed class GetPostByIdQueryHandler(IMongoDbContext context, IPostReposi
     {
         // Update View for Post
         var postFound = await postRepository.FindSingleAsync(post => post.Id == id, cancellationToken) ?? throw new PostException.PostNotFoundException();
-        postFound.UpdateViewPost();
         await unitOfWork.StartTransactionAsync();
         try
         {
-            await postRepository.UpdateAsync(unitOfWork.ClientSession, postFound.Id, postFound, cancellationToken);
+            await postRepository.UpdateViewPost(unitOfWork.ClientSession, postFound.Id, cancellationToken);
             await unitOfWork.CommitTransactionAsync();
         }
         catch (Exception ex)

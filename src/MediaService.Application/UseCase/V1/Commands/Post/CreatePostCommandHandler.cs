@@ -46,29 +46,30 @@ public sealed class CreatePostCommandHandler : ICommandHandler<CreatePostCommand
             throw new CategoryException.CategoriesNotFoundException();
         }
 
-        var moderatorFound = await _userRepository.FindSingleAsync(x => x.UserId.Id == request.ModeratorId, cancellationToken);
-        if (moderatorFound == null)
+        var moderatorFound = await _userRepository.ExistAsync(x => x.UserId.Id == request.ModeratorId, cancellationToken);
+        if (!moderatorFound)
         {
-            throw new UserException.UserNotFoundException();
+
+        }
+        
+        var doctorFound = await _userRepository.ExistAsync(x => x.UserId.Id == request.DoctorId, cancellationToken);
+        if (!doctorFound)
+        {
+
         }
 
-        var doctorFound = await _userRepository.FindSingleAsync(x => x.UserId.Id == request.DoctorId, cancellationToken);
-        if (doctorFound == null)
-        {
-            throw new UserException.UserNotFoundException();
-        }
-
-        var imageUploaded = await _mediaService.UploadImageAsync(request.Image.Name, request.Image);
+        var imageUploaded = await _mediaService.UploadImageAsync(request.Thumbnail.Name, request.Thumbnail);
         var imageConverted = Image.Of(imageUploaded.PublicImageId, imageUploaded.ImageUrl);
 
         // Update Media Collection
         var mediaAddedId = ObjectId.GenerateNewId();
-        var mediaAdded = Domain.Models.Media.Create(mediaAddedId, imageConverted.PublicId, imageConverted.PublicUrl);
+        var mediaAdded = Domain.Models.Media.Create(mediaAddedId, imageConverted.PublicId, imageConverted.PublicUrl, Contract.Enumarations.Media.Type.Image);
 
         // Update Post Collection
-        request.ImageIds.Add(imageConverted.PublicId);
+        var imagesAdded = request.Images.Select(i => ObjectId.Parse(i)).ToList();
+        imagesAdded.Add(mediaAddedId);
         var postAddedId = ObjectId.GenerateNewId();
-        var postAdded = Domain.Models.Post.Create(postAddedId, request.Title, _normalizeService.GetNormalizeString(request.Title), request.Content, request.ContentHtml, Status.Pending, imageConverted, request.ImageIds, moderatorFound.UserId, doctorFound.UserId);
+        var postAdded = Domain.Models.Post.Create(postAddedId, request.Title, _normalizeService.GetNormalizeString(request.Title), request.Content, request.ContentHtml, Status.Pending, imageConverted, imagesAdded, UserId.Of(request.ModeratorId), UserId.Of(request.DoctorId));
 
         // Update PostCategory Collection
         var postCategoriesAdded = existedCategories.Select(pc =>
@@ -93,6 +94,11 @@ public sealed class CreatePostCommandHandler : ICommandHandler<CreatePostCommand
         catch (Exception ex)
         {
             await _unitOfWork.AbortTransactionAsync();
+            var result = await _mediaService.DeleteFileAsync(mediaAdded.PublicId);
+            if(result.Error is not null)
+            {
+                throw;
+            }
             throw;
         }
     }

@@ -24,12 +24,12 @@ public sealed class RemoveAllPostsFromBookMarkCommandHandler : ICommandHandler<R
         {
             await _bookMarkRepository.DeleteManyAsync(_unitOfWork.ClientSession, ids, cancellationToken);
             await _unitOfWork.CommitTransactionAsync();
-            return Result.Success(new Success(BookMarkMessage.RemoveAllPostsFromBookMarkSuccessfully.GetMessage().Code, BookMarkMessage.RemoveAllPostsFromBookMarkSuccessfully.GetMessage().Message));
         } 
         catch (Exception ex)
         {
             await _unitOfWork.AbortTransactionAsync();
             throw;
         }
+        return Result.Success(new Success(BookMarkMessage.RemoveAllPostsFromBookMarkSuccessfully.GetMessage().Code, BookMarkMessage.RemoveAllPostsFromBookMarkSuccessfully.GetMessage().Message));
     }
 }

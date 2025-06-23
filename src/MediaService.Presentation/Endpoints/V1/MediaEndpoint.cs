@@ -10,10 +10,21 @@ public static class MediaEndpoint
         var group = builder.MapGroup(BaseUrl).HasApiVersion(1);
         group.DisableAntiforgery();
 
-        group.MapPost("", HandleUploadImagesAsync);
+        group.MapPost("", HandleUploadImageAsync);
+        group.MapPost("/many", HandleUploadImagesAsync);
 
         return builder;
     }
+    private static async Task<IResult> HandleUploadImageAsync(ISender sender,
+        [FromForm] UploadImageCommand request)
+    {
+        var result = await sender.Send(request);
+        if (result.IsFailure)
+            return HandlerFailure(result);
+
+        return Results.Ok(result);
+    }
+
     private static async Task<IResult> HandleUploadImagesAsync(ISender sender,
         [FromForm] UploadImagesCommand request)
     {
@@ -23,7 +34,7 @@ public static class MediaEndpoint
 
         return Results.Ok(result);
     }
-    
+
     private static IResult HandlerFailure(Result result) =>
         result switch
         {

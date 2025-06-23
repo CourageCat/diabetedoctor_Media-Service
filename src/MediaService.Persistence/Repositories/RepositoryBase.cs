@@ -87,4 +87,9 @@ public class RepositoryBase<TEntity> : IRepositoryBase<TEntity> where TEntity : 
     {
         GC.SuppressFinalize(this);
     }
+
+    public async Task<bool> ExistAsync(Expression<Func<TEntity, bool>> filter, CancellationToken cancellationToken = default)
+    {
+        return await DbSet.Find(filter).AnyAsync(cancellationToken);
+    }
 }

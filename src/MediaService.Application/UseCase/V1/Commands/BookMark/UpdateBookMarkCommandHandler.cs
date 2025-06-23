@@ -20,29 +20,34 @@ public sealed class UpdateBookMarkCommandHandler : ICommandHandler<UpdateBookMar
 
     public async Task<Result> Handle(UpdateBookMarkCommand request, CancellationToken cancellationToken)
     {
-        var postFound = await _postRepository.FindSingleAsync(x => x.Id == request.PostId, cancellationToken) ?? throw new PostException.PostNotFoundException();
-        var addedBookMark = await _bookMarkRepository.FindSingleAsync(x => x.PostId == request.PostId && x.UserId == UserId.Of(request.UserId), cancellationToken);
+        var postFound = await _postRepository.ExistAsync(x => x.Id == request.PostId, cancellationToken);
+        if (!postFound)
+        {
+
+        }
+        var bookmarkedPostFound = await _bookMarkRepository.FindSingleAsync(x => x.PostId == request.PostId && x.UserId == UserId.Of(request.UserId), cancellationToken);
         try
         {
             await _unitOfWork.StartTransactionAsync();
             // User has not bookmarked post => Bookmarked post
-            if (addedBookMark == null)
+            if (bookmarkedPostFound is null)
             {
                 var bookMarkAddedId = ObjectId.GenerateNewId();
-                var bookMarkAdded = Domain.Models.BookMark.Create(bookMarkAddedId, postFound.Id, UserId.Of(request.UserId));
+                var bookMarkAdded = Domain.Models.BookMark.Create(bookMarkAddedId, request.PostId, UserId.Of(request.UserId));
                 await _bookMarkRepository.CreateAsync(_unitOfWork.ClientSession, bookMarkAdded, cancellationToken);
-                await _unitOfWork.CommitTransactionAsync();
-                return Result.Success(new Success(BookMarkMessage.BookmarkedSuccessfully.GetMessage().Code, BookMarkMessage.BookmarkedSuccessfully.GetMessage().Message));
             }
             // User has already bookmarked post => UnBookmarked post
-            await _bookMarkRepository.DeleteAsync(_unitOfWork.ClientSession, addedBookMark.Id, cancellationToken);
+            else
+            {
+                await _bookMarkRepository.DeleteAsync(_unitOfWork.ClientSession, bookmarkedPostFound.Id, cancellationToken);
+            }
             await _unitOfWork.CommitTransactionAsync();
-            return Result.Success(new Success(BookMarkMessage.UnBookmarkedSuccessfully.GetMessage().Code, BookMarkMessage.UnBookmarkedSuccessfully.GetMessage().Message));
         }
         catch (Exception ex)
         {
             await _unitOfWork.AbortTransactionAsync();
             throw;
         }
+        return Result.Success(bookmarkedPostFound == null ? new Success(BookMarkMessage.BookmarkedSuccessfully.GetMessage().Code, BookMarkMessage.BookmarkedSuccessfully.GetMessage().Message) : new Success(BookMarkMessage.UnBookmarkedSuccessfully.GetMessage().Code, BookMarkMessage.UnBookmarkedSuccessfully.GetMessage().Message));
     }
 }

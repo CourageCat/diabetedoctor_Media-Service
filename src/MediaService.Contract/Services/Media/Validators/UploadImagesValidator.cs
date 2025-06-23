@@ -1,5 +1,6 @@
 ﻿using FluentValidation;
-using MongoDB.Driver;
+using Microsoft.AspNetCore.Http;
+using System.IO;
 
 namespace MediaService.Contract.Services.Media.Validators
 {
@@ -9,10 +10,13 @@ namespace MediaService.Contract.Services.Media.Validators
 
         public UploadImagesValidator()
         {
-            RuleFor(x => x.Image)
-                .NotEmpty()
-                .WithMessage("Hinh ảnh không được để trống!")
-                .Must(BeAValidImage).WithMessage("Hinh ảnh phải tuân theo các format (JPG, JPEG, PNG, GIF, BMP)!");
+            RuleFor(x => x.Images)
+                .NotNull().WithMessage("Image list is required.")
+                .NotEmpty().WithMessage("Please upload at least one image.");
+
+            RuleForEach(x => x.Images)
+                .Must(imageDto => BeAValidImage(imageDto.Image))
+                .WithMessage("Each image must be in JPG, JPEG, PNG, GIF, or BMP format.");
         }
 
         private bool BeAValidImage(IFormFile file)

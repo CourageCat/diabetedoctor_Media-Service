@@ -21,7 +21,11 @@ public sealed class DeleteCategoryCommandHandler : ICommandHandler<DeleteCategor
 
     public async Task<Result> Handle(DeleteCategoryCommand request, CancellationToken cancellationToken)
     {
-        var categoryFound = await _categoryRepository.FindSingleAsync(x => x.Id == request.Id, cancellationToken) ?? throw new CategoryException.CategoryNotFoundException();
+        var categoryFound = await _categoryRepository.FindSingleAsync(x => x.Id == request.Id, cancellationToken);
+        if(categoryFound is null)
+        {
+
+        }
         await _mediaService.DeleteFileAsync(categoryFound.Image.PublicId);
         await _unitOfWork.StartTransactionAsync();
         try

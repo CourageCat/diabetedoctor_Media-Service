@@ -7,10 +7,10 @@ public record CreatePostRequestDTO
     public string Title { get; set; } = string.Empty;
     public string Content { get; set; } = string.Empty;
     public string ContentHtml { get; set; } = string.Empty;
-    public IFormFile Image { get; set; } = default!;
+    public IFormFile Thumbnail { get; set; } = default!;
     [FromBody]
     public List<string> CategoryIds { get; set; } = default!;
     [FromBody]
-    public List<string> ImageIds { get; set; } = default!;
+    public List<string> Images { get; set; } = default!;
     public string DoctorId { get; set; } = string.Empty;
 }
