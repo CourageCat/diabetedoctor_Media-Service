@@ -17,7 +17,7 @@ public static class CategoryEndpoint
         group.DisableAntiforgery();
 
         group.MapPost("", HandleCreateCategoryAsync);
-        group.MapGet("", HandleGetAllCategoriesAsync).RequireAuthorization();
+        group.MapGet("", HandleGetAllCategoriesAsync);
         group.MapGet("{id}", HandleGetCategoryByIdAsync).RequireAuthorization();
         group.MapGet("/top-post", HandleGetTopPostCategoriesAsync).RequireAuthorization();
         //group.MapDelete("delete-category", HandleDeleteCategoryAsync);

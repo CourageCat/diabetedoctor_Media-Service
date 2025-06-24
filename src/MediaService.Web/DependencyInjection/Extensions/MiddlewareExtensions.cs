@@ -12,6 +12,7 @@ public static class MiddlewareExtensions
         app.UseHttpsRedirection();
 
         app.MapCarter();
+        app.UseCors("AllowLocalhost");
 
         app.UseMiddleware<ExceptionHandlingMiddleware>();
 

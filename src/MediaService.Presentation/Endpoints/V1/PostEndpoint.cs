@@ -20,7 +20,7 @@ public static class PostEndpoint
         var group = builder.MapGroup(BaseUrl).HasApiVersion(1);
         group.DisableAntiforgery();
 
-        group.MapPost("", HandleCreatePostAsync).RequireAuthorization();
+        group.MapPost("", HandleCreatePostAsync);
         group.MapGet("", HandleGetAllPostsAsync).RequireAuthorization();
         group.MapGet("{id}", HandleGetPostByIdAsync).RequireAuthorization();
         group.MapGet("/top-view", HandleGetTopViewPostsAsync).RequireAuthorization();
@@ -35,7 +35,8 @@ public static class PostEndpoint
     private static async Task<IResult> HandleCreatePostAsync(ISender sender, IUserContext userContext,
         [FromForm] CreatePostRequestDTO request)
     {
-        var userId = userContext.UserId;
+        //var userId = userContext.UserId;
+        var userId = "019771dc-3121-7083-d53a-18c36efa3c82";
         var createCommand = new CreatePostCommand(request.Title, request.Content, request.ContentHtml, request.Thumbnail,  request.CategoryIds, request.Images, userId ?? "", request.DoctorId);
         var result = await sender.Send(createCommand);
         if (result.IsFailure)
