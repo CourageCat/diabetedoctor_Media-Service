@@ -33,7 +33,7 @@ public sealed class UploadImageCommandHandler : ICommandHandler<UploadImageComma
             await _unitOfWork.AbortTransactionAsync();
             throw;
         }
-        var result = new MediaResponse(null, imageUploaded.PublicImageId, imageUploaded.ImageUrl, null);
+        var result = new MediaResponse(imageAddedId.ToString(), imageUploaded.PublicImageId, imageUploaded.ImageUrl, null);
         return Result.Success(new Success<MediaResponse>(MediaMessage.UploadImagesSuccessfully.GetMessage().Code, MediaMessage.UploadImagesSuccessfully.GetMessage().Message, result));
     }
 }
