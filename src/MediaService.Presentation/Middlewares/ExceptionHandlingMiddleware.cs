@@ -19,7 +19,9 @@ public class ExceptionHandlingMiddleware : IMiddleware
         }
         catch (Exception e)
         {
-            _logger.LogError(e, e.Message);
+            _logger.LogError(e, 
+                "Unhandled exception occurred. Path: {Path}, Message: {Message}, TraceId: {TraceId}",
+                context.Request.Path ,e.Message, context.TraceIdentifier);
             await HandleExceptionAsync(context, e);
         }
     }
@@ -50,6 +52,7 @@ public class ExceptionHandlingMiddleware : IMiddleware
             BadRequestException => StatusCodes.Status400BadRequest,
             NotFoundException => StatusCodes.Status404NotFound,
             AuthorizeException => StatusCodes.Status401Unauthorized,
+            ForbiddenException => StatusCodes.Status403Forbidden,
             ValidationException => StatusCodes.Status400BadRequest,
             FormatException => StatusCodes.Status422UnprocessableEntity,
             _ => StatusCodes.Status500InternalServerError

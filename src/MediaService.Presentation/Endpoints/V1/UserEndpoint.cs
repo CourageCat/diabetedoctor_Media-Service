@@ -1,4 +1,8 @@
-﻿using MediaService.Contract.Services.User;
+﻿using MediaService.Contract.Common.Constant.Event;
+using MediaService.Contract.EventBus.Abstractions;
+using MediaService.Contract.EventBus.Events.PostIntegrationEvents;
+using MediaService.Contract.Services.Post;
+using MediaService.Contract.Services.User;
 namespace MediaService.Presentation.Endpoints.V1;
 public static class UserEndpoint
 {
@@ -10,19 +14,16 @@ public static class UserEndpoint
         var group = builder.MapGroup(BaseUrl).HasApiVersion(1);
         group.DisableAntiforgery();
 
-        group.MapPost("", HandleCreatePostAsync);
+        group.MapPost("", HandleCreateUserAsync);
 
         return builder;
     }
 
-    private static async Task<IResult> HandleCreatePostAsync(ISender sender,
-        [FromForm] CreateUserCommand request)
+    private static async Task<IResult> HandleCreateUserAsync(IEventPublisher  eventPublisher)
     {
-        var result = await sender.Send(request);
-        if (result.IsFailure)
-            return HandlerFailure(result);
+        await eventPublisher.PublishAsync(MediaConstant.DeadTopic, new PostCreatedIntegrationEvent{PostId = "basubesu", Thumbnail = "123", Title = "dasd"}, 1);
 
-        return Results.Ok(result);
+        return Results.Ok();
     }
 
     private static IResult HandlerFailure(Result result) =>
@@ -55,5 +56,4 @@ public static class UserEndpoint
             Status = status,
             Extensions = { { nameof(errors), errors } }
         };
-
 }

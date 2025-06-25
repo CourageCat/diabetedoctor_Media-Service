@@ -1,7 +1,6 @@
-﻿using MediaService.Contract.Enumarations.Post;
-using MongoDB.Bson;
+﻿using MongoDB.Bson;
 
-namespace MediaService.Contract.DTOs.PostDTOs;
+namespace MediaService.Contract.DTOs.BookMarkDTOs;
 public record GetAllPostsFromBookMarkRequestDTO
 {
     public string? SearchContent { get; set; }

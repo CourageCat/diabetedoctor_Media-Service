@@ -16,5 +16,8 @@ public interface IMongoDbContext
     public IMongoCollection<BookMark> BookMarks { get; }
     public IMongoCollection<Media> Medias { get; }
     public IMongoCollection<Like> Likes { get; }
+    public IMongoCollection<OutboxEvent> OutboxEvents { get; }
+    public IMongoCollection<OutboxEventConsumer> OutboxEventConsumers { get; }
+
 
 }

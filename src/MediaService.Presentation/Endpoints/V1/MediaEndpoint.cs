@@ -1,4 +1,7 @@
 ﻿using MediaService.Contract.Services.Media;
+using MediaService.Presentation.Extensions;
+using MongoDB.Bson;
+
 namespace MediaService.Presentation.Endpoints.V1;
 public static class MediaEndpoint
 {
@@ -12,6 +15,7 @@ public static class MediaEndpoint
 
         group.MapPost("", HandleUploadImageAsync);
         group.MapPost("/many", HandleUploadImagesAsync);
+        group.MapDelete("/{imageId}", HandleDeleteImageAsync);
 
         return builder;
     }
@@ -19,51 +23,20 @@ public static class MediaEndpoint
         [FromForm] UploadImageCommand request)
     {
         var result = await sender.Send(request);
-        if (result.IsFailure)
-            return HandlerFailure(result);
-
-        return Results.Ok(result);
+        return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
     }
 
     private static async Task<IResult> HandleUploadImagesAsync(ISender sender,
         [FromForm] UploadImagesCommand request)
     {
         var result = await sender.Send(request);
-        if (result.IsFailure)
-            return HandlerFailure(result);
-
-        return Results.Ok(result);
+        return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
     }
-
-    private static IResult HandlerFailure(Result result) =>
-        result switch
-        {
-            { IsSuccess: true } => throw new InvalidOperationException(),
-            IValidationResult validationResult =>
-                Results.BadRequest(
-                    CreateProblemDetails(
-                        "Validation Error", StatusCodes.Status400BadRequest,
-                        result.Error,
-                        validationResult.Errors)),
-            _ =>
-                Results.BadRequest(
-                    CreateProblemDetails(
-                        "Bab Request", StatusCodes.Status400BadRequest,
-                        result.Error))
-        };
-
-    private static ProblemDetails CreateProblemDetails(
-        string title,
-        int status,
-        Error error,
-        Error[]? errors = null) =>
-        new()
-        {
-            Title = title,
-            Type = error.Code,
-            Detail = (string)error.Message,
-            Status = status,
-            Extensions = { { nameof(errors), errors } }
-        };
-
+    
+    private static async Task<IResult> HandleDeleteImageAsync(ISender sender,
+        [FromRoute] ObjectId imageId)
+    {
+        var result = await sender.Send(new DeleteImageCommand{ImageId = imageId});
+        return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
+    }
 }

@@ -1,6 +1,6 @@
 ﻿using MediatR;
 
-namespace UserService.Application.Behaviors;
+namespace MediaService.Application.Behaviors;
 
 public class ValidationPipelineBehavior<TRequest, TResponse> : IPipelineBehavior<TRequest, TResponse>
     where TRequest : IRequest<TResponse>

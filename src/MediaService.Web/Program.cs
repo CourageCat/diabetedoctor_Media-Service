@@ -5,12 +5,16 @@ using MediaService.Persistence.SeedData;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.AddServiceDefaults();
+
 builder.AddWebService();
 builder.AddInfrastructureService();
 builder.AddApplicationService();
 builder.AddPersistenceServices();
 
 var app = builder.Build();
+
+app.MapDefaultEndpoints();
 // Seed Data
 using (var scope = app.Services.CreateScope())
 {

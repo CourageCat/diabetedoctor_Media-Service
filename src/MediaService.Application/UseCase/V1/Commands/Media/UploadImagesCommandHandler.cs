@@ -1,6 +1,7 @@
 ﻿using MediaService.Contract.Infrastructure.Services;
 using MediaService.Contract.Services.Media;
 using MediaService.Domain.Abstractions.Repositories;
+using MediaService.Domain.Enums;
 using MongoDB.Bson;
 
 namespace MediaService.Application.UseCase.V1.Commands.Media;
@@ -24,16 +25,16 @@ public sealed class UploadImagesCommandHandler : ICommandHandler<UploadImagesCom
         var imagesAdded = imagesUploaded.Select(i =>
         {
             var imageAddedId = ObjectId.GenerateNewId();
-            return Domain.Models.Media.Create(imageAddedId, i.PublicImageId, i.ImageUrl, Contract.Enumarations.Media.Type.Image);
-        });
-        await _unitOfWork.StartTransactionAsync();
+            return Domain.Models.Media.Create(imageAddedId, i.PublicImageId, i.ImageUrl, MediaType.Image);
+        }).ToList();
+        await _unitOfWork.StartTransactionAsync(cancellationToken);
         try
         {
             await _mediaRepository.CreateManyAsync(_unitOfWork.ClientSession, imagesAdded, cancellationToken);
-            await _unitOfWork.CommitTransactionAsync();
+            await _unitOfWork.CommitTransactionAsync(cancellationToken);
         }catch (Exception ex)
         {
-            await _unitOfWork.AbortTransactionAsync();
+            await _unitOfWork.AbortTransactionAsync(cancellationToken);
             throw;
         }
         var result = new List<MediaResponse>();

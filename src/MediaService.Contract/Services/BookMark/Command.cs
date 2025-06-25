@@ -2,6 +2,6 @@
 
 namespace MediaService.Contract.Services.BookMark;
 
-public record UpdateBookMarkCommand(ObjectId PostId, string UserId) : ICommand;
-public record RemoveAllPostsFromBookMarkCommand(string UserId) : ICommand;
+public record UpdateBookMarkCommand(ObjectId PostId, string UserId) : ICommand<Success>;
+public record RemoveAllPostsFromBookMarkCommand(string UserId) : ICommand<Success>;
 

@@ -1,6 +1,6 @@
 ﻿namespace MediaService.Contract.EventBus.Events.UserIntegrationEvents;
 
-public class UserCreatedIntegrationEvent : IntegrationEvent
+public record UserCreatedIntegrationEvent : IntegrationEvent
 {
     public string Id { get; set; }
     public string FullName { get; set; }

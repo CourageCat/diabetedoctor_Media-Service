@@ -1,4 +1,5 @@
-﻿using MediaService.Contract.Infrastructure.Services;
+﻿using MediaService.Contract.Common.DomainErrors;
+using MediaService.Contract.Infrastructure.Services;
 using MediaService.Contract.Services.Category;
 using MediaService.Domain.Abstractions;
 using MediaService.Domain.Abstractions.Repositories;
@@ -6,7 +7,7 @@ using MongoDB.Bson;
 
 namespace MediaService.Application.UseCase.V1.Commands.Category;
 
-public sealed class UpdateCategoryCommandHandler : ICommandHandler<UpdateCategoryCommand>
+public sealed class UpdateCategoryCommandHandler : ICommandHandler<UpdateCategoryCommand, Success>
 {
     private readonly ICategoryRepository _categoryRepository;
     private readonly IMediaService _mediaService;
@@ -19,12 +20,12 @@ public sealed class UpdateCategoryCommandHandler : ICommandHandler<UpdateCategor
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<Result> Handle(UpdateCategoryCommand request, CancellationToken cancellationToken)
+    public async Task<Result<Success>> Handle(UpdateCategoryCommand request, CancellationToken cancellationToken)
     {
         var categoryFound = await _categoryRepository.FindSingleAsync(x => x.Id == request.Id, cancellationToken);
         if (categoryFound is null)
         {
-
+            return Result.Failure<Success>(CategoryErrors.CategoryNotFoundException);
         }
         var imageUpdated = categoryFound.Image;
         // Check if request has image, then remove the old image in Media Service first, then upload the new image and assign new value to imageUpdated
@@ -39,16 +40,16 @@ public sealed class UpdateCategoryCommandHandler : ICommandHandler<UpdateCategor
         var nameUpdated = request.Name ?? categoryFound.Name;
         var descriptionUpdated = request.Description ?? categoryFound.Description;
         categoryFound.Update(nameUpdated, descriptionUpdated, imageUpdated);
-        await _unitOfWork.StartTransactionAsync();
+        await _unitOfWork.StartTransactionAsync(cancellationToken);
         try
         {
             await _categoryRepository.UpdateAsync(_unitOfWork.ClientSession, request.Id, categoryFound, cancellationToken);
-            await _unitOfWork.CommitTransactionAsync();
+            await _unitOfWork.CommitTransactionAsync(cancellationToken);
             return Result.Success(new Success(CategoryMessage.UpdateCategorySuccessfully.GetMessage().Code, CategoryMessage.UpdateCategorySuccessfully.GetMessage().Message));
         }
         catch (Exception ex)
         {
-            await _unitOfWork.AbortTransactionAsync();
+            await _unitOfWork.AbortTransactionAsync(cancellationToken);
             throw;
         }
     }

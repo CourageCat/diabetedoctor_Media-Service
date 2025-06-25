@@ -3,6 +3,7 @@ using MediaService.Contract.DTOs.PostDTOs;
 using MediaService.Contract.Infrastructure.Services;
 using MediaService.Contract.Services.BookMark;
 using MediaService.Contract.Services.Post;
+using MediaService.Presentation.Extensions;
 using Microsoft.AspNetCore.Authorization;
 using MongoDB.Bson;
 using static MediaService.Contract.Services.Post.Filter;
@@ -26,49 +27,12 @@ public static class BookMarkEndpoint
     {
         var userId = userContext.UserId;
         var result = await sender.Send(new UpdateBookMarkCommand(postId, userId));
-        if (result.IsFailure)
-            return HandlerFailure(result);
-
-        return Results.Ok(result);
+        return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
     }
     private static async Task<IResult> HandleRemoveAllPostsFromBookMarkAsync(ISender sender, IUserContext userContext)
     {
         var userId = userContext.UserId;
         var result = await sender.Send(new RemoveAllPostsFromBookMarkCommand(userId));
-        if (result.IsFailure)
-            return HandlerFailure(result);
-
-        return Results.Ok(result);
+        return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
     }  
-    private static IResult HandlerFailure(Result result) =>
-        result switch
-        {
-            { IsSuccess: true } => throw new InvalidOperationException(),
-            IValidationResult validationResult =>
-                Results.BadRequest(
-                    CreateProblemDetails(
-                        "Validation Error", StatusCodes.Status400BadRequest,
-                        result.Error,
-                        validationResult.Errors)),
-            _ =>
-                Results.BadRequest(
-                    CreateProblemDetails(
-                        "Bab Request", StatusCodes.Status400BadRequest,
-                        result.Error))
-        };
-
-    private static ProblemDetails CreateProblemDetails(
-        string title,
-        int status,
-        Error error,
-        Error[]? errors = null) =>
-        new()
-        {
-            Title = title,
-            Type = error.Code,
-            Detail = (string)error.Message,
-            Status = status,
-            Extensions = { { nameof(errors), errors } }
-        };
-
 }

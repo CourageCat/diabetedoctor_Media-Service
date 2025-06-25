@@ -183,16 +183,20 @@ public sealed class GetPostByIdQueryHandler(IMongoDbContext context, IPostReposi
     private async Task UpdateViewPost(ObjectId id, CancellationToken cancellationToken)
     {
         // Update View for Post
-        var postFound = await postRepository.FindSingleAsync(post => post.Id == id, cancellationToken) ?? throw new PostException.PostNotFoundException();
-        await unitOfWork.StartTransactionAsync();
+        var postFound = await postRepository.ExistAsync(post => post.Id == id, cancellationToken);
+        if (!postFound)
+        {
+            return;
+        }
+        await unitOfWork.StartTransactionAsync(cancellationToken);
         try
         {
-            await postRepository.UpdateViewPost(unitOfWork.ClientSession, postFound.Id, cancellationToken);
-            await unitOfWork.CommitTransactionAsync();
+            await postRepository.UpdateViewPost(unitOfWork.ClientSession, id, cancellationToken);
+            await unitOfWork.CommitTransactionAsync(cancellationToken);
         }
         catch (Exception ex)
         {
-            await unitOfWork.AbortTransactionAsync();
+            await unitOfWork.AbortTransactionAsync(cancellationToken);
             throw;
         }
     }

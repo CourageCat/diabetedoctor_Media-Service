@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Http.Json;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
+using MediaService.Presentation.Middlewares;
 
 namespace MediaService.Web.DependencyInjection.Extensions;
 
@@ -95,16 +96,20 @@ public static class ServiceCollectionExtensions
             options.SerializerOptions.DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull;
         });
         // Startup.cs hoặc Program.cs
+        // builder.Services.AddCors(options =>
+        // {
+        //     options.AddPolicy("AllowLocalhost",
+        //         builder =>
+        //         {
+        //             builder.AllowAnyOrigin()
+        //                 .AllowAnyHeader()
+        //                 .AllowAnyMethod()
+        //                 .AllowCredentials();
+        //         });
+        // });
         builder.Services.AddCors(options =>
         {
-            options.AddPolicy("AllowLocalhost",
-                builder =>
-                {
-                    builder.WithOrigins("http://localhost:3000")
-                        .AllowAnyHeader()
-                        .AllowAnyMethod()
-                        .AllowCredentials();
-                });
+            options.AddDefaultPolicy(cors => cors.AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader());
         });
     }
 }

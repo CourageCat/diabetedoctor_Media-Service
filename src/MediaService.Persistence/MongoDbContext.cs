@@ -23,4 +23,6 @@ public class MongoDbContext : IMongoDbContext
 
     public IMongoCollection<Media> Medias => Database.GetCollection<Media>(nameof(Media));
     public IMongoCollection<Like> Likes => Database.GetCollection<Like>(nameof(Like));
+    public IMongoCollection<OutboxEvent> OutboxEvents => Database.GetCollection<OutboxEvent>(nameof(OutboxEvent));
+    public IMongoCollection<OutboxEventConsumer> OutboxEventConsumers => Database.GetCollection<OutboxEventConsumer>(nameof(OutboxEventConsumer));
 }

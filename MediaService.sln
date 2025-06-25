@@ -1,7 +1,7 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
-VisualStudioVersion = 17.12.35707.178 d17.12
+VisualStudioVersion = 17.12.35707.178
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{987F9DAE-7F21-4CFF-A722-A8654D492147}"
 EndProject
@@ -18,6 +18,10 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MediaService.Infrastructure", "src\MediaService.Infrastructure\MediaService.Infrastructure.csproj", "{BFE93013-E871-4BFF-929D-A483483DA319}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MediaService.Domain", "src\MediaService.Domain\MediaService.Domain.csproj", "{01822DCB-DA5A-42E9-94FC-0F48635F9E76}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MediaService.AppHost", "src\MediaService.AppHost\MediaService.AppHost.csproj", "{48644128-22FB-4914-827D-80F885EDBACA}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MediaService.ServiceDefaults", "src\MediaService.ServiceDefaults\MediaService.ServiceDefaults.csproj", "{6A210E81-0D73-B445-AC58-A981B40C3E25}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -53,6 +57,14 @@ Global
 		{01822DCB-DA5A-42E9-94FC-0F48635F9E76}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{01822DCB-DA5A-42E9-94FC-0F48635F9E76}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{01822DCB-DA5A-42E9-94FC-0F48635F9E76}.Release|Any CPU.Build.0 = Release|Any CPU
+		{48644128-22FB-4914-827D-80F885EDBACA}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{48644128-22FB-4914-827D-80F885EDBACA}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{48644128-22FB-4914-827D-80F885EDBACA}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{48644128-22FB-4914-827D-80F885EDBACA}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6A210E81-0D73-B445-AC58-A981B40C3E25}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6A210E81-0D73-B445-AC58-A981B40C3E25}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6A210E81-0D73-B445-AC58-A981B40C3E25}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6A210E81-0D73-B445-AC58-A981B40C3E25}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -65,5 +77,10 @@ Global
 		{625ACCEA-E47C-45AB-84CD-9DAFF7449322} = {987F9DAE-7F21-4CFF-A722-A8654D492147}
 		{BFE93013-E871-4BFF-929D-A483483DA319} = {987F9DAE-7F21-4CFF-A722-A8654D492147}
 		{01822DCB-DA5A-42E9-94FC-0F48635F9E76} = {987F9DAE-7F21-4CFF-A722-A8654D492147}
+		{48644128-22FB-4914-827D-80F885EDBACA} = {987F9DAE-7F21-4CFF-A722-A8654D492147}
+		{6A210E81-0D73-B445-AC58-A981B40C3E25} = {987F9DAE-7F21-4CFF-A722-A8654D492147}
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {83311CBB-5F61-4243-A1CC-B2F5EE187BC8}
 	EndGlobalSection
 EndGlobal

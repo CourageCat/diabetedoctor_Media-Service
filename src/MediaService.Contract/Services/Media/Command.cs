@@ -1,4 +1,5 @@
 ﻿using MediaService.Contract.DTOs.MediaDTOs;
+using MongoDB.Bson;
 
 namespace MediaService.Contract.Services.Media;
 
@@ -12,5 +13,10 @@ public class UploadImageCommand : ICommand<Success<MediaResponse>>
 public class UploadImagesCommand : ICommand<Success<IEnumerable<MediaResponse>>>
 {
     public List<ImageRequestDTO> Images { get; set; }
+}
+
+public class DeleteImageCommand : ICommand<Success>
+{
+    public ObjectId ImageId { get; set; }
 }
 

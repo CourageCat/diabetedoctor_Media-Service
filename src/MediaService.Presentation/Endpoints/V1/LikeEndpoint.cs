@@ -1,5 +1,6 @@
 ﻿using MediaService.Contract.Infrastructure.Services;
 using MediaService.Contract.Services.Like;
+using MediaService.Presentation.Extensions;
 using MongoDB.Bson;
 namespace MediaService.Presentation.Endpoints.V1;
 public static class LikeEndpoint
@@ -17,41 +18,8 @@ public static class LikeEndpoint
     }
     private static async Task<IResult> HandleLikePostAsync(ISender sender, IUserContext userContext, [FromRoute] ObjectId postId)
     {
-        var userBookMarkedId = userContext.UserId;
-        var result = await sender.Send(new LikePostCommand(userBookMarkedId ?? "", postId));
-        if (result.IsFailure)
-            return HandlerFailure(result);
-        return Results.Ok(result);
+        var userLikedId = userContext.UserId;
+        var result = await sender.Send(new LikePostCommand(userLikedId ?? "", postId));
+        return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
     }
-    private static IResult HandlerFailure(Result result) =>
-        result switch
-        {
-            { IsSuccess: true } => throw new InvalidOperationException(),
-            IValidationResult validationResult =>
-                Results.BadRequest(
-                    CreateProblemDetails(
-                        "Validation Error", StatusCodes.Status400BadRequest,
-                        result.Error,
-                        validationResult.Errors)),
-            _ =>
-                Results.BadRequest(
-                    CreateProblemDetails(
-                        "Bab Request", StatusCodes.Status400BadRequest,
-                        result.Error))
-        };
-
-    private static ProblemDetails CreateProblemDetails(
-        string title,
-        int status,
-        Error error,
-        Error[]? errors = null) =>
-        new()
-        {
-            Title = title,
-            Type = error.Code,
-            Detail = (string)error.Message,
-            Status = status,
-            Extensions = { { nameof(errors), errors } }
-        };
-
 }

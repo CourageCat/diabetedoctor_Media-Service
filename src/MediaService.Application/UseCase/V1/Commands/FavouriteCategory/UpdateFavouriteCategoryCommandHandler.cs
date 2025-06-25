@@ -7,9 +7,10 @@ using MongoDB.Bson;
 using MongoDB.Driver;
 using System.Linq;
 using System.Xml;
+using MediaService.Contract.Common.DomainErrors;
 
 namespace MediaService.Application.UseCase.V1.Commands.FavouriteCategory;
-public sealed class UpdateFavouriteCategoryCommandHandler : ICommandHandler<UpdateFavouriteCategoryCommand>
+public sealed class UpdateFavouriteCategoryCommandHandler : ICommandHandler<UpdateFavouriteCategoryCommand, Success>
 {
     private readonly IFavouriteCategoryRepository _favouriteCategoryRepository;
     private readonly ICategoryRepository _categoryRepository;
@@ -22,14 +23,14 @@ public sealed class UpdateFavouriteCategoryCommandHandler : ICommandHandler<Upda
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<Result> Handle(UpdateFavouriteCategoryCommand request, CancellationToken cancellationToken)
+    public async Task<Result<Success>> Handle(UpdateFavouriteCategoryCommand request, CancellationToken cancellationToken)
     {
         // Find the correct list Categories (Remove the case Request contains incorrect CategoryId)
-        var existedCategories = await _categoryRepository.FindListAsync(x => request.CategoryIds.Contains(x.Id), cancellationToken);
+        var existedCategories = (await _categoryRepository.FindListAsync(x => request.CategoryIds.Contains(x.Id), cancellationToken)).ToList();
         // Check if there are existed Category to Update then update, if not then do nothing
         if (!existedCategories.Any())
         {
-            throw new CategoryException.CategoriesNotFoundException();
+            return Result.Failure<Success>(CategoryErrors.CategoriesNotFoundException);
         }
         var ids = existedCategories.Select(x => x.Id).ToList();
         // Find the duplicated Id between CategoryId in Request and CategoryId in Favourite Category

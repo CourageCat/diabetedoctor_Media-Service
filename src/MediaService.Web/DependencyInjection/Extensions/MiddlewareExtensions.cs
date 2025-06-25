@@ -1,4 +1,6 @@
-﻿namespace MediaService.Web.DependencyInjection.Extensions;
+﻿using MediaService.Presentation.Middlewares;
+
+namespace MediaService.Web.DependencyInjection.Extensions;
 
 public static class MiddlewareExtensions
 {

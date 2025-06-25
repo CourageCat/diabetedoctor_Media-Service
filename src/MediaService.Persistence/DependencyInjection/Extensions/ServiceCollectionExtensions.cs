@@ -27,6 +27,8 @@ public static class ServiceCollectionExtensions
             .AddScoped(typeof(IFavouriteCategoryRepository), typeof(FavouriteCategoryRepository))
             .AddScoped(typeof(IMediaRepository), typeof(MediaRepository))
             .AddScoped(typeof(ILikeRepository), typeof(LikeRepository))
-            .AddScoped(typeof(IPostCategoryRepository), typeof(PostCategoryRepository));
+            .AddScoped(typeof(IPostCategoryRepository), typeof(PostCategoryRepository))
+            .AddScoped(typeof(IOutboxEventRepository), typeof(OutboxEventRepository))
+            .AddScoped(typeof(IOutboxEventConsumerRepository), typeof(OutboxEventConsumerRepository));
     }
 }

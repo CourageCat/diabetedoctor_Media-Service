@@ -1,6 +1,6 @@
 ﻿using MediaService.Application;
+using MediaService.Application.Behaviors;
 using MediatR;
-using UserService.Application.Behaviors;
 
 namespace MediaService.Application.DependencyInjection.Extensions;
 

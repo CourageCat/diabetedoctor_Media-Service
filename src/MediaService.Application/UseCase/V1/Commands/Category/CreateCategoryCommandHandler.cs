@@ -6,10 +6,12 @@ using MediaService.Domain.ValueObjects;
 using MongoDB.Bson;
 using MongoDB.Driver;
 using System.Text.RegularExpressions;
+using MediaService.Contract.Common.DomainErrors;
+using MediaService.Domain.Enums;
 
 namespace MediaService.Application.UseCase.V1.Commands.Category;
 
-public sealed class CreateCategoryCommandHandler : ICommandHandler<CreateCategoryCommand>
+public sealed class CreateCategoryCommandHandler : ICommandHandler<CreateCategoryCommand, Success>
 {
     private readonly IRepositoryBase<Domain.Models.Category> _categoryRepository;
     private readonly IMediaRepository _mediaRepository;
@@ -24,19 +26,19 @@ public sealed class CreateCategoryCommandHandler : ICommandHandler<CreateCategor
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<Result> Handle(CreateCategoryCommand request, CancellationToken cancellationToken)
+    public async Task<Result<Success>> Handle(CreateCategoryCommand request, CancellationToken cancellationToken)
     {
         // Checking if duplicated category name in request
         var existedCategoryByName = await _categoryRepository
             .ExistAsync(c => Regex.IsMatch(c.Name, $"^{Regex.Escape(request.Name)}$", RegexOptions.IgnoreCase), cancellationToken);
         if (!existedCategoryByName)
         {
-
+            return Result.Failure<Success>(CategoryErrors.CategoryNameExistException);
         }
         // Upload image to Media Service and get Url
-        var imageUploaded = await _mediaService.UploadImageAsync(request.Image.Name, request.Image);
+        var imageUploaded = await _mediaService.UploadImageAsync(request.Image.FileName, request.Image);
         var imageConverted = Image.Of(imageUploaded.PublicImageId, imageUploaded.ImageUrl);
-        await _unitOfWork.StartTransactionAsync();
+        await _unitOfWork.StartTransactionAsync(cancellationToken);
         try
         {
             var categoryAddedId = ObjectId.GenerateNewId();
@@ -44,13 +46,13 @@ public sealed class CreateCategoryCommandHandler : ICommandHandler<CreateCategor
             await _categoryRepository.CreateAsync(_unitOfWork.ClientSession, categoryAdded, cancellationToken);
             // Update Media Collection
             var mediaAddedId = ObjectId.GenerateNewId();
-            var mediaAdded = Domain.Models.Media.Create(mediaAddedId, imageConverted.PublicId, imageConverted.PublicUrl, Contract.Enumarations.Media.Type.Image);
+            var mediaAdded = Domain.Models.Media.Create(mediaAddedId, imageConverted.PublicId, imageConverted.PublicUrl, MediaType.Image);
             await _mediaRepository.CreateAsync(_unitOfWork.ClientSession, mediaAdded, cancellationToken);
-            await _unitOfWork.CommitTransactionAsync();
+            await _unitOfWork.CommitTransactionAsync(cancellationToken);
         }
         catch (Exception ex)
         {
-            await _unitOfWork.AbortTransactionAsync();
+            await _unitOfWork.AbortTransactionAsync(cancellationToken);
             throw;
         }
         return Result.Success(new Success(CategoryMessage.CreateCategorySuccessfully.GetMessage().Code, CategoryMessage.CreateCategorySuccessfully.GetMessage().Message));

@@ -22,7 +22,8 @@ public class MediaService : IMediaService
     public async Task<DeletionResult> DeleteFileAsync(string publicId)
     {
         var deletionParams = new DeletionParams(publicId);
-        return await _cloudinary.DestroyAsync(deletionParams);
+        var result = await _cloudinary.DestroyAsync(deletionParams);
+        return result;
     }
 
     public async Task<ImageDTO> UploadImageAsync(string fileName, IFormFile fileImage)

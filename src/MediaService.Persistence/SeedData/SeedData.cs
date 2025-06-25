@@ -1,5 +1,6 @@
 ﻿using MediaService.Contract.Enumarations.Post;
 using MediaService.Domain.Abstractions;
+using MediaService.Domain.Enums;
 using MediaService.Domain.Models;
 using MediaService.Domain.ValueObjects;
 using MongoDB.Bson;
@@ -147,38 +148,38 @@ public class SeedData(IMongoDbContext context, INormalizeService normalizeServic
             var medias = new List<Media>
             {
                 // Category
-                Media.Create(listImageIds[0], "loai_1_bopvvg", "https://res.cloudinary.com/dc4eascme/image/upload/v1749465523/diabetesdoctor/loai_1_bopvvg.png", Contract.Enumarations.Media.Type.Image),
-                Media.Create(listImageIds[1], "loai_2_lhix73", "https://res.cloudinary.com/dc4eascme/image/upload/v1749465523/diabetesdoctor/loai_2_lhix73.png", Contract.Enumarations.Media.Type.Image),
-                Media.Create(listImageIds[2], "loai_3_csxxa7", "https://res.cloudinary.com/dc4eascme/image/upload/v1749465523/diabetesdoctor/loai_3_csxxa7.png", Contract.Enumarations.Media.Type.Image),
-                Media.Create(listImageIds[3], "thai_ki_yf4vtu", "https://res.cloudinary.com/dc4eascme/image/upload/v1749465523/diabetesdoctor/thai_ki_yf4vtu.png", Contract.Enumarations.Media.Type.Image),
-                Media.Create(listImageIds[4], "dinh_duong_errluj", "https://res.cloudinary.com/dc4eascme/image/upload/v1749465527/diabetesdoctor/dinh_duong_errluj.png", Contract.Enumarations.Media.Type.Image),
-                Media.Create(listImageIds[5], "tam_li_wwxlij", "https://res.cloudinary.com/dc4eascme/image/upload/v1749465523/diabetesdoctor/tam_li_wwxlij.png", Contract.Enumarations.Media.Type.Image),
-                Media.Create(listImageIds[6], "thoi_quen_tjdjup", "https://res.cloudinary.com/dc4eascme/image/upload/v1749465524/diabetesdoctor/thoi_quen_tjdjup.png", Contract.Enumarations.Media.Type.Image),
-                Media.Create(listImageIds[7], "phuong_phap_qcuo7s", "https://res.cloudinary.com/dc4eascme/image/upload/v1749465523/diabetesdoctor/phuong_phap_qcuo7s.png", Contract.Enumarations.Media.Type.Image),
-                Media.Create(listImageIds[8], "trieu_chung_v7swzt", "https://res.cloudinary.com/dc4eascme/image/upload/v1749465523/diabetesdoctor/trieu_chung_v7swzt.png", Contract.Enumarations.Media.Type.Image),
-                Media.Create(listImageIds[9], "thiet_bi_ho_tro_sjharj", "https://res.cloudinary.com/dc4eascme/image/upload/v1749465523/diabetesdoctor/thiet_bi_ho_tro_sjharj.png", Contract.Enumarations.Media.Type.Image),
-                Media.Create(listImageIds[10], "bien_chung_z18r3a", "https://res.cloudinary.com/dc4eascme/image/upload/v1749465527/diabetesdoctor/bien_chung_z18r3a.png", Contract.Enumarations.Media.Type.Image),
+                Media.Create(listImageIds[0], "loai_1_bopvvg", "https://res.cloudinary.com/dc4eascme/image/upload/v1749465523/diabetesdoctor/loai_1_bopvvg.png", MediaType.Image),
+                Media.Create(listImageIds[1], "loai_2_lhix73", "https://res.cloudinary.com/dc4eascme/image/upload/v1749465523/diabetesdoctor/loai_2_lhix73.png", MediaType.Image),
+                Media.Create(listImageIds[2], "loai_3_csxxa7", "https://res.cloudinary.com/dc4eascme/image/upload/v1749465523/diabetesdoctor/loai_3_csxxa7.png", MediaType.Image),
+                Media.Create(listImageIds[3], "thai_ki_yf4vtu", "https://res.cloudinary.com/dc4eascme/image/upload/v1749465523/diabetesdoctor/thai_ki_yf4vtu.png", MediaType.Image),
+                Media.Create(listImageIds[4], "dinh_duong_errluj", "https://res.cloudinary.com/dc4eascme/image/upload/v1749465527/diabetesdoctor/dinh_duong_errluj.png", MediaType.Image),
+                Media.Create(listImageIds[5], "tam_li_wwxlij", "https://res.cloudinary.com/dc4eascme/image/upload/v1749465523/diabetesdoctor/tam_li_wwxlij.png", MediaType.Image),
+                Media.Create(listImageIds[6], "thoi_quen_tjdjup", "https://res.cloudinary.com/dc4eascme/image/upload/v1749465524/diabetesdoctor/thoi_quen_tjdjup.png", MediaType.Image),
+                Media.Create(listImageIds[7], "phuong_phap_qcuo7s", "https://res.cloudinary.com/dc4eascme/image/upload/v1749465523/diabetesdoctor/phuong_phap_qcuo7s.png", MediaType.Image),
+                Media.Create(listImageIds[8], "trieu_chung_v7swzt", "https://res.cloudinary.com/dc4eascme/image/upload/v1749465523/diabetesdoctor/trieu_chung_v7swzt.png", MediaType.Image),
+                Media.Create(listImageIds[9], "thiet_bi_ho_tro_sjharj", "https://res.cloudinary.com/dc4eascme/image/upload/v1749465523/diabetesdoctor/thiet_bi_ho_tro_sjharj.png", MediaType.Image),
+                Media.Create(listImageIds[10], "bien_chung_z18r3a", "https://res.cloudinary.com/dc4eascme/image/upload/v1749465527/diabetesdoctor/bien_chung_z18r3a.png", MediaType.Image),
                 // Moderator and Doctor
-                Media.Create(listImageIds[11], "professional-service-manager-vector-bicolor-icon-image_1322553-61939_wfhrfn", "https://res.cloudinary.com/dc4eascme/image/upload/v1750172946/diabetesdoctor/professional-service-manager-vector-bicolor-icon-image_1322553-61939_wfhrfn.avif", Contract.Enumarations.Media.Type.Image),
-                Media.Create(listImageIds[12], "vector-illustration-doctor-avatar-photo-doctor-fill-out-questionnaire-banner-set-more-doctor-health-medical-icon_469123-417_nvqosc", "https://res.cloudinary.com/dc4eascme/image/upload/v1750172946/diabetesdoctor/vector-illustration-doctor-avatar-photo-doctor-fill-out-questionnaire-banner-set-more-doctor-health-medical-icon_469123-417_nvqosc.avif", Contract.Enumarations.Media.Type.Image),
+                Media.Create(listImageIds[11], "professional-service-manager-vector-bicolor-icon-image_1322553-61939_wfhrfn", "https://res.cloudinary.com/dc4eascme/image/upload/v1750172946/diabetesdoctor/professional-service-manager-vector-bicolor-icon-image_1322553-61939_wfhrfn.avif", MediaType.Image),
+                Media.Create(listImageIds[12], "vector-illustration-doctor-avatar-photo-doctor-fill-out-questionnaire-banner-set-more-doctor-health-medical-icon_469123-417_nvqosc", "https://res.cloudinary.com/dc4eascme/image/upload/v1750172946/diabetesdoctor/vector-illustration-doctor-avatar-photo-doctor-fill-out-questionnaire-banner-set-more-doctor-health-medical-icon_469123-417_nvqosc.avif", MediaType.Image),
                 // Post
-                Media.Create(listImageIds[13], "causes-of-diabetes_uuq6h1", "https://res.cloudinary.com/dc4eascme/image/upload/v1745489194/diabetesdoctor/causes-of-diabetes_uuq6h1.png", Contract.Enumarations.Media.Type.Image),
-                Media.Create(listImageIds[14], "cach-dung-duong-de-phong-chong-benh-tieu-duong-medihome_ii6u41", "https://res.cloudinary.com/dc4eascme/image/upload/v1745489049/diabetesdoctor/cach-dung-duong-de-phong-chong-benh-tieu-duong-medihome_ii6u41.jpg", Contract.Enumarations.Media.Type.Image),
-                Media.Create(listImageIds[15], "duong-1_qw2cs1", "https://res.cloudinary.com/dc4eascme/image/upload/v1745489204/diabetesdoctor/duong-1_qw2cs1.webp", Contract.Enumarations.Media.Type.Image),
-                Media.Create(listImageIds[16], "an-uong-lanh-manh-cho-nguoi-tieu-duong-loai-1", "https://res.cloudinary.com/dc4eascme/image/upload/v1747761203/diabetesdoctor/an-uong-lanh-manh-cho-nguoi-tieu-duong-loai-1.jpg", Contract.Enumarations.Media.Type.Image),
-                Media.Create(listImageIds[17], "nguoi-lon-tuoi-ngu-1741415343607891898848_jzyh12", "https://res.cloudinary.com/dc4eascme/image/upload/v1745489050/diabetesdoctor/nguoi-lon-tuoi-ngu-1741415343607891898848_jzyh12.webp", Contract.Enumarations.Media.Type.Image),
-                Media.Create(listImageIds[18], "nhung-lam-tuong-thuong-gap-ve-benh-tieu-duong-tuyp-1_toqubh", "https://res.cloudinary.com/dc4eascme/image/upload/v1746635202/diabetesdoctor/nhung-lam-tuong-thuong-gap-ve-benh-tieu-duong-tuyp-1_toqubh.png", Contract.Enumarations.Media.Type.Image),
-                Media.Create(listImageIds[19], "images_yq1gfd", "https://res.cloudinary.com/dc4eascme/image/upload/v1746635202/diabetesdoctor/images_yq1gfd.jpg", Contract.Enumarations.Media.Type.Image),
-                Media.Create(listImageIds[20], "20191026_055453_442338_insulin_max_1800x1800_jpg_e59e59c864_y6jxer", "https://res.cloudinary.com/dc4eascme/image/upload/v1746635201/diabetesdoctor/20191026_055453_442338_insulin_max_1800x1800_jpg_e59e59c864_y6jxer.jpg", Contract.Enumarations.Media.Type.Image),
-                Media.Create(listImageIds[21], "d32cb714-benh-tieu-duong-song-duoc-bao-nhieu-nam-phu-thuoc-vao-nhieu-yeu-to_o8f862", "https://res.cloudinary.com/dc4eascme/image/upload/v1746635202/diabetesdoctor/d32cb714-benh-tieu-duong-song-duoc-bao-nhieu-nam-phu-thuoc-vao-nhieu-yeu-to_o8f862.jpg", Contract.Enumarations.Media.Type.Image),
-                Media.Create(listImageIds[22], "tieu-duong-som-o-tre", "https://res.cloudinary.com/dc4eascme/image/upload/v1746635203/diabetesdoctor/tieu-duong-som-o-tre.jpg", Contract.Enumarations.Media.Type.Image),
-                Media.Create(listImageIds[23], "may-do-duong-huyet", "https://res.cloudinary.com/dc4eascme/image/upload/v1746635203/diabetesdoctor/may-do-duong-huyet.png", Contract.Enumarations.Media.Type.Image),
-                Media.Create(listImageIds[24], "4c572687-7d47-4ada-8e86-7dea4be97758_lueuxt", "https://res.cloudinary.com/dc4eascme/image/upload/v1746635206/diabetesdoctor/4c572687-7d47-4ada-8e86-7dea4be97758_lueuxt.png", Contract.Enumarations.Media.Type.Image),
-                Media.Create(listImageIds[25], "phan_biet_va_so_sanh_tieu_duong_type_1_va_type_2_2_Cropped_6b6fba11e1_buyk1a", "https://res.cloudinary.com/dc4eascme/image/upload/v1746635202/diabetesdoctor/phan_biet_va_so_sanh_tieu_duong_type_1_va_type_2_2_Cropped_6b6fba11e1_buyk1a.webp", Contract.Enumarations.Media.Type.Image),
-                Media.Create(listImageIds[26], "nghien-cuu-moi-ve-dai-thao-duong-type-1-3_fkwexz", "https://res.cloudinary.com/dc4eascme/image/upload/v1746635201/diabetesdoctor/nghien-cuu-moi-ve-dai-thao-duong-type-1-3_fkwexz.webp", Contract.Enumarations.Media.Type.Image),
-                Media.Create(listImageIds[27], "td-1_cl0hlx", "https://res.cloudinary.com/dc4eascme/image/upload/v1745489049/diabetesdoctor/td-1_cl0hlx.jpg", Contract.Enumarations.Media.Type.Image),
-                Media.Create(listImageIds[28], "ebb881de4d30b592ae108a3751b773701731940724_k3roni", "https://res.cloudinary.com/dc4eascme/image/upload/v1745743477/diabetesdoctor/ebb881de4d30b592ae108a3751b773701731940724_k3roni.avif", Contract.Enumarations.Media.Type.Image),
-                Media.Create(listImageIds[29], "20190422_075348_015111_11_max_1800x1800_png_30495cf9bb_xlukan", "https://res.cloudinary.com/dc4eascme/image/upload/v1745743604/diabetesdoctor/20190422_075348_015111_11_max_1800x1800_png_30495cf9bb_xlukan.png", Contract.Enumarations.Media.Type.Image),
+                Media.Create(listImageIds[13], "causes-of-diabetes_uuq6h1", "https://res.cloudinary.com/dc4eascme/image/upload/v1745489194/diabetesdoctor/causes-of-diabetes_uuq6h1.png", MediaType.Image),
+                Media.Create(listImageIds[14], "cach-dung-duong-de-phong-chong-benh-tieu-duong-medihome_ii6u41", "https://res.cloudinary.com/dc4eascme/image/upload/v1745489049/diabetesdoctor/cach-dung-duong-de-phong-chong-benh-tieu-duong-medihome_ii6u41.jpg", MediaType.Image),
+                Media.Create(listImageIds[15], "duong-1_qw2cs1", "https://res.cloudinary.com/dc4eascme/image/upload/v1745489204/diabetesdoctor/duong-1_qw2cs1.webp", MediaType.Image),
+                Media.Create(listImageIds[16], "an-uong-lanh-manh-cho-nguoi-tieu-duong-loai-1", "https://res.cloudinary.com/dc4eascme/image/upload/v1747761203/diabetesdoctor/an-uong-lanh-manh-cho-nguoi-tieu-duong-loai-1.jpg", MediaType.Image),
+                Media.Create(listImageIds[17], "nguoi-lon-tuoi-ngu-1741415343607891898848_jzyh12", "https://res.cloudinary.com/dc4eascme/image/upload/v1745489050/diabetesdoctor/nguoi-lon-tuoi-ngu-1741415343607891898848_jzyh12.webp", MediaType.Image),
+                Media.Create(listImageIds[18], "nhung-lam-tuong-thuong-gap-ve-benh-tieu-duong-tuyp-1_toqubh", "https://res.cloudinary.com/dc4eascme/image/upload/v1746635202/diabetesdoctor/nhung-lam-tuong-thuong-gap-ve-benh-tieu-duong-tuyp-1_toqubh.png", MediaType.Image),
+                Media.Create(listImageIds[19], "images_yq1gfd", "https://res.cloudinary.com/dc4eascme/image/upload/v1746635202/diabetesdoctor/images_yq1gfd.jpg", MediaType.Image),
+                Media.Create(listImageIds[20], "20191026_055453_442338_insulin_max_1800x1800_jpg_e59e59c864_y6jxer", "https://res.cloudinary.com/dc4eascme/image/upload/v1746635201/diabetesdoctor/20191026_055453_442338_insulin_max_1800x1800_jpg_e59e59c864_y6jxer.jpg", MediaType.Image),
+                Media.Create(listImageIds[21], "d32cb714-benh-tieu-duong-song-duoc-bao-nhieu-nam-phu-thuoc-vao-nhieu-yeu-to_o8f862", "https://res.cloudinary.com/dc4eascme/image/upload/v1746635202/diabetesdoctor/d32cb714-benh-tieu-duong-song-duoc-bao-nhieu-nam-phu-thuoc-vao-nhieu-yeu-to_o8f862.jpg", MediaType.Image),
+                Media.Create(listImageIds[22], "tieu-duong-som-o-tre", "https://res.cloudinary.com/dc4eascme/image/upload/v1746635203/diabetesdoctor/tieu-duong-som-o-tre.jpg", MediaType.Image),
+                Media.Create(listImageIds[23], "may-do-duong-huyet", "https://res.cloudinary.com/dc4eascme/image/upload/v1746635203/diabetesdoctor/may-do-duong-huyet.png", MediaType.Image),
+                Media.Create(listImageIds[24], "4c572687-7d47-4ada-8e86-7dea4be97758_lueuxt", "https://res.cloudinary.com/dc4eascme/image/upload/v1746635206/diabetesdoctor/4c572687-7d47-4ada-8e86-7dea4be97758_lueuxt.png", MediaType.Image),
+                Media.Create(listImageIds[25], "phan_biet_va_so_sanh_tieu_duong_type_1_va_type_2_2_Cropped_6b6fba11e1_buyk1a", "https://res.cloudinary.com/dc4eascme/image/upload/v1746635202/diabetesdoctor/phan_biet_va_so_sanh_tieu_duong_type_1_va_type_2_2_Cropped_6b6fba11e1_buyk1a.webp", MediaType.Image),
+                Media.Create(listImageIds[26], "nghien-cuu-moi-ve-dai-thao-duong-type-1-3_fkwexz", "https://res.cloudinary.com/dc4eascme/image/upload/v1746635201/diabetesdoctor/nghien-cuu-moi-ve-dai-thao-duong-type-1-3_fkwexz.webp", MediaType.Image),
+                Media.Create(listImageIds[27], "td-1_cl0hlx", "https://res.cloudinary.com/dc4eascme/image/upload/v1745489049/diabetesdoctor/td-1_cl0hlx.jpg", MediaType.Image),
+                Media.Create(listImageIds[28], "ebb881de4d30b592ae108a3751b773701731940724_k3roni", "https://res.cloudinary.com/dc4eascme/image/upload/v1745743477/diabetesdoctor/ebb881de4d30b592ae108a3751b773701731940724_k3roni.avif", MediaType.Image),
+                Media.Create(listImageIds[29], "20190422_075348_015111_11_max_1800x1800_png_30495cf9bb_xlukan", "https://res.cloudinary.com/dc4eascme/image/upload/v1745743604/diabetesdoctor/20190422_075348_015111_11_max_1800x1800_png_30495cf9bb_xlukan.png", MediaType.Image),
             };
             await context.Medias.InsertManyAsync(medias);
         }

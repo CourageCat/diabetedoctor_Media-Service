@@ -29,6 +29,7 @@
     <ProjectReference Include="..\MediaService.Infrastructure\MediaService.Infrastructure.csproj" />
     <ProjectReference Include="..\MediaService.Persistence\MediaService.Persistence.csproj" />
     <ProjectReference Include="..\MediaService.Presentation\MediaService.Presentation.csproj" />
+    <ProjectReference Include="..\MediaService.ServiceDefaults\MediaService.ServiceDefaults.csproj" />
   </ItemGroup>
 
 </Project>
