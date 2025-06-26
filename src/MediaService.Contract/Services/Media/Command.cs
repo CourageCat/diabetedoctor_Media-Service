@@ -20,3 +20,8 @@ public class DeleteImageCommand : ICommand<Success>
     public ObjectId ImageId { get; set; }
 }
 
+public class DeleteImagesCommand : ICommand<Success>
+{
+    public List<string> ImageIds { get; set; } = default!;
+}
+

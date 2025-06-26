@@ -21,7 +21,7 @@ public sealed class UploadImageCommandHandler : ICommandHandler<UploadImageComma
 
     public async Task<Result<Success<MediaResponse>>> Handle(UploadImageCommand request, CancellationToken cancellationToken)
     {
-        var imageUploaded = await _mediaService.UploadImageAsync(request.Image.Name, request.Image);
+        var imageUploaded = await _mediaService.UploadImageAsync(request.Image.FileName, request.Image);
         var imageAddedId = ObjectId.GenerateNewId();
         var imageAdded = Domain.Models.Media.Create(imageAddedId, imageUploaded.PublicImageId, imageUploaded.ImageUrl, MediaType.Image);
         await _unitOfWork.StartTransactionAsync(cancellationToken);

@@ -26,6 +26,12 @@ public class MediaService : IMediaService
         return result;
     }
 
+    public async Task<DelResResult> DeleteFilesAsync(string[] publicIds)
+    {
+        var result = await _cloudinary.DeleteResourcesAsync(publicIds);
+        return result;
+    }
+
     public async Task<ImageDTO> UploadImageAsync(string fileName, IFormFile fileImage)
     {
         var isImage = fileImage.ContentType.StartsWith("image");
@@ -41,7 +47,6 @@ public class MediaService : IMediaService
                 File = new FileDescription(fileName, fileImage.OpenReadStream()),
                 Folder = _cloudinarySetting.Folder,
                 Overwrite = true,
-                PublicId = fileBaseName
             };
             uploadResult = await _cloudinary.UploadAsync(uploadParams);
         }

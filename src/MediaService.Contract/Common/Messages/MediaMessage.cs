@@ -8,6 +8,10 @@ public enum MediaMessage
     UploadImagesSuccessfully,
     [Message("Xóa hình ảnh thành công.", "media03")]
     DeleteImageSuccessfully,
-    [Message("Không tìm thấy hình ảnh!", "media04")]
+    [Message("Xóa nhiều hình ảnh thành công.", "media04")]
+    DeleteImagesSuccessfully,
+    [Message("Không tìm thấy hình ảnh!", "media05")]
     ImageNotFoundException,
+    [Message("Không tìm thấy bất kì hình ảnh!", "media06")]
+    ImagesNotFoundException,
 }

@@ -10,7 +10,7 @@ namespace MediaService.Contract.Services.Media.Validators
         public DeleteImageValidator()
         {
             RuleFor(x => x.ImageId)
-                .NotEmpty();
+                .NotEmpty().WithMessage("Id của hình ảnh không được phép để trống!");
         }
     }
 }

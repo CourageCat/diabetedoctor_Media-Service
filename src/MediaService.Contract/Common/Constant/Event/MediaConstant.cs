@@ -7,5 +7,4 @@ public class MediaConstant
     public const string PostTopic = "post_topic";
     public const string DeadTopic = "post_dead_topic";
     public const string RetryTopic = "post_retry_topic";
-
 }
