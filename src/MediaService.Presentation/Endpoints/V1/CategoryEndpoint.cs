@@ -39,7 +39,7 @@ public static class CategoryEndpoint
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
     }
 
-    private static async Task<IResult> HandleGetCategoryByIdAsync(ISender sender, [FromRoute] ObjectId id)
+    private static async Task<IResult> HandleGetCategoryByIdAsync(ISender sender, ObjectId id)
     {
         var result = await sender.Send(new GetCategoryByIdQuery(id));
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();

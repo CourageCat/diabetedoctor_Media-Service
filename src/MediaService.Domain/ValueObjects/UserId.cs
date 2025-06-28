@@ -3,7 +3,7 @@
 namespace MediaService.Domain.ValueObjects;
 public record UserId
 {
-    public UserId(string id)
+    private UserId(string id)
     {
         Id = id;
     }

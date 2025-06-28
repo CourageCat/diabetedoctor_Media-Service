@@ -8,8 +8,6 @@ public class UpdateCategoryValidator : AbstractValidator<UpdateCategoryCommand>
 
     public UpdateCategoryValidator()
     {
-        RuleFor(x => x.Id).NotEmpty().WithMessage("Id của thể loại không được để trống!");
-
         // Only validate format if Image is not null
         RuleFor(x => x.Image)
             .Must(BeAValidImage)

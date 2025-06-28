@@ -15,7 +15,7 @@ public static class MediaEndpoint
 
         group.MapPost("", HandleUploadImageAsync);
         group.MapPost("/many", HandleUploadImagesAsync);
-        group.MapDelete("/{imageId}", HandleDeleteImageAsync);
+        group.MapDelete("{imageId}", HandleDeleteImageAsync);
         group.MapDelete("/many", HandleDeleteImagesAsync);
 
         return builder;
@@ -35,7 +35,7 @@ public static class MediaEndpoint
     }
     
     private static async Task<IResult> HandleDeleteImageAsync(ISender sender,
-        [FromRoute] ObjectId imageId)
+        ObjectId imageId)
     {
         var result = await sender.Send(new DeleteImageCommand{ImageId = imageId});
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();

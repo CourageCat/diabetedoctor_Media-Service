@@ -23,5 +23,7 @@
 	
 	<ItemGroup>
 	  <Folder Include="DTOs\FavouriteCategoryDTOs\" />
+	  <Folder Include="Services\BookMark\Validators\" />
+	  <Folder Include="Services\Like\Validators\" />
 	</ItemGroup>
 </Project>

@@ -23,7 +23,7 @@ public static class BookMarkEndpoint
         return builder;
     }
     private static async Task<IResult> HandleUpdateBookMarkAsync(ISender sender, IUserContext userContext,
-        [FromRoute] ObjectId postId)
+        ObjectId postId)
     {
         var userId = userContext.UserId;
         var result = await sender.Send(new UpdateBookMarkCommand(postId, userId));

@@ -4,7 +4,7 @@ namespace MediaService.Domain.ValueObjects;
 
 public record Image
 {
-    public Image(string publicId, string publicUrl)
+    private Image(string publicId, string publicUrl)
     {
         PublicId = publicId;
         PublicUrl = publicUrl;

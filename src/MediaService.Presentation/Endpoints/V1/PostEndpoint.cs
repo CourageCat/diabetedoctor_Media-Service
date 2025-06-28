@@ -26,7 +26,7 @@ public static class PostEndpoint
         group.MapPost("", HandleCreatePostAsync);
         group.MapGet("", HandleGetAllPostsAsync).RequireAuthorization();
         group.MapGet("/system", HandleGetAllPostsBySystemAsync);
-        group.MapGet("/{id}", HandleGetPostByIdAsync).RequireAuthorization();
+        group.MapGet("{id}", HandleGetPostByIdAsync).RequireAuthorization();
         group.MapGet("/system/{id}", HandleGetPostByIdBySystemAsync);
         group.MapGet("/top-view", HandleGetTopViewPostsAsync).RequireAuthorization();
         group.MapGet("/like", HandleGetAllLikePostsAsync).RequireAuthorization();
@@ -65,13 +65,13 @@ public static class PostEndpoint
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
     }
 
-    private static async Task<IResult> HandleGetPostByIdAsync(ISender sender, IUserContext userContext, [FromRoute] ObjectId id)
+    private static async Task<IResult> HandleGetPostByIdAsync(ISender sender, IUserContext userContext, ObjectId id)
     {
         var userBookMarkedId = userContext.UserId;
         var result = await sender.Send(new GetPostByIdQuery(id, userBookMarkedId));
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
     }
-    private static async Task<IResult> HandleGetPostByIdBySystemAsync(ISender sender, IUserContext userContext, [FromRoute] ObjectId id)
+    private static async Task<IResult> HandleGetPostByIdBySystemAsync(ISender sender, IUserContext userContext, ObjectId id)
     {
         var result = await sender.Send(new GetPostByIdBySystemQuery(id));
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();

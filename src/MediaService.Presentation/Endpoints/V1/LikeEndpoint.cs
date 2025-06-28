@@ -16,7 +16,7 @@ public static class LikeEndpoint
         group.MapPost("{postId}", HandleLikePostAsync).RequireAuthorization();
         return builder;
     }
-    private static async Task<IResult> HandleLikePostAsync(ISender sender, IUserContext userContext, [FromRoute] ObjectId postId)
+    private static async Task<IResult> HandleLikePostAsync(ISender sender, IUserContext userContext, ObjectId postId)
     {
         var userLikedId = userContext.UserId;
         var result = await sender.Send(new LikePostCommand(userLikedId ?? "", postId));
