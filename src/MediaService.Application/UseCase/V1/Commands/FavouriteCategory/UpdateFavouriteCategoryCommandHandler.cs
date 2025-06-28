@@ -25,6 +25,8 @@ public sealed class UpdateFavouriteCategoryCommandHandler : ICommandHandler<Upda
 
     public async Task<Result<Success>> Handle(UpdateFavouriteCategoryCommand request, CancellationToken cancellationToken)
     {
+        // old ===============================================================================================
+
         // Find the correct list Categories (Remove the case Request contains incorrect CategoryId)
         var existedCategories = (await _categoryRepository.FindListAsync(x => request.CategoryIds.Contains(x.Id), cancellationToken)).ToList();
         // Check if there are existed Category to Update then update, if not then do nothing
@@ -34,11 +36,49 @@ public sealed class UpdateFavouriteCategoryCommandHandler : ICommandHandler<Upda
         }
         var ids = existedCategories.Select(x => x.Id).ToList();
         // Find the duplicated Id between CategoryId in Request and CategoryId in Favourite Category
-        var duplicatedCategory = await _favouriteCategoryRepository.FindListAsync(x => ids.Contains(x.CategoryId) && x.UserId == UserId.Of(request.UserId), cancellationToken);
+        var duplicatedCategory = (await _favouriteCategoryRepository.FindListAsync(x => ids.Contains(x.CategoryId) && x.UserId == UserId.Of(request.UserId), cancellationToken)).ToHashSet();
         var duplicatedIds = duplicatedCategory.Select(x => x.CategoryId).ToList();
+        
+        // new - Khang ===============================================================================================
+        // only handle cate exist in system
+        var existed = (await _categoryRepository.FindListAsync(x => request.CategoryIds.Contains(x.Id), cancellationToken)).ToList();
+        if (existed.Count == 0)
+        {
+            return Result.Failure<Success>(CategoryErrors.CategoriesNotFoundException);
+        }
+        var existedIds = existed.Select(x => x.Id).ToHashSet();
+        var userId = UserId.Of(request.UserId);
+        var favoriteCate = (await _favouriteCategoryRepository.FindListAsync(x => x.UserId == userId, cancellationToken)).Select(x => x.CategoryId)
+            .ToHashSet();
+        
+        // handle delete old cate not in request
+        // xử lí "xóa" những cate cũ ko có trong request
+        var deleteCate = favoriteCate.Where(cate => !existedIds.Contains(cate)).ToList();
+        // xử lí "thêm" những cate chưa có trong cate cũ
+        var addCate = existedIds.Where(cate => !favoriteCate.Contains(cate)).ToList();
+        
         await _unitOfWork.StartTransactionAsync();
         try
         {
+            // new - Khang ===============================================================================================
+            if (deleteCate.Count != 0)
+            {
+                // xóa
+                await _favouriteCategoryRepository.DeleteManyAsync(_unitOfWork.ClientSession, deleteCate, cancellationToken);
+            }
+            
+            if (addCate.Count != 0)
+            {
+                // thêm
+                var addList = addCate.Select(x =>
+                {
+                    var id = ObjectId.GenerateNewId();
+                    return Domain.Models.FavouriteCategory.Create(id, x, userId);
+                });
+                await _favouriteCategoryRepository.CreateManyAsync(_unitOfWork.ClientSession, addList, cancellationToken);
+            }
+            
+            // old ===============================================================================================
             await RemoveOldFavouriteCategoriesOfUserAsync(duplicatedIds, request.UserId, cancellationToken);
             await AddNewFavouriteCategoriesOfUserAsync(duplicatedIds, ids, request.UserId, cancellationToken);
             await _unitOfWork.CommitTransactionAsync();
@@ -61,6 +101,8 @@ public sealed class UpdateFavouriteCategoryCommandHandler : ICommandHandler<Upda
         {
             return;
         }
+        
+        // bị dư
         var categoriesToRemove = await _favouriteCategoryRepository.FindListAsync(x => categoryIdsToRemove.Contains(x.CategoryId) && x.UserId == UserId.Of(userId));
         var idsToRemove = categoriesToRemove.Select(x => x.Id).ToList();
         await _favouriteCategoryRepository.DeleteManyAsync(_unitOfWork.ClientSession, idsToRemove, cancellationToken);
