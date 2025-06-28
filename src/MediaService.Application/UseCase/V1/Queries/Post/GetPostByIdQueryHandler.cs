@@ -1,7 +1,9 @@
-﻿using MediaService.Contract.DTOs.PostDTOs;
+﻿using MediaService.Contract.Common.DomainErrors;
+using MediaService.Contract.DTOs.PostDTOs;
 using MediaService.Contract.Enumarations.Post;
 using MediaService.Contract.Services.Post;
 using MediaService.Domain.Abstractions.Repositories;
+using MediaService.Domain.Enums;
 using MongoDB.Bson;
 using MongoDB.Driver;
 
@@ -11,14 +13,18 @@ public sealed class GetPostByIdQueryHandler(IMongoDbContext context, IPostReposi
 {
     public async Task<Result<Success<PostResponse>>> Handle(GetPostByIdQuery request, CancellationToken cancellationToken)
     {
-        var result = await GetPostAsync(request.Id, request.UserId, cancellationToken) ?? throw new PostException.PostNotFoundException();
+        var result = await GetPostAsync(request.Id, request.UserId, cancellationToken);
+        if (result is null)
+        {
+            return Result.Failure<Success<PostResponse>>(PostErrors.PostNotFound);
+        }
         await UpdateViewPost(request.Id, cancellationToken);
         return Result.Success(new Success<PostResponse>(
             PostMessage.GetPostByIdSuccessfully.GetMessage().Code,
             PostMessage.GetPostByIdSuccessfully.GetMessage().Message, result));
     }
 
-    private async Task<PostResponse> GetPostAsync(ObjectId id, string? userId, CancellationToken cancellationToken)
+    private async Task<PostResponse?> GetPostAsync(ObjectId id, string? userId, CancellationToken cancellationToken)
     {
         var postProjection = new BsonDocument()
         {
@@ -47,6 +53,8 @@ public sealed class GetPostByIdQueryHandler(IMongoDbContext context, IPostReposi
                     { "public_url", "$doctor.avatar.public_url" },
                 }
             },
+            { "status", 1 },
+            { "reason_reject", 1 },
             { "is_bookmarked", 1 },
             { "is_liked", 1 },
             { "word_count", 1 }
@@ -61,11 +69,11 @@ public sealed class GetPostByIdQueryHandler(IMongoDbContext context, IPostReposi
             .Match(new BsonDocument
                 { { "$expr", new BsonDocument("$eq", new BsonArray { "$post_id", "$$postId" }) } })
             .Sort(Builders<Domain.Models.PostCategory>.Sort.Descending(postCategory => postCategory.Id))
-            .Lookup<Domain.Models.PostCategory, Domain.Models.PostCategory, Domain.Models.Category, PostCategoryDTO>(
+            .Lookup<Domain.Models.PostCategory, Domain.Models.PostCategory, Domain.Models.Category, PostCategoryDto>(
                 foreignCollection: context.Categories,
                 localField: postCategory => postCategory.CategoryId,
                 foreignField: category => category.Id,
-                @as: postCategoryDTO => postCategoryDTO.Category)
+                @as: postCategoryDto => postCategoryDto.Category)
             .Unwind(postCategory => postCategory.Category, new AggregateUnwindOptions<BsonDocument>
             {
                 PreserveNullAndEmptyArrays = true
@@ -74,7 +82,7 @@ public sealed class GetPostByIdQueryHandler(IMongoDbContext context, IPostReposi
             .As<Domain.Models.PostCategory, BsonDocument, Domain.Models.Category>();
         var document = await context.Posts.Aggregate()
             // Filter
-            .Match(x => x.Id == id && x.Status == Status.Approved && x.IsDeleted == false)
+            .Match(x => x.Id == id && x.Status == PostStatus.Approved && x.IsDeleted == false)
             // Join
             .Lookup<Domain.Models.PostCategory, Domain.Models.Category, IEnumerable<Domain.Models.Category>, PostResponse>(
                 foreignCollection: context.PostCategories,

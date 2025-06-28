@@ -5,9 +5,9 @@ using MediaService.Contract.DTOs.UserDTOs;
 
 namespace MediaService.Contract.DTOs.PostDTOs;
 [BsonIgnoreExtraElements]
-public record PostDTO
+public record PostDto
 {
-    public PostDTO(string id, string title, string thumbnail, DateTime createdDate, int view, int like, bool isBookMarked, bool isLiked, CategoryDTO category, UserDTO user)
+    public PostDto(string id, string title, string thumbnail, DateTime createdDate, int view, int like, bool isBookMarked, bool isLiked, CategoryDto category, UserDto user)
     {
         Id = id;
         Title = title;
@@ -39,7 +39,7 @@ public record PostDTO
     [BsonElement("is_liked")]
     public bool IsLiked { get; init; }
     [BsonElement("category")]
-    public CategoryDTO Category { get; init; }
+    public CategoryDto Category { get; init; }
     [BsonElement("user")]
-    public UserDTO User { get; init; }
+    public UserDto User { get; init; }
 }

@@ -39,28 +39,28 @@ public static class CategoryEndpoint
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
     }
 
-    private static async Task<IResult> HandleGetCategoryByIdAsync(ISender sender, [FromRoute] ObjectId Id)
+    private static async Task<IResult> HandleGetCategoryByIdAsync(ISender sender, [FromRoute] ObjectId id)
     {
-        var result = await sender.Send(new GetCategoryByIdQuery(Id));
+        var result = await sender.Send(new GetCategoryByIdQuery(id));
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
     }
 
-    private static async Task<IResult> HandleGetTopPostCategoriesAsync(ISender sender, IUserContext userContext, [AsParameters] GetTopPostCategoriesRequestDTO request)
+    private static async Task<IResult> HandleGetTopPostCategoriesAsync(ISender sender, IUserContext userContext, [AsParameters] GetTopPostCategoriesRequestDto request)
     {
         var userAddedToFavouriteId = userContext.UserId;
         var result = await sender.Send(new GetTopPostCategoriesQuery(userAddedToFavouriteId, request.NumberOfCategories));
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
     }
 
-    private static async Task<IResult> HandleDeleteCategoryAsync(ISender sender, [FromQuery] ObjectId Id)
+    private static async Task<IResult> HandleDeleteCategoryAsync(ISender sender, [FromQuery] ObjectId id)
     {
-        var result = await sender.Send(new DeleteCategoryCommand(Id));
+        var result = await sender.Send(new DeleteCategoryCommand(id));
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
     }
 
-    private static async Task<IResult> HandleUpdateCategoryAsync(ISender sender, [FromQuery] ObjectId Id, [FromForm] UpdateCategoryRequestDTO updateDTO)
+    private static async Task<IResult> HandleUpdateCategoryAsync(ISender sender, [FromQuery] ObjectId id, [FromForm] UpdateCategoryRequestDto updateDto)
     {
-        var updateCommand = new UpdateCategoryCommand(Id, updateDTO.Name, updateDTO.Description, updateDTO.Image);
+        var updateCommand = new UpdateCategoryCommand(id, updateDto.Name, updateDto.Description, updateDto.Image);
         var result = await sender.Send(updateCommand);
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
     }

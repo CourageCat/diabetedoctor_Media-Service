@@ -32,7 +32,7 @@ public class MediaService : IMediaService
         return result;
     }
 
-    public async Task<ImageDTO> UploadImageAsync(string fileName, IFormFile fileImage)
+    public async Task<ImageDto> UploadImageAsync(string fileName, IFormFile fileImage)
     {
         var isImage = fileImage.ContentType.StartsWith("image");
         var fileExtension = Path.GetExtension(fileName); // Get the file extension
@@ -68,12 +68,12 @@ public class MediaService : IMediaService
         // Construct the correct download URL with the file extension
         var fileUrl = $"{uploadResult.SecureUrl.AbsoluteUri}";
 
-        return new ImageDTO(fileUrl, uploadResult.PublicId);
+        return new ImageDto(fileUrl, uploadResult.PublicId);
     }
 
-    public async Task<List<ImageDTO>> UploadImagesAsync(List<IFormFile> fileImages)
+    public async Task<List<ImageDto>> UploadImagesAsync(List<IFormFile> fileImages)
     {
-        var imageDtoList = new List<ImageDTO>();
+        var imageDtoList = new List<ImageDto>();
 
         foreach (var fileImage in fileImages)
         {
@@ -92,7 +92,7 @@ public class MediaService : IMediaService
                 var imageUrl = uploadResult.Url.AbsoluteUri;
                 var imageId = uploadResult.PublicId;
 
-                imageDtoList.Add(new ImageDTO(imageUrl, imageId));
+                imageDtoList.Add(new ImageDto(imageUrl, imageId));
             }
         }
 

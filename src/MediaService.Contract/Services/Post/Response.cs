@@ -4,7 +4,8 @@ using MediaService.Contract.DTOs.UserDTOs;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
 using System.Text.Json.Serialization;
-using static MediaService.Contract.DTOs.PostDTOs.PostDTO;
+using MediaService.Contract.Enumarations.Post;
+using static MediaService.Contract.DTOs.PostDTOs.PostDto;
 
 namespace MediaService.Contract.Services.Post;
 
@@ -28,21 +29,26 @@ public record PostResponse
     [BsonElement("like")]
     public int Like { get; init; }
     [BsonElement("categories")]
-    public List<CategoryDTO> Categories { get; init; }
-    [BsonElement("moderator")]
-    public UserDTO Moderator { get; init; }
-    [BsonElement("doctor")]
-    public UserDTO Doctor { get; init; }
+    public List<CategoryDto> Categories { get; init; }
+    [BsonElement("status")]
+    public Status Status { get; init; }
+    [BsonElement("reason_reject")]
+    public string? ReasonReject { get; init; }
+
+    [BsonElement("moderator")] 
+    public UserDto Moderator { get; init; } = default!;
+    [BsonElement("doctor")] 
+    public UserDto Doctor { get; init; } = default!;
     [BsonElement("is_bookmarked")]
-    public bool IsBookMarked { get; init; }
+    public bool? IsBookMarked { get; init; }
     [BsonElement("is_liked")]
-    public bool IsLiked { get; init; }
+    public bool? IsLiked { get; init; }
     [BsonElement("word_count")]
-    public long WordCount { get; init; }
+    public long? WordCount { get; init; }
     [BsonElement("bookmarked_date")]
-    public DateTime BookmarkedDate { get; init; }
+    public DateTime? BookmarkedDate { get; init; }
     [BsonElement("liked_date")]
-    public DateTime LikedDate { get; init; }
+    public DateTime? LikedDate { get; init; }
 }
 
 

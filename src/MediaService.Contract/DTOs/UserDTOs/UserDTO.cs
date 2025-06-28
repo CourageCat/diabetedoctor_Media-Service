@@ -5,9 +5,9 @@ using MongoDB.Bson;
 namespace MediaService.Contract.DTOs.UserDTOs;
 
 [BsonIgnoreExtraElements]
-public record UserDTO
+public record UserDto
 {
-    public UserDTO(string id, string fullName, string imageUrl)
+    public UserDto(string id, string fullName, string imageUrl)
     {
         Id = id;
         FullName = fullName;

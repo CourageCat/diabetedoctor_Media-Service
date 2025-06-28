@@ -3,9 +3,9 @@ using MongoDB.Bson;
 
 namespace MediaService.Contract.DTOs.CategoryDTOs;
 [BsonIgnoreExtraElements]
-public record CategoryDTO
+public record CategoryDto
 {
-    public CategoryDTO(string id, string name, string imageUrl)
+    public CategoryDto(string id, string name, string imageUrl)
     {
         Id = id;
         Name = name;

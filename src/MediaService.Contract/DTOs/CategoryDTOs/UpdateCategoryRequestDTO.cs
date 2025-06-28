@@ -1,6 +1,6 @@
 ﻿namespace MediaService.Contract.DTOs.CategoryDTOs;
 
-public record UpdateCategoryRequestDTO
+public record UpdateCategoryRequestDto
 {
     public string? Name { get; set; }
     public string? Description { get; set; }

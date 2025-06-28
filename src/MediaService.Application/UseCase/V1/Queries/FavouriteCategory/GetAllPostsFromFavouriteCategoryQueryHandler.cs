@@ -40,7 +40,7 @@ public sealed class GetAllPostsFromFavouriteCategoryQueryHandler(IMongoDbContext
                 { { "$expr", new BsonDocument("$eq", new BsonArray { "$category_id", "$$categoryId" }) } })
             .Sort(Builders<Domain.Models.Post>.Sort.Descending(post => post.CreatedDate))
             .Limit(3)
-            .Lookup<Domain.Models.Post, Domain.Models.Post, User, PostDTO>(
+            .Lookup<Domain.Models.Post, Domain.Models.Post, User, PostDto>(
                 foreignCollection: mongoDbContext.Users,
                 localField: post => post.ModeratorId,
                 foreignField: user => user.UserId,
@@ -50,7 +50,7 @@ public sealed class GetAllPostsFromFavouriteCategoryQueryHandler(IMongoDbContext
                 PreserveNullAndEmptyArrays = true
             })
             .Project(postProjection)
-            .As<Domain.Models.Post, BsonDocument, PostDTO>();
+            .As<Domain.Models.Post, BsonDocument, PostDto>();
         var filter = Builders<Domain.Models.FavouriteCategory>.Filter.Eq(fc => fc.UserId, UserId.Of(request.UserId));
         var result = await mongoDbContext.FavouriteCategories.Aggregate()
             .Match(filter)
@@ -63,7 +63,7 @@ public sealed class GetAllPostsFromFavouriteCategoryQueryHandler(IMongoDbContext
             {
                 PreserveNullAndEmptyArrays = true
             })
-            .Lookup<Domain.Models.Post, PostDTO, IEnumerable<PostDTO>, FavouriteCategoryResponse>(
+            .Lookup<Domain.Models.Post, PostDto, IEnumerable<PostDto>, FavouriteCategoryResponse>(
                 foreignCollection: mongoDbContext.Posts,
                 let: new BsonDocument("categoryId", "$category._id"),
                 lookupPipeline: pipeline,

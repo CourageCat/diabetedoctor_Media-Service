@@ -76,7 +76,7 @@ public sealed class CreatePostCommandHandler : ICommandHandler<CreatePostCommand
         var imagesAdded = request.Images.Select(ObjectId.Parse).ToList();
         imagesAdded.Add(mediaAddedId);
         var postAddedId = ObjectId.GenerateNewId();
-        var postAdded = Domain.Models.Post.Create(postAddedId, request.Title, _normalizeService.GetNormalizeString(request.Title), request.Content, request.ContentHtml, Status.Pending, imageConverted, imagesAdded, UserId.Of(request.ModeratorId), UserId.Of(request.DoctorId));
+        var postAdded = Domain.Models.Post.Create(postAddedId, request.Title, _normalizeService.GetNormalizeString(request.Title), request.Content, request.ContentHtml, PostStatus.Pending, imageConverted, imagesAdded, UserId.Of(request.ModeratorId), UserId.Of(request.DoctorId));
 
         // Update PostCategory Collection
         var postCategoriesAdded = existedCategories.Select(pc =>
@@ -92,6 +92,7 @@ public sealed class CreatePostCommandHandler : ICommandHandler<CreatePostCommand
             await _mediaRepository.CreateAsync(_unitOfWork.ClientSession, mediaAdded, cancellationToken);
             await _postRepository.CreateAsync(_unitOfWork.ClientSession, postAdded, cancellationToken);
             await _postCategoryRepository.CreateManyAsync(_unitOfWork.ClientSession, postCategoriesAdded, cancellationToken);
+            // Publish Event
             // var integrationEvent =
             //     OutboxEventExtension.ToOutboxEvent(MediaConstant.PostTopic,
             //         MapToPostCreatedIntegrationEvent(postAdded));

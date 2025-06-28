@@ -1,5 +1,6 @@
 ﻿using MediaService.Contract.Enumarations.Post;
 using MediaService.Domain.Abstractions.Entities;
+using MediaService.Domain.Enums;
 using MediaService.Domain.ValueObjects;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
@@ -15,13 +16,15 @@ public class Post : DomainEntity<ObjectId>
     [BsonElement("content")]
     public string Content { get; private set; } = default!;
     [BsonElement("content_html")]
-    public string ContentHtml { get; private set; } = default!;
+    public string ContentHtml { get; private set; } = null!;
     [BsonElement("view")]
-    public int View { get; private set; } = default!;
+    public int View { get; private set; }
     [BsonElement("like")]
-    public int Like { get; private set; } = default!;
+    public int Like { get; private set; }
     [BsonElement("status")]
-    public Status Status { get; private set; } = default!;
+    public PostStatus Status { get; private set; }
+    [BsonElement("reason_reject")]
+    public string? ReasonReject { get; private set; }
     [BsonElement("thumbnail")]
     public Image Thumbnail { get; private set; } = default!;
     [BsonElement("images")]
@@ -31,7 +34,7 @@ public class Post : DomainEntity<ObjectId>
     [BsonElement("doctor_id")]
     public UserId DoctorId { get; private set; } = default!;
 
-    public static Post Create(ObjectId id, string title, string titleNormalize, string content, string contentHtml, Status status, Image thumbnail, List<ObjectId> images, UserId moderatorId, UserId doctorId)
+    public static Post Create(ObjectId id, string title, string titleNormalize, string content, string contentHtml, PostStatus status, Image thumbnail, List<ObjectId> images, UserId moderatorId, UserId doctorId)
     {
         return new Post
         {
@@ -51,5 +54,14 @@ public class Post : DomainEntity<ObjectId>
             ModifiedDate = DateTime.UtcNow,
             IsDeleted = false,
         };       
-    } 
+    }
+
+    public void UpdateStatusPost(PostStatus status, string? reasonReject)
+    {
+        Status = status;
+        if (status == PostStatus.Rejected)
+        {
+            ReasonReject = reasonReject;
+        }
+    }
 }

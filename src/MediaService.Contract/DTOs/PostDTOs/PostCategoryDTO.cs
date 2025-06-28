@@ -5,12 +5,12 @@ using MediaService.Contract.DTOs.UserDTOs;
 
 namespace MediaService.Contract.DTOs.PostDTOs;
 [BsonIgnoreExtraElements]
-public record PostCategoryDTO
+public record PostCategoryDto
 {
-    public PostCategoryDTO(CategoryDTO category)
+    public PostCategoryDto(CategoryDto category)
     {
         Category = category;
     }
     [BsonElement("category")]
-    public CategoryDTO Category { get; init; }
+    public CategoryDto Category { get; init; }
 }

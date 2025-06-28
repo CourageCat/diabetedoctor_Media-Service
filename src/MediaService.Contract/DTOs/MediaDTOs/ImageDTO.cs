@@ -2,9 +2,9 @@
 
 namespace MediaService.Contract.DTOs.MediaDTOs;
 
-public record ImageDTO
+public record ImageDto
 {
-    public ImageDTO(string imageUrl, string publicImageId)
+    public ImageDto(string imageUrl, string publicImageId)
     {
         ImageUrl = imageUrl;
         PublicImageId = publicImageId;

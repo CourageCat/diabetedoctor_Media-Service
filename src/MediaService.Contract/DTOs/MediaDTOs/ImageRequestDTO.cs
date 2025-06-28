@@ -2,9 +2,9 @@
 
 namespace MediaService.Contract.DTOs.MediaDTOs;
 
-public class ImageRequestDTO
+public class ImageRequestDto
 {
-    public ImageRequestDTO(string key, IFormFile image)
+    public ImageRequestDto(string key, IFormFile image)
     {
         Key = key;
         Image = image;

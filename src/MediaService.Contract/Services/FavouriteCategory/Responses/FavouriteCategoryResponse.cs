@@ -8,11 +8,11 @@ namespace MediaService.Contract.Services.FavouriteCategory.Responses;
 public record FavouriteCategoryResponse
 {
     [BsonElement("category")]
-    public CategoryDTO Category { get; init; }
+    public CategoryDto Category { get; init; }
     [BsonElement("posts")]
-    public List<PostDTO> Posts { get; init; }
+    public List<PostDto> Posts { get; init; }
 
-    public FavouriteCategoryResponse(CategoryDTO category, List<PostDTO> posts)
+    public FavouriteCategoryResponse(CategoryDto category, List<PostDto> posts)
     {
         Category = category;
         Posts = posts;

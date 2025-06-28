@@ -20,6 +20,8 @@ public class PagedResult<T>
     public double TotalPages { get; }
     public bool HasNextPage => PageIndex * PageSize < TotalCount;
     public bool HasPreviousPage => PageIndex > 1;
+    public static PagedResult<T> Create(List<T> items, int pageIndex, int pageSize, long totalCount, double totalPages)
+        => new(items, pageIndex, pageSize, totalCount, totalPages);
 
     //public static async Task<PagedResult<T>> CreateAsync(IQueryable<T> query, int pageIndex, int pageSize)
     //{

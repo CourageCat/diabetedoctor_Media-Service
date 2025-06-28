@@ -1,7 +1,7 @@
 ﻿using MongoDB.Bson;
 
 namespace MediaService.Contract.DTOs.BookMarkDTOs;
-public record GetAllPostsFromBookMarkRequestDTO
+public record GetAllPostsFromBookMarkRequestDto
 {
     public string? SearchContent { get; set; }
     public ObjectId? CategoryId { get; set; }

@@ -18,6 +18,4 @@ public interface IMongoDbContext
     public IMongoCollection<Like> Likes { get; }
     public IMongoCollection<OutboxEvent> OutboxEvents { get; }
     public IMongoCollection<OutboxEventConsumer> OutboxEventConsumers { get; }
-
-
 }

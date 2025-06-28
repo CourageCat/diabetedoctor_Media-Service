@@ -1,6 +1,7 @@
 ﻿using MediaService.Contract.DTOs.PostDTOs;
 using MediaService.Contract.Enumarations.Post;
 using MediaService.Contract.Services.Post;
+using MediaService.Domain.Enums;
 using MongoDB.Bson;
 using MongoDB.Driver;
 namespace MediaService.Application.UseCase.V1.Queries.Post;
@@ -53,6 +54,8 @@ public sealed class GetTopViewPostsQueryHandler(IMongoDbContext mongoDbContext) 
                     { "public_url", "$doctor.avatar.public_url" },
                 }
             },
+            { "status", 1 },
+            { "reason_reject", 1 },
             { "is_bookmarked", 1 },
             { "is_liked", 1 },
             { "word_count", 1 }
@@ -67,11 +70,11 @@ public sealed class GetTopViewPostsQueryHandler(IMongoDbContext mongoDbContext) 
             .Match(new BsonDocument
                 { { "$expr", new BsonDocument("$eq", new BsonArray { "$post_id", "$$postId" }) } })
             .Sort(Builders<Domain.Models.PostCategory>.Sort.Descending(postCategory => postCategory.Id))
-            .Lookup<Domain.Models.PostCategory, Domain.Models.PostCategory, Domain.Models.Category, PostCategoryDTO>(
+            .Lookup<Domain.Models.PostCategory, Domain.Models.PostCategory, Domain.Models.Category, PostCategoryDto>(
                 foreignCollection: mongoDbContext.Categories,
                 localField: postCategory => postCategory.CategoryId,
                 foreignField: category => category.Id,
-                @as: postCategoryDTO => postCategoryDTO.Category)
+                @as: postCategoryDto => postCategoryDto.Category)
             .Unwind(postCategory => postCategory.Category, new AggregateUnwindOptions<BsonDocument>
             {
                 PreserveNullAndEmptyArrays = true
@@ -79,7 +82,7 @@ public sealed class GetTopViewPostsQueryHandler(IMongoDbContext mongoDbContext) 
             .Project(categoryProjection)
             .As<Domain.Models.PostCategory, BsonDocument, Domain.Models.Category>();
         var documents = await mongoDbContext.Posts.Aggregate()
-            .Match(x => x.CreatedDate >= startDate && x.CreatedDate <= endDate && x.Status == Status.Approved && x.IsDeleted == false)
+            .Match(x => x.CreatedDate >= startDate && x.CreatedDate <= endDate && x.Status == PostStatus.Approved && x.IsDeleted == false)
             .Sort(Builders<Domain.Models.Post>.Sort.Descending(x => x.View))
             .Limit(numberOfPosts)
             .Lookup<Domain.Models.PostCategory, Domain.Models.Category, IEnumerable<Domain.Models.Category>, PostResponse>(

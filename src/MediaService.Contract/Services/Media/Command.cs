@@ -12,7 +12,7 @@ public class UploadImageCommand : ICommand<Success<MediaResponse>>
 
 public class UploadImagesCommand : ICommand<Success<IEnumerable<MediaResponse>>>
 {
-    public List<ImageRequestDTO> Images { get; set; }
+    public List<ImageRequestDto> Images { get; set; }
 }
 
 public class DeleteImageCommand : ICommand<Success>

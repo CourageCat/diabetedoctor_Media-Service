@@ -24,6 +24,4 @@ public static class ServiceCollectionExtensions
         builder.Services.AddMappingConfig();
         builder.Services.AddConfigureMediatR();
     }
-
-
 }

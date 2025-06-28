@@ -1,4 +1,5 @@
-﻿using MediaService.Contract.Services.Category;
+﻿using MediaService.Contract.Common.DomainErrors;
+using MediaService.Contract.Services.Category;
 using MediaService.Domain.Abstractions;
 using MediaService.Persistence;
 using MongoDB.Bson;
@@ -35,7 +36,11 @@ public sealed class GetCategoryByIdQueryHandler(IMongoDbContext context) : IQuer
                 )
             ))
             .As<CategoryResponse>()
-            .FirstOrDefaultAsync(cancellationToken) ?? throw new CategoryException.CategoryNotFoundException();
+            .FirstOrDefaultAsync(cancellationToken);
+        if (result is null)
+        {
+            return Result.Failure<Success<CategoryResponse>>(CategoryErrors.CategoryNotFoundException);
+        }
         return Result.Success(new Success<CategoryResponse>(
             CategoryMessage.GetCategoryByIdSuccessfully.GetMessage().Code,
             CategoryMessage.GetCategoryByIdSuccessfully.GetMessage().Message, result));
