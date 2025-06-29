@@ -192,7 +192,7 @@ public sealed class GetAllPostsQueryBySystemHandler(IMongoDbContext context, INo
             // Filter
             .Match(filterExpression)
             .Skip(skip)
-            .Limit(pageSize + 1)
+            .Limit(pageSize)
             
             // Select fields
             .Project(postProjection)
