@@ -11,6 +11,7 @@ using MediatR;
 using MongoDB.Bson;
 using MongoDB.Driver;
 using System.Text;
+using MediaService.Application.Helper;
 using MediaService.Domain.Enums;
 using static MediaService.Contract.Services.Post.Filter;
 namespace MediaService.Application.UseCase.V1.Queries.Post;
@@ -46,7 +47,7 @@ public sealed class GetAllPostsQueryBySystemHandler(IMongoDbContext context, INo
         // Search
         if (!string.IsNullOrEmpty(filter.SearchContent))
         {
-            searches.Add(builder.Regex(x => x.TitleNormalize, new BsonRegularExpression(normalizeService.GetNormalizeString(filter.SearchContent), "i")));
+            searches.Add(builder.Regex(x => x.TitleNormalize, new BsonRegularExpression(Normalize.GetNormalizeString(filter.SearchContent), "i")));
             searches.Add(builder.Regex(x => x.Content, new BsonRegularExpression(filter.SearchContent, "i")));
         }
 
@@ -76,21 +77,6 @@ public sealed class GetAllPostsQueryBySystemHandler(IMongoDbContext context, INo
         var builderFilters = builder.And(filters);
         return builder.And(builderSearches, builderFilters);
     }
-
-    private string GetSortCursorValue(PostResponse post, string sortType)
-    {
-        var result = sortType switch
-        {
-            "id" => post.Id.ToString(),
-            "title" => post.Title,
-            "createdDate" => post.CreatedDate.ToString("o"),
-            "view" => post.View.ToString(),
-            "like" => post.Like.ToString(),
-            _ => post.Id.ToString(),
-        };
-        return result;
-    }
-
 
     private async Task<List<PostResponse>> GetPostsAsync(FilterDefinition<Domain.Models.Post> filterExpression, string? userId, ObjectId[]? categoryIds, string sortType, bool isSortAsc, int pageIndex, int pageSize, CancellationToken cancellationToken)
     {

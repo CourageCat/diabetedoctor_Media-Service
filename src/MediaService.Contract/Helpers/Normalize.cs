@@ -2,9 +2,9 @@ using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
 
-namespace MediaService.Application.Helper;
+namespace MediaService.Contract.Helpers;
 
-public static partial class Normallize
+public static partial class Normalize
 {
     public static string GetNormalizeString(string content)
     {

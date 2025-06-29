@@ -7,11 +7,12 @@ using MongoDB.Bson;
 using MongoDB.Driver;
 using System.Data.Entity;
 using System.Text;
+using MediaService.Application.Helper;
 using MediaService.Domain.Enums;
 using static MediaService.Contract.Services.Post.Filter;
 
 namespace MediaService.Application.UseCase.V1.Queries.Post;
-public sealed class GetAllPostsFromBookMarkQueryHandler(IMongoDbContext context, INormalizeService normalizeService) : IQueryHandler<GetAllPostsFromBookMarkQuery, Success<PagedList<PostResponse>>>
+public sealed class GetAllPostsFromBookMarkQueryHandler(IMongoDbContext context) : IQueryHandler<GetAllPostsFromBookMarkQuery, Success<PagedList<PostResponse>>>
 {
     public async Task<Result<Success<PagedList<PostResponse>>>> Handle(GetAllPostsFromBookMarkQuery request, CancellationToken cancellationToken)
     {
@@ -47,7 +48,7 @@ public sealed class GetAllPostsFromBookMarkQueryHandler(IMongoDbContext context,
         // Search
         if (!string.IsNullOrEmpty(filter.SearchContent))
         {
-            searches.Add(builder.Regex(x => x.TitleNormalize, new BsonRegularExpression(normalizeService.GetNormalizeString(filter.SearchContent), "i")));
+            searches.Add(builder.Regex(x => x.TitleNormalize, new BsonRegularExpression(Normalize.GetNormalizeString(filter.SearchContent), "i")));
             searches.Add(builder.Regex(x => x.Content, new BsonRegularExpression(filter.SearchContent, "i")));
         }
 

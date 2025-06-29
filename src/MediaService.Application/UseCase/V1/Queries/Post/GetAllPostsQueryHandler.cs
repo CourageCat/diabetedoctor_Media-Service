@@ -11,10 +11,11 @@ using MediatR;
 using MongoDB.Bson;
 using MongoDB.Driver;
 using System.Text;
+using MediaService.Application.Helper;
 using MediaService.Domain.Enums;
 using static MediaService.Contract.Services.Post.Filter;
 namespace MediaService.Application.UseCase.V1.Queries.Post;
-public sealed class GetAllPostsQueryHandler(IMongoDbContext context, INormalizeService normalizeService) : IQueryHandler<GetAllPostsQuery, Success<PagedList<PostResponse>>>
+public sealed class GetAllPostsQueryHandler(IMongoDbContext context) : IQueryHandler<GetAllPostsQuery, Success<PagedList<PostResponse>>>
 {
     public async Task<Result<Success<PagedList<PostResponse>>>> Handle(GetAllPostsQuery request, CancellationToken cancellationToken)
     {
@@ -50,7 +51,7 @@ public sealed class GetAllPostsQueryHandler(IMongoDbContext context, INormalizeS
         // Search
         if (!string.IsNullOrEmpty(filter.SearchContent))
         {
-            searches.Add(builder.Regex(x => x.TitleNormalize, new BsonRegularExpression(normalizeService.GetNormalizeString(filter.SearchContent), "i")));
+            searches.Add(builder.Regex(x => x.TitleNormalize, new BsonRegularExpression(Normalize.GetNormalizeString(filter.SearchContent), "i")));
             searches.Add(builder.Regex(x => x.Content, new BsonRegularExpression(filter.SearchContent, "i")));
         }
 

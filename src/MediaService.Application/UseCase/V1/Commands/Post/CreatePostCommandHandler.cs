@@ -25,10 +25,9 @@ public sealed class CreatePostCommandHandler : ICommandHandler<CreatePostCommand
     private readonly IOutboxEventRepository _outboxEventRepository;
     private readonly IMediaService _mediaService;
     private readonly IPublisher _publisher;
-    private readonly INormalizeService _normalizeService;
     private readonly IUnitOfWork _unitOfWork;
 
-    public CreatePostCommandHandler(IPostRepository postRepository, ICategoryRepository categoryRepository, IPostCategoryRepository postCategoryRepository, IUserRepository userRepository, IMediaRepository mediaRepository, IOutboxEventRepository outboxEventRepository, IMediaService mediaService, IPublisher publisher, INormalizeService normalizeService, IUnitOfWork unitOfWork)
+    public CreatePostCommandHandler(IPostRepository postRepository, ICategoryRepository categoryRepository, IPostCategoryRepository postCategoryRepository, IUserRepository userRepository, IMediaRepository mediaRepository, IOutboxEventRepository outboxEventRepository, IMediaService mediaService, IPublisher publisher, IUnitOfWork unitOfWork)
     {
         _postRepository = postRepository;
         _categoryRepository = categoryRepository;
@@ -38,7 +37,6 @@ public sealed class CreatePostCommandHandler : ICommandHandler<CreatePostCommand
         _outboxEventRepository = outboxEventRepository;
         _mediaService = mediaService;
         _publisher = publisher;
-        _normalizeService = normalizeService;
         _unitOfWork = unitOfWork;
     }
 
@@ -76,7 +74,7 @@ public sealed class CreatePostCommandHandler : ICommandHandler<CreatePostCommand
         var imagesAdded = request.Images.Select(ObjectId.Parse).ToList();
         imagesAdded.Add(mediaAddedId);
         var postAddedId = ObjectId.GenerateNewId();
-        var postAdded = Domain.Models.Post.Create(postAddedId, request.Title, _normalizeService.GetNormalizeString(request.Title), request.Content, request.ContentHtml, PostStatus.Pending, imageConverted, imagesAdded, UserId.Of(request.ModeratorId), UserId.Of(request.DoctorId));
+        var postAdded = Domain.Models.Post.Create(postAddedId, request.Title, Normalize.GetNormalizeString(request.Title), request.Content, request.ContentHtml, PostStatus.Pending, imageConverted, imagesAdded, UserId.Of(request.ModeratorId), UserId.Of(request.DoctorId));
 
         // Update PostCategory Collection
         var postCategoriesAdded = existedCategories.Select(pc =>
