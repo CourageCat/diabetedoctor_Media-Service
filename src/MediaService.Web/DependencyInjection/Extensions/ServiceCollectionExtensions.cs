@@ -75,6 +75,10 @@ public static class ServiceCollectionExtensions
         builder.Services.AddAuthenticationAndAuthorization(builder.Configuration);
         builder.Services.AddAuthentication();
         builder.Services.AddAuthorization();
+        
+        builder.Services
+            .AddTransient<ExceptionHandlingMiddleware>()
+            .AddTransient<RequireRoleMiddleware>();
 
         builder.Services
             .AddSwaggerGenNewtonsoftSupport()

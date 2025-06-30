@@ -16,7 +16,8 @@ public static class MiddlewareExtensions
         app.MapCarter();
         app.UseCors("AllowLocalhost");
 
-        app.UseMiddleware<ExceptionHandlingMiddleware>();
+        app.UseMiddleware<ExceptionHandlingMiddleware>()
+            .UseMiddleware<RequireRoleMiddleware>();
 
         app.NewVersionedApi(CategoryEndpoint.ApiName)
             .MapCategoryApiV1();

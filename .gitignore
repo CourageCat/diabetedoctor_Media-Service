@@ -7,3 +7,5 @@ riderModule.iml
 
 .vs
 /src/MediaService.Web/appsettings.Development.json
+/src/MediaService.AppHost/appsettings.json
+/src/MediaService.AppHost/appsettings.Development.json

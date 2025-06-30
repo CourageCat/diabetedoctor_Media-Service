@@ -10,6 +10,7 @@ using MediaService.Presentation.Extensions;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using MongoDB.Bson;
+using MediaService.Contract.Attributes;
 using static MediaService.Contract.Services.Post.Filter;
 namespace MediaService.Presentation.Endpoints.V1;
 
@@ -26,89 +27,89 @@ public static class PostEndpoint
         group.MapPost("", HandleCreatePostAsync);
         group.MapPut("/publish/{id}", HandlePublishPostAsync);
         group.MapPut("/review/{id}", HandleReviewPostAsync);
-        group.MapGet("", HandleGetAllPostsAsync).RequireAuthorization();
+        group.MapGet("", HandleGetAllPostsAsync).WithMetadata(new RequireRolesAttribute("Patient"));
         group.MapGet("/system", HandleGetAllPostsBySystemAsync);
-        group.MapGet("{id}", HandleGetPostByIdAsync).RequireAuthorization();
+        group.MapGet("{id}", HandleGetPostByIdAsync).WithMetadata(new RequireRolesAttribute("Patient"));
         group.MapGet("/system/{id}", HandleGetPostByIdBySystemAsync);
-        group.MapGet("/top-view", HandleGetTopViewPostsAsync).RequireAuthorization();
-        group.MapGet("/like", HandleGetAllLikePostsAsync).RequireAuthorization();
-        group.MapGet("/bookmark", HandleGetAllPostsFromBookMarkAsync).RequireAuthorization();
+        group.MapGet("/top-view", HandleGetTopViewPostsAsync).WithMetadata(new RequireRolesAttribute("Patient"));
+        group.MapGet("/like", HandleGetAllLikePostsAsync).WithMetadata(new RequireRolesAttribute("Patient"));
+        group.MapGet("/bookmark", HandleGetAllPostsFromBookMarkAsync).WithMetadata(new RequireRolesAttribute("Patient"));
         //group.MapDelete("delete-post", HandleDeleteCategoryAsync);
         //group.MapPut("update-post", HandleUpdateCategoryAsync);
 
         return builder;
     }
-    private static async Task<IResult> HandleCreatePostAsync(ISender sender, IUserContext userContext,
+    private static async Task<IResult> HandleCreatePostAsync(ISender sender, HttpContext context,
         [FromForm] CreatePostRequestDto request)
     {
-        //var userId = userContext.UserId;
+        //var userLikedId = context.Request.Headers["X-User-Id"].ToString();
         var userId = "83f040ab-1d35-42a1-b081-0df2b660eba6";
         var createCommand = new CreatePostCommand(request.Title, request.Content, request.ContentHtml, request.Thumbnail,  request.CategoryIds, request.Images, userId ?? "", request.DoctorId, request.IsDraft);
         var result = await sender.Send(createCommand);
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
     }
-    private static async Task<IResult> HandlePublishPostAsync(ISender sender, IUserContext userContext, ObjectId id)
+    private static async Task<IResult> HandlePublishPostAsync(ISender sender, HttpContext context, ObjectId id)
     {
         var result = await sender.Send(new PublishPostCommand(id));
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
     }
-    private static async Task<IResult> HandleReviewPostAsync(ISender sender, IUserContext userContext, ObjectId id, [FromBody] ReviewPostRequestDto request)
+    private static async Task<IResult> HandleReviewPostAsync(ISender sender, HttpContext context, ObjectId id, [FromBody] ReviewPostRequestDto request)
     {
         var result = await sender.Send(new ReviewPostCommand(id, request.IsApproved, request.ReasonRejected));
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
     }
-    private static async Task<IResult> HandleGetAllPostsAsync(ISender sender, IUserContext userContext, [AsParameters] GetAllPostsByUserRequestDto request,
+    private static async Task<IResult> HandleGetAllPostsAsync(ISender sender, HttpContext context, [AsParameters] GetAllPostsByUserRequestDto request,
     [AsParameters] QueryFilter filter)
     {
-        var userBookMarkedId = userContext.UserId;
+        var userBookMarkedId = context.Request.Headers["X-User-Id"].ToString();
         var filterParams = new PostFilter(request.SearchContent, request.CategoryIds, Status.Approved, userBookMarkedId, request.ModeratorId, request.DoctorId);
         var result = await sender.Send(new GetAllPostsQuery(filter.Cursor, filter.PageSize ?? 10, filterParams, filter.SortType ?? "createdDate", filter.IsSortAsc ?? false));
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
     }
     
-    private static async Task<IResult> HandleGetAllPostsBySystemAsync(ISender sender, IUserContext userContext, [AsParameters] GetAllPostsBySystemRequestDto request,
+    private static async Task<IResult> HandleGetAllPostsBySystemAsync(ISender sender, HttpContext context, [AsParameters] GetAllPostsBySystemRequestDto request,
         [AsParameters] QueryPageIndex filter)
     {
-        //var userId = userContext.UserId;
+        //var userId = context.Request.Headers["X-User-Id"].ToString();
         var userId = "83f040ab-1d35-42a1-b081-0df2b660eba6";
         var filterParams = new PostFilter(request.SearchContent, request.CategoryIds, request.Status, null, request.IsAdmin ? request.ModeratorId : userId, request.DoctorId);
         var result = await sender.Send(new GetAllPostsBySystemQuery(filter.PageIndex ?? 1, filter.PageSize ?? 10, filterParams, filter.SortType ?? "createdDate", filter.IsSortAsc ?? false));
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
     }
 
-    private static async Task<IResult> HandleGetPostByIdAsync(ISender sender, IUserContext userContext, ObjectId id)
+    private static async Task<IResult> HandleGetPostByIdAsync(ISender sender, HttpContext context, ObjectId id)
     {
-        var userBookMarkedId = userContext.UserId;
+        var userBookMarkedId = context.Request.Headers["X-User-Id"].ToString();
         var result = await sender.Send(new GetPostByIdQuery(id, userBookMarkedId));
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
     }
-    private static async Task<IResult> HandleGetPostByIdBySystemAsync(ISender sender, IUserContext userContext, ObjectId id)
+    private static async Task<IResult> HandleGetPostByIdBySystemAsync(ISender sender, HttpContext context, ObjectId id)
     {
         var result = await sender.Send(new GetPostByIdBySystemQuery(id));
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
     }
 
-    private static async Task<IResult> HandleGetTopViewPostsAsync(ISender sender, IUserContext userContext, [AsParameters] GetTopViewPostsRequestDto request)
+    private static async Task<IResult> HandleGetTopViewPostsAsync(ISender sender, HttpContext context, [AsParameters] GetTopViewPostsRequestDto request)
     {
-        var userBookMarkedId = userContext.UserId;
+        var userBookMarkedId = context.Request.Headers["X-User-Id"].ToString();
         var result = await sender.Send(new GetTopViewPostsQuery(userBookMarkedId, request.NumberOfPosts, request.NumberOfDays));
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
 
     }
 
-    private static async Task<IResult> HandleGetAllLikePostsAsync(ISender sender, IUserContext userContext, [AsParameters] GetAllPostsByUserRequestDto request,
+    private static async Task<IResult> HandleGetAllLikePostsAsync(ISender sender, HttpContext context, [AsParameters] GetAllPostsByUserRequestDto request,
     [AsParameters] QueryFilter filter)
     {
-        var userId = userContext.UserId;
+        var userId = context.Request.Headers["X-User-Id"].ToString();
         var filterParams = new PostFilter(request.SearchContent, request.CategoryIds, Status.Approved, userId, request.ModeratorId, request.DoctorId);
         var result = await sender.Send(new GetAllLikePostsQuery(filter.Cursor, filter.PageSize ?? 10, filterParams, filter.SortType ?? "createdDate", filter.IsSortAsc ?? false));
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
     }
 
-    private static async Task<IResult> HandleGetAllPostsFromBookMarkAsync(ISender sender, IUserContext userContext, [AsParameters] GetAllPostsByUserRequestDto request,
+    private static async Task<IResult> HandleGetAllPostsFromBookMarkAsync(ISender sender, HttpContext context, [AsParameters] GetAllPostsByUserRequestDto request,
     [AsParameters] QueryFilter filter)
     {
-        var userId = userContext.UserId;
+        var userId = context.Request.Headers["X-User-Id"].ToString();
         var filterParams = new PostFilter(request.SearchContent, request.CategoryIds, Status.Approved, userId, request.ModeratorId, request.DoctorId);
         var result = await sender.Send(new GetAllPostsFromBookMarkQuery(filter.Cursor, filter.PageSize ?? 10, filterParams, filter.SortType ?? "createdDate", filter.IsSortAsc ?? false));
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();

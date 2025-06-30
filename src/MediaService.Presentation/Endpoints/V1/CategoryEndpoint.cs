@@ -6,6 +6,8 @@ using MediaService.Contract.Services.Post;
 using MediaService.Presentation.Extensions;
 using Microsoft.AspNetCore.Authorization;
 using MongoDB.Bson;
+using MediaService.Contract.Attributes;
+
 namespace MediaService.Presentation.Endpoints.V1;
 public static class CategoryEndpoint
 {
@@ -17,10 +19,10 @@ public static class CategoryEndpoint
         var group = builder.MapGroup(BaseUrl).HasApiVersion(1);
         group.DisableAntiforgery();
 
-        group.MapPost("", HandleCreateCategoryAsync);
+        group.MapPost("", HandleCreateCategoryAsync).WithMetadata(new RequireRolesAttribute("Patient"));
         group.MapGet("", HandleGetAllCategoriesAsync);
-        group.MapGet("{id}", HandleGetCategoryByIdAsync).RequireAuthorization();
-        group.MapGet("/top-post", HandleGetTopPostCategoriesAsync).RequireAuthorization();
+        group.MapGet("{id}", HandleGetCategoryByIdAsync).WithMetadata(new RequireRolesAttribute("Patient"));
+        group.MapGet("/top-post", HandleGetTopPostCategoriesAsync).WithMetadata(new RequireRolesAttribute("Patient"));
         //group.MapDelete("delete-category", HandleDeleteCategoryAsync);
         group.MapPut("", HandleUpdateCategoryAsync);
         return builder;
@@ -32,9 +34,9 @@ public static class CategoryEndpoint
         var result = await sender.Send(request);
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
     }
-    private static async Task<IResult> HandleGetAllCategoriesAsync(ISender sender, IUserContext userContext)
+    private static async Task<IResult> HandleGetAllCategoriesAsync(ISender sender, HttpContext context)
     {
-        var userId = userContext.UserId;
+        var userId = context.Request.Headers["X-User-Id"].ToString();
         var result = await sender.Send(new GetAllCategoriesQuery(userId));
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
     }
@@ -45,9 +47,9 @@ public static class CategoryEndpoint
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
     }
 
-    private static async Task<IResult> HandleGetTopPostCategoriesAsync(ISender sender, IUserContext userContext, [AsParameters] GetTopPostCategoriesRequestDto request)
+    private static async Task<IResult> HandleGetTopPostCategoriesAsync(ISender sender, HttpContext context, [AsParameters] GetTopPostCategoriesRequestDto request)
     {
-        var userAddedToFavouriteId = userContext.UserId;
+        var userAddedToFavouriteId = context.Request.Headers["X-User-Id"].ToString();
         var result = await sender.Send(new GetTopPostCategoriesQuery(userAddedToFavouriteId, request.NumberOfCategories));
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
     }
