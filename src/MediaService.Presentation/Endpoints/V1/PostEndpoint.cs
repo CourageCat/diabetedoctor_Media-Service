@@ -24,6 +24,8 @@ public static class PostEndpoint
         group.DisableAntiforgery();
 
         group.MapPost("", HandleCreatePostAsync);
+        group.MapPut("/publish/{id}", HandlePublishPostAsync);
+        group.MapPut("/review/{id}", HandleReviewPostAsync);
         group.MapGet("", HandleGetAllPostsAsync).RequireAuthorization();
         group.MapGet("/system", HandleGetAllPostsBySystemAsync);
         group.MapGet("{id}", HandleGetPostByIdAsync).RequireAuthorization();
@@ -36,14 +38,23 @@ public static class PostEndpoint
 
         return builder;
     }
-
     private static async Task<IResult> HandleCreatePostAsync(ISender sender, IUserContext userContext,
         [FromForm] CreatePostRequestDto request)
     {
         //var userId = userContext.UserId;
         var userId = "83f040ab-1d35-42a1-b081-0df2b660eba6";
-        var createCommand = new CreatePostCommand(request.Title, request.Content, request.ContentHtml, request.Thumbnail,  request.CategoryIds, request.Images, userId ?? "", request.DoctorId);
+        var createCommand = new CreatePostCommand(request.Title, request.Content, request.ContentHtml, request.Thumbnail,  request.CategoryIds, request.Images, userId ?? "", request.DoctorId, request.IsDraft);
         var result = await sender.Send(createCommand);
+        return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
+    }
+    private static async Task<IResult> HandlePublishPostAsync(ISender sender, IUserContext userContext, ObjectId id)
+    {
+        var result = await sender.Send(new PublishPostCommand(id));
+        return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
+    }
+    private static async Task<IResult> HandleReviewPostAsync(ISender sender, IUserContext userContext, ObjectId id, [FromBody] ReviewPostRequestDto request)
+    {
+        var result = await sender.Send(new ReviewPostCommand(id, request.IsApproved, request.ReasonRejected));
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
     }
     private static async Task<IResult> HandleGetAllPostsAsync(ISender sender, IUserContext userContext, [AsParameters] GetAllPostsByUserRequestDto request,

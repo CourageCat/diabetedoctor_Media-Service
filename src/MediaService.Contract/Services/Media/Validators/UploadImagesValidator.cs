@@ -11,7 +11,7 @@ namespace MediaService.Contract.Services.Media.Validators
         public UploadImagesValidator()
         {
             RuleFor(x => x.Images)
-                .NotNull().WithMessage("Hình ảnh không được để trống!");
+                .NotEmpty().WithMessage("Hình ảnh không được để trống!");
 
             RuleForEach(x => x.Images)
                 .Must(imageDto => BeAValidImage(imageDto.Image))

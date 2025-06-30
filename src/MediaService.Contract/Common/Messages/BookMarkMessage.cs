@@ -2,10 +2,10 @@
 
 public enum BookMarkMessage
 {
-    [Message("Thêm bài viết vào danh sách yêu thích thành công.", "bookmark01")]
+    [Message("Thêm bài viết vào danh sách yêu thích thành công.", "bookmark_01")]
     BookmarkedSuccessfully,
-    [Message("Xóa bài viết khỏi danh sách yêu thích thành công.", "bookmark02")]
+    [Message("Xóa bài viết khỏi danh sách yêu thích thành công.", "bookmark_02")]
     UnBookmarkedSuccessfully,
-    [Message("Xóa toàn bộ bài viết khỏi danh sách yêu thích thành công.", "bookmark03")]
+    [Message("Xóa toàn bộ bài viết khỏi danh sách yêu thích thành công.", "bookmark_03")]
     RemoveAllPostsFromBookMarkSuccessfully,
 }

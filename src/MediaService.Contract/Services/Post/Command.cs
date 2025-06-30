@@ -10,4 +10,9 @@ public record CreatePostCommand(
     List<string> CategoryIds,
     List<string> Images,
     string ModeratorId,
-    string DoctorId) : ICommand<Success>;
+    string DoctorId,
+    bool IsDraft) : ICommand<Success>;
+public record PublishPostCommand(
+    ObjectId Id) : ICommand<Success>;
+public record ReviewPostCommand(
+    ObjectId Id, bool IsApproved, string? ReasonRejected) : ICommand<Success>;

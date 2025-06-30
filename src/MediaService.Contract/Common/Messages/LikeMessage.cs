@@ -2,8 +2,8 @@
 
 public enum LikeMessage
 {
-    [Message("Thích bài viết thành công.", "post05")]
+    [Message("Thích bài viết thành công.", "like_01")]
     LikePostSuccessfully,
-    [Message("Hủy thích bài viết thành công.", "post06")]
+    [Message("Hủy thích bài viết thành công.", "like_02")]
     UnLikePostSuccessfully,
 }

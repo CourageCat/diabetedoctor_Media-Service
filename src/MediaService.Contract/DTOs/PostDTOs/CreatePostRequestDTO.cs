@@ -13,4 +13,5 @@ public record CreatePostRequestDto
     [FromBody]
     public List<string> Images { get; set; } = default!;
     public string DoctorId { get; set; } = string.Empty;
+    public bool IsDraft { get; set; }
 }

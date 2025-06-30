@@ -2,16 +2,17 @@
 
 public enum MediaMessage
 {
-    [Message("Thêm hình ảnh thành công.", "media01")]
+    [Message("Thêm hình ảnh thành công.", "media_01")]
     UploadImageSuccessfully,
-    [Message("Thêm nhiều hình ảnh thành công.", "media02")]
+    [Message("Thêm nhiều hình ảnh thành công.", "media_02")]
     UploadImagesSuccessfully,
-    [Message("Xóa hình ảnh thành công.", "media03")]
+    [Message("Xóa hình ảnh thành công.", "media_03")]
     DeleteImageSuccessfully,
-    [Message("Xóa nhiều hình ảnh thành công.", "media04")]
+    [Message("Xóa nhiều hình ảnh thành công.", "media_04")]
     DeleteImagesSuccessfully,
-    [Message("Không tìm thấy hình ảnh!", "media05")]
+    
+    [Message("Không tìm thấy hình ảnh!", "media_error_01")]
     ImageNotFoundException,
-    [Message("Không tìm thấy bất kì hình ảnh!", "media06")]
+    [Message("Không tìm thấy bất kì hình ảnh!", "media_error_02")]
     ImagesNotFoundException,
 }

@@ -23,8 +23,8 @@ public class Post : DomainEntity<ObjectId>
     public int Like { get; private set; }
     [BsonElement("status")]
     public PostStatus Status { get; private set; }
-    [BsonElement("reason_reject")]
-    public string? ReasonReject { get; private set; }
+    [BsonElement("reason_rejected")]
+    public string? ReasonRejected { get; private set; }
     [BsonElement("thumbnail")]
     public Image Thumbnail { get; private set; } = default!;
     [BsonElement("images")]
@@ -56,12 +56,12 @@ public class Post : DomainEntity<ObjectId>
         };       
     }
 
-    public void UpdateStatusPost(PostStatus status, string? reasonReject)
+    public void UpdateStatusPost(PostStatus status, string? reasonRejected)
     {
         Status = status;
         if (status == PostStatus.Rejected)
         {
-            ReasonReject = reasonReject;
+            ReasonRejected = reasonRejected;
         }
     }
 }

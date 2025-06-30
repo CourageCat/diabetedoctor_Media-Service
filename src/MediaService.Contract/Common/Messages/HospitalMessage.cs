@@ -2,9 +2,9 @@
 
 public enum HospitalMessage
 {
-    [Message("Tên bệnh viện đã tồn tại!", "hospital01")]
+    [Message("Tên bệnh viện đã tồn tại!", "hospital_01")]
     HospitalNameExistException,
 
-    [Message("Tạo bệnh viện thành công.", "hospital02")]
+    [Message("Tạo bệnh viện thành công.", "hospital_02")]
     CreateHospitalSuccessfully,
 }

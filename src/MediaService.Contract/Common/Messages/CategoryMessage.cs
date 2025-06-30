@@ -2,28 +2,23 @@
 
 public enum CategoryMessage
 {
-    [Message("Tên thể loại đã tồn tại!", "category01")]
+    [Message("Tên thể loại đã tồn tại!", "category_01")]
     CategoryNameExistException,
-
-    [Message("Tạo thể loại thành công.", "category02")]
+    [Message("Tạo thể loại thành công.", "category_02")]
     CreateCategorySuccessfully,
-
-    [Message("Tất cả thể loại:", "category03")]
+    [Message("Tất cả thể loại:", "category_03")]
     GetAllCategoriesSuccessfully,
-    [Message("Tất cả thể loại có số lượng bài viết cao nhất:", "category04")]
+    [Message("Tất cả thể loại có số lượng bài viết cao nhất:", "category_04")]
     GetTopPostCategoriesSuccessfully,
-
-    [Message("Không tìm thấy thể loại!", "category05")]
-    CategoryNotFoundException,
-    [Message("Không tìm thấy các thể loại đã chọn!", "category06")]
-    CategoriesNotFoundException,
-
-    [Message("Chi tiết của thể loại:", "category07")]
+    [Message("Chi tiết của thể loại:", "category_05")]
     GetCategoryByIdSuccessfully,
-
-    [Message("Xóa thể loại thành công.", "category08")]
+    [Message("Xóa thể loại thành công.", "category_06")]
     DeleteCategorySuccessfully,
-
-    [Message("Cập nhật thể loại thành công.", "category09")]
+    [Message("Cập nhật thể loại thành công.", "category_07")]
     UpdateCategorySuccessfully,
+
+    [Message("Không tìm thấy thể loại!", "category_error_01")]
+    CategoryNotFoundException,
+    [Message("Không tìm thấy các thể loại đã chọn!", "category_error_02")]
+    CategoriesNotFoundException,
 }
