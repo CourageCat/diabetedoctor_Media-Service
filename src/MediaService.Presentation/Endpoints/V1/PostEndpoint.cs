@@ -25,7 +25,7 @@ public static class PostEndpoint
         group.DisableAntiforgery();
 
         group.MapPost("", HandleCreatePostAsync);
-        group.MapPut("/publish/{id}", HandlePublishPostAsync);
+        group.MapPut("/{id}", HandleUpdatePostAsync);
         group.MapPut("/review/{id}", HandleReviewPostAsync);
         group.MapGet("", HandleGetAllPostsAsync).WithMetadata(new RequireRolesAttribute("Patient"));
         group.MapGet("/system", HandleGetAllPostsBySystemAsync);
@@ -39,18 +39,19 @@ public static class PostEndpoint
 
         return builder;
     }
-    private static async Task<IResult> HandleCreatePostAsync(ISender sender, HttpContext context,
-        [FromForm] CreatePostRequestDto request)
+    private static async Task<IResult> HandleCreatePostAsync(ISender sender, HttpContext context)
     {
         //var userLikedId = context.Request.Headers["X-User-Id"].ToString();
         var userId = "83f040ab-1d35-42a1-b081-0df2b660eba6";
-        var createCommand = new CreatePostCommand(request.Title, request.Content, request.ContentHtml, request.Thumbnail,  request.CategoryIds, request.Images, userId ?? "", request.DoctorId, request.IsDraft);
+        var createCommand = new CreatePostCommand(userId ?? "");
         var result = await sender.Send(createCommand);
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
     }
-    private static async Task<IResult> HandlePublishPostAsync(ISender sender, HttpContext context, ObjectId id)
+    private static async Task<IResult> HandleUpdatePostAsync(ISender sender, HttpContext context, ObjectId id, [FromBody]UpdatePostRequestDto request)
     {
-        var result = await sender.Send(new PublishPostCommand(id));
+        var userId = "83f040ab-1d35-42a1-b081-0df2b660eba6";
+        var updateCommand = new UpdatePostCommand(id, request.Title, request.Content, request.ContentHtml, request.Thumbnail,  request.CategoryIds, request.Images, userId ?? "", request.DoctorId, request.IsDraft);
+        var result = await sender.Send(updateCommand);
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
     }
     private static async Task<IResult> HandleReviewPostAsync(ISender sender, HttpContext context, ObjectId id, [FromBody] ReviewPostRequestDto request)

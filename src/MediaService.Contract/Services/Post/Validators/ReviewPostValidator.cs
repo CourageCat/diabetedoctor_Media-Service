@@ -10,6 +10,5 @@ public class ReviewPostValidator : AbstractValidator<ReviewPostCommand>
             .NotEmpty()
             .WithMessage("Lý do từ chối không được để trống!")
             .When(x => x.IsApproved == false);
-
     }
 }

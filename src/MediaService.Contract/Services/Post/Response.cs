@@ -13,9 +13,10 @@ namespace MediaService.Contract.Services.Post;
 public record PostResponse
 {
     [BsonRepresentation(BsonType.ObjectId)]
-    public string Id { get; init; }
-    [BsonElement("title")]
-    public string Title { get; init; }
+    public string Id { get; init; } = default!;
+
+    [BsonElement("title")] 
+    public string Title { get; init; } = default!;
     [BsonElement("content")]
     public string? Content { get; init; }
     [BsonElement("content_html")]
@@ -49,6 +50,13 @@ public record PostResponse
     public DateTime? BookmarkedDate { get; init; }
     [BsonElement("liked_date")]
     public DateTime? LikedDate { get; init; }
+}
+
+[BsonIgnoreExtraElements]
+public record PostCreatedResponse
+{
+    [BsonRepresentation(BsonType.ObjectId)]
+    public string Id { get; init; }
 }
 
 

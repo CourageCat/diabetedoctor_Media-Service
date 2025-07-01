@@ -56,6 +56,28 @@ public class Post : DomainEntity<ObjectId>
         };       
     }
 
+    public static Post CreateEmpty(ObjectId id, UserId moderatorId)
+    {
+        return new Post
+        {
+            Id = id,
+            Title = "",
+            TitleNormalize = "",
+            Content = "",
+            ContentHtml = "",
+            View = 0,
+            Like = 0,
+            Status = PostStatus.Drafted,
+            Thumbnail = Image.Of("", ""),
+            Images = new List<ObjectId>(),
+            ModeratorId = moderatorId,
+            DoctorId = UserId.Of(""),
+            CreatedDate = DateTime.UtcNow,
+            ModifiedDate = DateTime.UtcNow,
+            IsDeleted = false,
+        };
+    }
+
     public void UpdateStatusPost(PostStatus status, string? reasonRejected)
     {
         Status = status;

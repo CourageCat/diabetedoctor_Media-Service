@@ -2,7 +2,7 @@
 using MongoDB.Bson;
 
 namespace MediaService.Contract.DTOs.PostDTOs;
-public record CreatePostRequestDto
+public record UpdatePostRequestDto
 {
     public string Title { get; set; } = string.Empty;
     public string Content { get; set; } = string.Empty;

@@ -4,21 +4,23 @@ public enum PostMessage
 {
     [Message("Tạo bài viết thành công.", "post_01")]
     CreatePostSuccessfully,
-    [Message("Toàn bộ bài viết:", "post_02")]
+    [Message("Cập nhật bài viết thành công.", "post_02")]
+    UpdatePostSuccessfully,
+    [Message("Toàn bộ bài viết:", "post_03")]
     GetAllPostsSuccessfully,
-    [Message("Toàn bộ bài viết có lượt xem cao nhất:", "post_03")]
+    [Message("Toàn bộ bài viết có lượt xem cao nhất:", "post_04")]
     GetTopViewPostsSuccessfully,
-    [Message("Chi tiết bài viết:", "post_04")]
+    [Message("Chi tiết bài viết:", "post_05")]
     GetPostByIdSuccessfully,
-    [Message("Toàn bộ bài viết từ danh sách yêu thích: ", "post_05")]
+    [Message("Toàn bộ bài viết từ danh sách yêu thích: ", "post_06")]
     GetAllPostsFromBookMarkSuccessfully,
-    [Message("Toàn bộ bài viết đã thích: ", "post_06")]
+    [Message("Toàn bộ bài viết đã thích: ", "post_07")]
     GetAllLikePostsSuccessfully,
-    [Message("Xuất bản bài viết thành công.", "post_07")]
+    [Message("Xuất bản bài viết thành công.", "post_08")]
     PublishedPostSuccessfully,
-    [Message("Duyệt bài viết thành công.", "post_08")]
+    [Message("Duyệt bài viết thành công.", "post_09")]
     ApprovedPostSuccessfully,
-    [Message("Từ chối bài viết thành công.", "post_09")]
+    [Message("Từ chối bài viết thành công.", "post_10")]
     RejectedPostSuccessfully,
     
     [Message("Không tìm thấy bài viết!", "post_error_01")]
