@@ -7,6 +7,9 @@ using MediaService.Presentation.Extensions;
 using Microsoft.AspNetCore.Authorization;
 using MongoDB.Bson;
 using MediaService.Contract.Attributes;
+using MediaService.Contract.Common.Filters;
+using MediaService.Contract.DTOs.PostDTOs.GetAllPostsRequestDTO;
+using Filter = MediaService.Contract.Services.Category.Filter;
 
 namespace MediaService.Presentation.Endpoints.V1;
 public static class CategoryEndpoint
@@ -21,6 +24,7 @@ public static class CategoryEndpoint
 
         group.MapPost("", HandleCreateCategoryAsync).WithMetadata(new RequireRolesAttribute("Patient"));
         group.MapGet("", HandleGetAllCategoriesAsync);
+        group.MapGet("/admin", HandleGetAllCategoriesByAdminAsync);
         group.MapGet("{id}", HandleGetCategoryByIdAsync).WithMetadata(new RequireRolesAttribute("Patient"));
         group.MapGet("/top-post", HandleGetTopPostCategoriesAsync).WithMetadata(new RequireRolesAttribute("Patient"));
         //group.MapDelete("delete-category", HandleDeleteCategoryAsync);
@@ -38,6 +42,14 @@ public static class CategoryEndpoint
     {
         var userId = context.Request.Headers["X-User-Id"].ToString();
         var result = await sender.Send(new GetAllCategoriesQuery(userId));
+        return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
+    }
+    
+    private static async Task<IResult> HandleGetAllCategoriesByAdminAsync(ISender sender, [AsParameters] GetAllCategoriesRequestDto request,
+        [AsParameters] QueryPageIndex filter)
+    {
+        var categoryFilter = new Filter.CategoryFilter(request.SearchContent);
+        var result = await sender.Send(new GetAllCategoriesByAdminQuery(filter.PageIndex ?? 1, filter.PageSize ?? 10, categoryFilter, filter.SortType ?? "name", filter.IsSortAsc ?? false));
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
     }
 
