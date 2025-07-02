@@ -12,4 +12,6 @@ public static class PostErrors
         PostMessage.PostHasAlreadyBeenReviewedException.GetMessage().Message);
     public static readonly Error PostIsDraftedException = Error.Conflict(PostMessage.PostIsDraftedException.GetMessage().Code,
         PostMessage.PostIsDraftedException.GetMessage().Message);
+    public static readonly Error PostIsNotBelongToStaffException = Error.Conflict(PostMessage.PostIsNotBelongToStaffException.GetMessage().Code,
+        PostMessage.PostIsNotBelongToStaffException.GetMessage().Message);
 }

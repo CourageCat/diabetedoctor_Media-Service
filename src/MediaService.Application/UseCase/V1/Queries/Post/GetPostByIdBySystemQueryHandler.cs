@@ -8,7 +8,7 @@ using MongoDB.Bson;
 using MongoDB.Driver;
 
 namespace MediaService.Application.UseCase.V1.Queries.Post;
-public sealed class GetPostByIdBySystemQueryHandler(IMongoDbContext context, IPostRepository postRepository, IUnitOfWork unitOfWork) 
+public sealed class GetPostByIdBySystemQueryHandler(IMongoDbContext context, IUnitOfWork unitOfWork) 
     : IQueryHandler<GetPostByIdBySystemQuery, Success<PostResponse>>
 {
     public async Task<Result<Success<PostResponse>>> Handle(GetPostByIdBySystemQuery request, CancellationToken cancellationToken)
@@ -24,6 +24,7 @@ public sealed class GetPostByIdBySystemQueryHandler(IMongoDbContext context, IPo
             { "view", 1 },
             { "like", 1 },
             { "categories", 1 },
+            { "images", 1},
             {
                 "moderator", new BsonDocument
                 {

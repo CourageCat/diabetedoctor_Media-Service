@@ -2,6 +2,7 @@
 using MediaService.Contract.Services.Post;
 using MediaService.Domain.Abstractions.Repositories;
 using MediaService.Domain.Enums;
+using MongoDB.Driver;
 
 namespace MediaService.Application.UseCase.V1.Commands.Post;
 
@@ -39,8 +40,10 @@ public sealed class ReviewPostCommandHandler : ICommandHandler<ReviewPostCommand
         await _unitOfWork.StartTransactionAsync(cancellationToken);
         try
         {
-            postFound.UpdateStatusPost(request.IsApproved ?  PostStatus.Approved : PostStatus.Rejected, request.ReasonRejected);
-            await _postRepository.UpdateAsync(_unitOfWork.ClientSession, postFound.Id, postFound, cancellationToken);
+            var update = Builders<Domain.Models.Post>.Update
+                .Set(x => x.Status, request.IsApproved ?  PostStatus.Approved : PostStatus.Rejected)
+                .Set(x => x.ReasonRejected, request.ReasonRejected);
+            await _postRepository.UpdateFieldsAsync(_unitOfWork.ClientSession, postFound.Id, update, cancellationToken);
             await _unitOfWork.CommitTransactionAsync(cancellationToken);
         }
         catch (Exception e)

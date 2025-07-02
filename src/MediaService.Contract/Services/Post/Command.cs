@@ -6,14 +6,14 @@ public record CreatePostCommand(string ModeratorId) : ICommand<Success<PostCreat
 
 public record UpdatePostCommand(
     ObjectId Id,
-    string? Title,
-    string? Content,
-    string? ContentHtml,
+    string Title,
+    string Content,
+    string ContentHtml,
     IFormFile? Thumbnail,
-    List<string>? CategoryIds,
-    List<string>? Images,
+    List<string> CategoryIds,
+    List<string> Images,
     string ModeratorId,
-    string? DoctorId,
+    string DoctorId,
     bool IsDraft) : ICommand<Success>;
 
 public record ReviewPostCommand(

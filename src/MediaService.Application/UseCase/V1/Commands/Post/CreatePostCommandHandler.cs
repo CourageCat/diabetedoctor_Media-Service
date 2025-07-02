@@ -45,7 +45,7 @@ public sealed class CreatePostCommandHandler : ICommandHandler<CreatePostCommand
             await _postRepository.CreateAsync(_unitOfWork.ClientSession, postAdded, cancellationToken);
             await _unitOfWork.CommitTransactionAsync(cancellationToken);
             var result = new PostCreatedResponse{Id = postAddedId.ToString()};
-            return Result.Success(new Success<PostCreatedResponse>(PostMessage.CreatePostSuccessfully.GetMessage().Code, PostMessage.CreatePostSuccessfully.GetMessage().Message, result));
+            return Result.Success(new Success<PostCreatedResponse>(PostMessage.CreateDraftPostSuccessfully.GetMessage().Code, PostMessage.CreateDraftPostSuccessfully.GetMessage().Message, result));
         }
         catch (Exception ex)
         {

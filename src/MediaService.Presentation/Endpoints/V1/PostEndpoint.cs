@@ -47,7 +47,7 @@ public static class PostEndpoint
         var result = await sender.Send(createCommand);
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
     }
-    private static async Task<IResult> HandleUpdatePostAsync(ISender sender, HttpContext context, ObjectId id, [FromBody]UpdatePostRequestDto request)
+    private static async Task<IResult> HandleUpdatePostAsync(ISender sender, HttpContext context, ObjectId id, [FromForm]UpdatePostRequestDto request)
     {
         var userId = "83f040ab-1d35-42a1-b081-0df2b660eba6";
         var updateCommand = new UpdatePostCommand(id, request.Title, request.Content, request.ContentHtml, request.Thumbnail,  request.CategoryIds, request.Images, userId ?? "", request.DoctorId, request.IsDraft);

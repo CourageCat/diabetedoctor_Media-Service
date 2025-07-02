@@ -31,6 +31,9 @@ public record PostResponse
     public int Like { get; init; }
     [BsonElement("categories")]
     public List<CategoryDto> Categories { get; init; }
+    [BsonElement("images")]
+    [BsonRepresentation(BsonType.ObjectId)]
+    public List<string>? Images { get; init; }
     [BsonElement("status")]
     public Status Status { get; init; }
     [BsonElement("reason_reject")]

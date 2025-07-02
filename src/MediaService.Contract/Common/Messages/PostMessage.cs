@@ -2,6 +2,8 @@
 
 public enum PostMessage
 {
+    [Message("Tạo nháp bài viết thành công.", "post_01")]
+    CreateDraftPostSuccessfully,
     [Message("Tạo bài viết thành công.", "post_01")]
     CreatePostSuccessfully,
     [Message("Cập nhật bài viết thành công.", "post_02")]
@@ -31,5 +33,7 @@ public enum PostMessage
     PostHasAlreadyBeenReviewedException,
     [Message("Bài viết chưa được xuất bản!", "post_error_04")]
     PostIsDraftedException,
+    [Message("Bài viết này không phải của bạn!", "post_error_05")]
+    PostIsNotBelongToStaffException,
     
 }

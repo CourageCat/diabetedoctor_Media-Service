@@ -31,6 +31,11 @@ public class RepositoryBase<TEntity> : IRepositoryBase<TEntity> where TEntity : 
     {
         return await DbSet.Find(Builders<TEntity>.Filter.Eq("_id", id)).FirstOrDefaultAsync(cancellationToken);
     }
+    
+    public async Task<TEntity> FindByIdAsync(ObjectId id, CancellationToken cancellationToken = default)
+    {
+        return await DbSet.Find(Builders<TEntity>.Filter.Eq("_id", id)).FirstOrDefaultAsync(cancellationToken);
+    }
 
     public async Task<IEnumerable<TEntity>> FindListAsync(Expression<Func<TEntity, bool>> filter, CancellationToken cancellationToken = default)
     {
@@ -59,6 +64,12 @@ public class RepositoryBase<TEntity> : IRepositoryBase<TEntity> where TEntity : 
         var filter = Builders<TEntity>.Filter.Eq("_id", id);
         ReplaceOptions updateOptions = null;
         await DbSet.ReplaceOneAsync(clientSession, filter, entity, updateOptions, cancellationToken);
+    }
+    
+    public async Task UpdateFieldsAsync(IClientSessionHandle clientSession, ObjectId id, UpdateDefinition<TEntity> updateDefinition, CancellationToken cancellationToken = default)
+    {
+        var filter = Builders<TEntity>.Filter.Eq("_id", id);
+        await DbSet.UpdateOneAsync(clientSession, filter, updateDefinition, cancellationToken: cancellationToken);
     }
 
     public async Task DeleteAsync(IClientSessionHandle clientSession, string id, CancellationToken cancellationToken = default)
