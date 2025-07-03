@@ -15,7 +15,7 @@ namespace MediaService.Contract.Services.Post.Validators
             RuleFor(x => x.Thumbnail).NotEmpty()
                 .Must(BeAValidImage).WithMessage("Hình ảnh phải tuân theo các format (JPG, JPEG, PNG, GIF, BMP)!").When(x => x.Thumbnail != null);
             RuleFor(x => x.CategoryIds).NotEmpty().WithMessage("Các thể loại của người dùng không được để trống!");
-            RuleFor(x => x.Images).NotEmpty().WithMessage("Id của các hình ảnh không được để trống!");
+            RuleFor(x => x.Images).NotNull().WithMessage("Id của các hình ảnh không được để trống!");
             RuleFor(x => x.DoctorId).NotEmpty().WithMessage("Id của người dùng không được để trống!");
         }
         private bool BeAValidImage(IFormFile file)

@@ -24,7 +24,6 @@ public sealed class GetPostByIdBySystemQueryHandler(IMongoDbContext context, IUn
             { "view", 1 },
             { "like", 1 },
             { "categories", 1 },
-            { "images", 1},
             {
                 "moderator", new BsonDocument
                 {
