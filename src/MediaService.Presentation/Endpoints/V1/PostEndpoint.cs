@@ -24,9 +24,11 @@ public static class PostEndpoint
         var group = builder.MapGroup(BaseUrl).HasApiVersion(1);
         group.DisableAntiforgery();
 
-        group.MapPost("", HandleCreatePostAsync);
-        group.MapPut("/{id}", HandleUpdatePostAsync);
+        group.MapPost("/draft", HandleCreateDraftPostAsync);
+        group.MapPut("/draft/{id}", HandleUpdateDraftPostAsync);
+        group.MapPut("{id}", HandleCreatePostAsync);
         group.MapPut("/review/{id}", HandleReviewPostAsync);
+        group.MapDelete("{id}", HandleDeletePostAsync);
         group.MapGet("", HandleGetAllPostsAsync).WithMetadata(new RequireRolesAttribute("Patient"));
         group.MapGet("/system", HandleGetAllPostsBySystemAsync);
         group.MapGet("{id}", HandleGetPostByIdAsync).WithMetadata(new RequireRolesAttribute("Patient"));
@@ -39,24 +41,37 @@ public static class PostEndpoint
 
         return builder;
     }
-    private static async Task<IResult> HandleCreatePostAsync(ISender sender, HttpContext context)
+    private static async Task<IResult> HandleCreateDraftPostAsync(ISender sender, HttpContext context)
     {
         //var userLikedId = context.Request.Headers["X-User-Id"].ToString();
         var userId = "83f040ab-1d35-42a1-b081-0df2b660eba6";
-        var createCommand = new CreatePostCommand(userId ?? "");
+        var createCommand = new CreateDraftPostCommand(userId ?? "");
         var result = await sender.Send(createCommand);
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
     }
-    private static async Task<IResult> HandleUpdatePostAsync(ISender sender, HttpContext context, ObjectId id, [FromForm]UpdatePostRequestDto request)
+    private static async Task<IResult> HandleUpdateDraftPostAsync(ISender sender, HttpContext context, ObjectId id, [FromForm]UpdateDraftPostRequestDto request)
     {
         var userId = "83f040ab-1d35-42a1-b081-0df2b660eba6";
-        var updateCommand = new UpdatePostCommand(id, request.Title, request.Content, request.ContentHtml, request.Thumbnail,  request.CategoryIds, request.Images, userId ?? "", request.DoctorId, request.IsDraft);
+        var updateCommand = new UpdateDraftPostCommand(id, request.Content, request.ContentHtml, userId ?? "", request.Images);
+        var result = await sender.Send(updateCommand);
+        return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
+    }
+    private static async Task<IResult> HandleCreatePostAsync(ISender sender, HttpContext context, ObjectId id, [FromForm]CreatePostRequestDto request)
+    {
+        var userId = "83f040ab-1d35-42a1-b081-0df2b660eba6";
+        var updateCommand = new CreatePostCommand(id, request.Title, request.Content, request.ContentHtml, request.Thumbnail,  request.CategoryIds, request.Images, userId ?? "", request.DoctorId);
         var result = await sender.Send(updateCommand);
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
     }
     private static async Task<IResult> HandleReviewPostAsync(ISender sender, HttpContext context, ObjectId id, [FromBody] ReviewPostRequestDto request)
     {
         var result = await sender.Send(new ReviewPostCommand(id, request.IsApproved, request.ReasonRejected));
+        return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
+    }
+    private static async Task<IResult> HandleDeletePostAsync(ISender sender, HttpContext context, ObjectId id)
+    {
+        var userId = "83f040ab-1d35-42a1-b081-0df2b660eba6";
+        var result = await sender.Send(new DeletePostCommand(id, userId));
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
     }
     private static async Task<IResult> HandleGetAllPostsAsync(ISender sender, HttpContext context, [AsParameters] GetAllPostsByUserRequestDto request,

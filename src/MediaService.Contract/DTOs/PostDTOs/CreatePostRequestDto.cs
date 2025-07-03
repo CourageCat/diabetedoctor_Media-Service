@@ -2,7 +2,7 @@
 using MongoDB.Bson;
 
 namespace MediaService.Contract.DTOs.PostDTOs;
-public record UpdatePostRequestDto
+public record CreatePostRequestDto
 {
     public string Title { get; set; } = string.Empty;
     public string Content { get; set; } = string.Empty;
@@ -13,5 +13,4 @@ public record UpdatePostRequestDto
     [FromBody]
     public List<string> Images { get; set; } = default!;
     public string DoctorId { get; set; } = string.Empty;
-    public bool IsDraft { get; set; }
 }

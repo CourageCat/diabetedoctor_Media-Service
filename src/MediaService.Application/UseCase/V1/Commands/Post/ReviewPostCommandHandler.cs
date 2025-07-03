@@ -1,4 +1,7 @@
-﻿using MediaService.Contract.Common.DomainErrors;
+﻿using MediaService.Application.Helper;
+using MediaService.Contract.Common.Constant.Event;
+using MediaService.Contract.Common.DomainErrors;
+using MediaService.Contract.EventBus.Events.PostIntegrationEvents;
 using MediaService.Contract.Services.Post;
 using MediaService.Domain.Abstractions.Repositories;
 using MediaService.Domain.Enums;
@@ -10,13 +13,13 @@ public sealed class ReviewPostCommandHandler : ICommandHandler<ReviewPostCommand
 {
     private readonly IPostRepository _postRepository;
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IOutboxEventConsumerRepository _outboxEventConsumerRepository;
+    private readonly IOutboxEventRepository _outboxEventRepository;
     
-    public ReviewPostCommandHandler(IPostRepository postRepository, IUnitOfWork unitOfWork, IOutboxEventConsumerRepository outboxEventConsumerRepository)
+    public ReviewPostCommandHandler(IPostRepository postRepository, IUnitOfWork unitOfWork, IOutboxEventRepository outboxEventRepository)
     {
         _postRepository = postRepository;
         _unitOfWork = unitOfWork;
-        _outboxEventConsumerRepository = outboxEventConsumerRepository;
+        _outboxEventRepository = outboxEventRepository;
     }
     
     public async Task<Result<Success>> Handle(ReviewPostCommand request, CancellationToken cancellationToken)
@@ -44,7 +47,12 @@ public sealed class ReviewPostCommandHandler : ICommandHandler<ReviewPostCommand
                 .Set(x => x.Status, request.IsApproved ?  PostStatus.Approved : PostStatus.Rejected)
                 .Set(x => x.ReasonRejected, request.ReasonRejected);
             await _postRepository.UpdateFieldsAsync(_unitOfWork.ClientSession, postFound.Id, update, cancellationToken);
-            await _unitOfWork.CommitTransactionAsync(cancellationToken);
+            // Publish Event
+            // var integrationEvent =
+            //     OutboxEventExtension.ToOutboxEvent(MediaConstant.PostTopic,
+            //         MapToPostCreatedIntegrationEvent(postFound));
+            // await _outboxEventRepository.CreateAsync(_unitOfWork.ClientSession, integrationEvent, cancellationToken);
+            // await _unitOfWork.CommitTransactionAsync(cancellationToken);
         }
         catch (Exception e)
         {
@@ -57,5 +65,11 @@ public sealed class ReviewPostCommandHandler : ICommandHandler<ReviewPostCommand
             return Result.Success(new Success(PostMessage.ApprovedPostSuccessfully.GetMessage().Code, PostMessage.ApprovedPostSuccessfully.GetMessage().Message));
         }
         return Result.Success(new Success(PostMessage.RejectedPostSuccessfully.GetMessage().Code, PostMessage.RejectedPostSuccessfully.GetMessage().Message));
+    }
+    
+    private PostCreatedIntegrationEvent MapToPostCreatedIntegrationEvent(Domain.Models.Post postModel)
+    {
+        return new PostCreatedIntegrationEvent
+            { PostId = postModel.Id.ToString(), Title = postModel.Title, Thumbnail = postModel.Thumbnail.PublicUrl };
     }
 }
