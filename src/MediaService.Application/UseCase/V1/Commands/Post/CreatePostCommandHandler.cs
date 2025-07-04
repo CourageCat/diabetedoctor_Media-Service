@@ -61,7 +61,7 @@ public sealed class CreatePostCommandHandler : ICommandHandler<CreatePostCommand
             return Result.Failure<Success>(UserErrors.UserNotFoundException);
         }
 
-        if (postFound.ModeratorId == UserId.Of(request.ModeratorId))
+        if (postFound.ModeratorId.Id == request.ModeratorId)
         {
             return Result.Failure<Success>(PostErrors.PostIsNotBelongToStaffException);
         }
@@ -102,7 +102,7 @@ public sealed class CreatePostCommandHandler : ICommandHandler<CreatePostCommand
             .Set(x => x.Content, request.Content)
             .Set(x => x.ContentHtml, request.ContentHtml)
             .Set(x => x.Thumbnail, Image.Of(imageUploaded.PublicImageId, imageUploaded.ImageUrl))
-            .Set(x => x.Images, request.Images.Select(ObjectId.Parse).ToList())
+            .Set(x => x.Images, request.Images.Count != 0 ? request.Images.Select(ObjectId.Parse).ToList() : new List<ObjectId>())
             .Set(x => x.Content, request.Content)
             .Set(x => x.DoctorId, UserId.Of(request.DoctorId))
             .Set(x => x.Status, PostStatus.Pending);

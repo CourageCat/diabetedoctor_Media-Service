@@ -13,7 +13,7 @@ public static class ServiceCollectionExtensions
     {
         builder.Services
             .AddSingleton<INormalizeService, NormalizeService>()
-            .AddSingleton<IMediaService, MediaService.Infrastructure.Services.MediaService>()
+            .AddSingleton<IMediaService, CloudinaryService>()
             .AddScoped<IUserContext, UserContext>()
             .AddSingleton<IIntegrationEventFactory, IntegrationEventFactory>();
         builder.AddKafka();

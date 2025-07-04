@@ -60,7 +60,7 @@ public sealed class UpdateDraftPostCommandHandler : ICommandHandler<UpdateDraftP
         var updateDefinition = Builders<Domain.Models.Post>.Update
             .Set(x => x.Content, request.Content)
             .Set(x => x.ContentHtml, request.ContentHtml)
-            .Set(x => x.Images, request.Images.Select(ObjectId.Parse).ToList());
+            .Set(x => x.Images, request.Images.Count != 0 ? request.Images.Select(ObjectId.Parse).ToList() : new List<ObjectId>());
 
         await _unitOfWork.StartTransactionAsync(cancellationToken);
 

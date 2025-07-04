@@ -15,4 +15,6 @@ public enum MediaMessage
     ImageNotFoundException,
     [Message("Không tìm thấy bất kì hình ảnh!", "media_error_02")]
     ImagesNotFoundException,
+    [Message("Thêm hình ảnh thất bại!", "media_error_03")]
+    UploadImagesFailedException,
 }

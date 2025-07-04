@@ -2,16 +2,13 @@
 
 namespace MediaService.Contract.DTOs.MediaDTOs;
 
-public class ImageRequestDto
+public class UploadImagesRequestDTO
 {
-    public ImageRequestDto(string key, IFormFile image)
+    public UploadImagesRequestDTO(IFormFileCollection  images)
     {
-        Key = key;
-        Image = image;
+        Images = images;
     }
 
-    [BsonElement("key")]
-    public string Key { get; init; }
-    [BsonElement("image")]
-    public IFormFile Image { get; init; }
+    [BsonElement("images")]
+    public IFormFileCollection Images { get; init; }
 }

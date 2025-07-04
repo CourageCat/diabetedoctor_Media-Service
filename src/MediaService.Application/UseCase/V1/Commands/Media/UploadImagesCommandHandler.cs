@@ -1,7 +1,9 @@
-﻿using MediaService.Contract.Infrastructure.Services;
+﻿using MediaService.Contract.Common.DomainErrors;
+using MediaService.Contract.Infrastructure.Services;
 using MediaService.Contract.Services.Media;
 using MediaService.Domain.Abstractions.Repositories;
 using MediaService.Domain.Enums;
+using MediaService.Domain.ValueObjects;
 using MongoDB.Bson;
 
 namespace MediaService.Application.UseCase.V1.Commands.Media;
@@ -19,29 +21,39 @@ public sealed class UploadImagesCommandHandler : ICommandHandler<UploadImagesCom
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<Result<Success<IEnumerable<MediaResponse>>>> Handle(UploadImagesCommand request, CancellationToken cancellationToken)
+    public async Task<Result<Success<IEnumerable<MediaResponse>>>> Handle(UploadImagesCommand request,
+        CancellationToken cancellationToken)
     {
-        var imagesUploaded = await _mediaService.UploadImagesAsync(request.Images.Select(i => i.Image).ToList());
-        var imagesAdded = imagesUploaded.Select(i =>
-        {
-            var imageAddedId = ObjectId.GenerateNewId();
-            return Domain.Models.Media.Create(imageAddedId, i.PublicImageId, i.ImageUrl, MediaType.Image);
-        }).ToList();
+        var result = new List<MediaResponse>();
         await _unitOfWork.StartTransactionAsync(cancellationToken);
         try
         {
-            await _mediaRepository.CreateManyAsync(_unitOfWork.ClientSession, imagesAdded, cancellationToken);
+            foreach (var fileImage in request.Images)
+            {
+                var imageUploaded = await _mediaService.UploadImageAsync(fileImage);
+                if (imageUploaded.Error != null)
+                {
+                    return Result.Failure<Success<IEnumerable<MediaResponse>>>(MediaErrors.UploadImagesFailedException);
+                }
+
+                var imageAddedId = ObjectId.GenerateNewId();
+                var imageAdded = Domain.Models.Media.Create(imageAddedId, imageUploaded.PublicId,
+                    imageUploaded.SecureUrl.AbsoluteUri, MediaType.Image, UserId.Of(request.UploadedBy));
+                await _mediaRepository.CreateAsync(_unitOfWork.ClientSession, imageAdded, cancellationToken);
+                result.Add(new MediaResponse(imageAddedId.ToString(), imageUploaded.PublicId,
+                    imageUploaded.SecureUrl.AbsoluteUri));
+            }
+
             await _unitOfWork.CommitTransactionAsync(cancellationToken);
-        }catch (Exception ex)
+        }
+        catch (Exception ex)
         {
             await _unitOfWork.AbortTransactionAsync(cancellationToken);
             throw;
         }
-        var result = new List<MediaResponse>();
-        for(var i = 0; i < imagesAdded.Count(); i++)
-        {
-            result.Add(new MediaResponse(imagesAdded.ToList()[i].Id.ToString(), imagesAdded.ToList()[i].PublicId, imagesAdded.ToList()[i].PublicUrl, request.Images[i].Key));
-        }
-        return Result.Success(new Success<IEnumerable<MediaResponse>>(MediaMessage.UploadImagesSuccessfully.GetMessage().Code, MediaMessage.UploadImagesSuccessfully.GetMessage().Message, result));
+
+        return Result.Success(new Success<IEnumerable<MediaResponse>>(
+            MediaMessage.UploadImagesSuccessfully.GetMessage().Code,
+            MediaMessage.UploadImagesSuccessfully.GetMessage().Message, result));
     }
 }

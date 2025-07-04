@@ -23,8 +23,8 @@ public static class MiddlewareExtensions
             .MapCategoryApiV1();
         app.NewVersionedApi(PostEndpoint.ApiName)
             .MapPostApiV1();
-        app.NewVersionedApi(UserEndpoint.ApiName)
-            .MapUserApiV1();
+        // app.NewVersionedApi(UserEndpoint.ApiName)
+        //     .MapUserApiV1();
         app.NewVersionedApi(BookMarkEndpoint.ApiName)
             .MapBookMarkApiV1();
         app.NewVersionedApi(FavouriteCategoryEndpoint.ApiName)

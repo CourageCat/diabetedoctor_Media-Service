@@ -41,9 +41,9 @@ public static class PostEndpoint
 
         return builder;
     }
-    private static async Task<IResult> HandleCreateDraftPostAsync(ISender sender, HttpContext context)
+    private static async Task<IResult> HandleCreateDraftPostAsync(ISender sender, IUserContext context)
     {
-        //var userLikedId = context.Request.Headers["X-User-Id"].ToString();
+        //var userLikedId = context.UserId;
         var userId = "83f040ab-1d35-42a1-b081-0df2b660eba6";
         var createCommand = new CreateDraftPostCommand(userId ?? "");
         var result = await sender.Send(createCommand);

@@ -1,4 +1,7 @@
-﻿using MediaService.Contract.Services.Media;
+﻿using MediaService.Contract.Attributes;
+using MediaService.Contract.DTOs.MediaDTOs;
+using MediaService.Contract.Infrastructure.Services;
+using MediaService.Contract.Services.Media;
 using MediaService.Presentation.Extensions;
 using MongoDB.Bson;
 
@@ -13,31 +16,16 @@ public static class MediaEndpoint
         var group = builder.MapGroup(BaseUrl).HasApiVersion(1);
         group.DisableAntiforgery();
 
-        group.MapPost("", HandleUploadImageAsync);
-        group.MapPost("/many", HandleUploadImagesAsync);
-        group.MapDelete("{imageId}", HandleDeleteImageAsync);
+        group.MapPost("", HandleUploadImagesAsync).WithMetadata(new RequireRolesAttribute("Patient"));
         group.MapDelete("/many", HandleDeleteImagesAsync);
 
         return builder;
     }
-    private static async Task<IResult> HandleUploadImageAsync(ISender sender,
-        [FromForm] UploadImageCommand request)
+    private static async Task<IResult> HandleUploadImagesAsync(ISender sender, IUserContext context,
+        [FromForm] UploadImagesRequestDTO request)
     {
-        var result = await sender.Send(request);
-        return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
-    }
-
-    private static async Task<IResult> HandleUploadImagesAsync(ISender sender,
-        [FromForm] UploadImagesCommand request)
-    {
-        var result = await sender.Send(request);
-        return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
-    }
-    
-    private static async Task<IResult> HandleDeleteImageAsync(ISender sender,
-        ObjectId imageId)
-    {
-        var result = await sender.Send(new DeleteImageCommand{ImageId = imageId});
+        var userId = context.UserId;
+        var result = await sender.Send(new UploadImagesCommand{Images = request.Images, UploadedBy = userId ?? ""});
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
     }
     

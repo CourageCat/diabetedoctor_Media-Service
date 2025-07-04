@@ -14,7 +14,7 @@ namespace MediaService.Contract.Services.Media.Validators
                 .NotEmpty().WithMessage("Hình ảnh không được để trống!");
 
             RuleForEach(x => x.Images)
-                .Must(imageDto => BeAValidImage(imageDto.Image))
+                .Must(BeAValidImage)
                 .WithMessage("Hinh ảnh phải tuân theo các format (JPG, JPEG, PNG, GIF, BMP)!");
         }
 
