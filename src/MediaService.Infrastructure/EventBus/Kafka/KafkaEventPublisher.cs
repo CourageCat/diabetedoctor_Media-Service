@@ -4,8 +4,9 @@ public class KafkaEventPublisher(IProducer<string, EventEnvelope> producer, ILog
 {
     public async Task PublishAsync<TEvent>(string? topic, TEvent @event, int retry, CancellationToken cancellation = default) where TEvent : IntegrationEvent
     {
-        var json = JsonSerializer.Serialize(@event, @event.GetType());
-        logger.LogInformation("Publishing event {type} to topic {topic}: {event}", @event.GetType().Name, topic, json);
+        var type = @event.GetType();
+        var json = JsonSerializer.Serialize(@event, type);
+        logger.LogInformation("Publishing event {type} to topic {topic}: {event}", type.Name, topic, json);
         
         try
         {

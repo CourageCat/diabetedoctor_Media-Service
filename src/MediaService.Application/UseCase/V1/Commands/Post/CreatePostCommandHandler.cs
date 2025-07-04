@@ -113,7 +113,6 @@ public sealed class CreatePostCommandHandler : ICommandHandler<CreatePostCommand
         try
         {
             await _mediaRepository.CreateAsync(_unitOfWork.ClientSession, mediaAdded, cancellationToken);
-            await _postCategoryRepository.DeleteAllAsync(_unitOfWork.ClientSession, cancellationToken);
             await _postCategoryRepository.CreateManyAsync(_unitOfWork.ClientSession, postCategoriesAdded,
                 cancellationToken);
             await _postRepository.UpdateFieldsAsync(_unitOfWork.ClientSession, request.Id, updateDefinition,

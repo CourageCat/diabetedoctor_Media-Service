@@ -6,13 +6,12 @@ namespace MediaService.Infrastructure.EventBus.Kafka;
 
 public static class KafkaEventBusExtensions
 {
-    public static IHostApplicationBuilder AddKafkaProducer(this IHostApplicationBuilder builder, string connectionName)
+    public static IHostApplicationBuilder AddKafkaProducer(this IHostApplicationBuilder builder, KafkaSetting kafkaSettings, string connectionName = "kafka")
     {
-        var serviceProvider = builder.Services.BuildServiceProvider();
-        var kafkaSettings = serviceProvider.GetRequiredService<IOptions<KafkaSetting>>().Value;
         builder.AddKafkaProducer<string, EventEnvelope>(connectionName,
             configureSettings: (settings) =>
             {
+                settings.Config.BootstrapServers = kafkaSettings.BootstrapServer;
                 settings.Config.Acks = Acks.All;
                 settings.Config.MessageSendMaxRetries = 3;
                 settings.Config.CompressionType = CompressionType.Gzip;
@@ -38,13 +37,13 @@ public static class KafkaEventBusExtensions
         ));
     }
 
-    private static IHostApplicationBuilder AddKafkaMessageEnvelopConsumer(this IHostApplicationBuilder builder,
+    private static IHostApplicationBuilder AddKafkaMessageEnvelopConsumer(this IHostApplicationBuilder builder, KafkaSetting kafkaSettings,
         string groupId, string connectionName = "kafka")
     {
-        var serviceProvider = builder.Services.BuildServiceProvider();
-        var kafkaSettings = serviceProvider.GetRequiredService<IOptions<KafkaSetting>>().Value;
+        
         builder.AddKafkaConsumer<string, EventEnvelope>(connectionName, configureSettings: (settings) =>
             {
+                settings.Config.BootstrapServers = kafkaSettings.BootstrapServer;
                 settings.Config.GroupId = groupId;
                 settings.Config.AutoOffsetReset = AutoOffsetReset.Earliest;
                 settings.Config.EnableAutoCommit = false;
@@ -62,13 +61,13 @@ public static class KafkaEventBusExtensions
         return builder;
     }
 
-    public static IHostApplicationBuilder AddKafkaEventConsumer<T>(this IHostApplicationBuilder builder,
-        Action<ConsumerWorkerOptions>? configureOptions = null) where T : class
+    public static IHostApplicationBuilder AddKafkaEventConsumer<T>(this IHostApplicationBuilder builder, KafkaSetting kafkaSettings,
+        Action<ConsumerWorkerOptions>? configureOptions = null, string connectionName = "kafka") where T : class
     {
         var options = new ConsumerWorkerOptions();
         configureOptions?.Invoke(options);
 
-        builder.AddKafkaMessageEnvelopConsumer(options.KafkaGroupId);
+        builder.AddKafkaMessageEnvelopConsumer(kafkaSettings, options.KafkaGroupId, connectionName);
         // builder.Services.AddSingleton(options);
         // builder.Services.AddSingleton(services => options.IntegrationEventFactory);
         builder.Services.AddHostedService<KafkaSubscriberBase<T>>(sp =>

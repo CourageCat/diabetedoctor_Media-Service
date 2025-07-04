@@ -3,9 +3,12 @@
 public class KafkaSetting
 {
     public const string SectionName = "KafkaSetting";
-    public string BootstrapServer { get; init; } = default!;
-    public string SaslUsername { get; init; } = default!;
+    public string BootstrapServer { get; init; } = null!;
+    public string SaslUsername { get; init; } = null!;
 
-    public string SaslPassword { get; init; } = default!;
-
+    public string SaslPassword { get; init; } = null!;
+    
+    public string UserTopic { get; init; } = null!;
+    public string UserConnectionName { get; init; } = null!;
+    public string UserTopicConsumerGroup { get; init; } = null!;
 }

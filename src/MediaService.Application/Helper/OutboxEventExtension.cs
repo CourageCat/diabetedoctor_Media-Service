@@ -10,7 +10,7 @@ public static class OutboxEventExtension
     public static OutboxEvent ToOutboxEvent<TEvent>(string topic, TEvent @event, int retryCount = 0) where TEvent : IntegrationEvent
     {
         var id = ObjectId.GenerateNewId();
-        var type = typeof(TEvent).Name;
+        var type = @event.GetType();
         var json = JsonSerializer.Serialize(@event);
         var retryMinutes = retryCount switch
         {
@@ -18,6 +18,6 @@ public static class OutboxEventExtension
             2 => 30,
             _ => 60
         };
-        return OutboxEvent.Create(id,  topic, type, json, retryCount, retryMinutes);
+        return OutboxEvent.Create(id,  topic, type.Name, json, retryCount, retryMinutes);
     }
 }

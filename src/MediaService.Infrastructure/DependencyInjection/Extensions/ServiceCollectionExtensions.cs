@@ -4,6 +4,7 @@ using MediaService.Domain.Models;
 using MediaService.Infrastructure.EventBus.Kafka.EventSubscribers;
 using MediaService.Infrastructure.Idempotence;
 using MediaService.Infrastructure.Outbox;
+using Microsoft.Extensions.Configuration;
 
 namespace MediaService.Infrastructure.DependencyInjection.Extensions;
 
@@ -30,16 +31,21 @@ public static class ServiceCollectionExtensions
     
     private static void AddKafka(this IHostApplicationBuilder builder)
     {
-        builder.AddKafkaProducer("kafka");
+        var kafkaSettings = builder.Configuration
+            .GetSection(KafkaSetting.SectionName)
+            .Get<KafkaSetting>() ?? throw new InvalidOperationException("Kafka config missing");
+        
+        builder.AddKafkaProducer(kafkaSettings);
         builder.AddKafkaEventPublisher();
-        builder.AddKafkaEventConsumer<UserSubscriber>(options =>
+        
+        builder.AddKafkaEventConsumer<UserSubscriber>(kafkaSettings, options =>    
         {
-            options.KafkaGroupId = MediaConstant.UserGroup;
-            options.Topic = MediaConstant.UserTopic;
+            options.KafkaGroupId = kafkaSettings.UserTopicConsumerGroup;
+            options.Topic = kafkaSettings.UserTopic;
             options.IntegrationEventFactory = IntegrationEventFactory.Instance;
             options.ServiceName = nameof(MediaService);
             options.AcceptEvent = e => e.IsEvent<UserCreatedIntegrationEvent>();
-        });
+        }, kafkaSettings.UserConnectionName );
     }
 
     private static void AddOutboxService(this IHostApplicationBuilder builder)

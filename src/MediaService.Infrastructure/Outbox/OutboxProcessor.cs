@@ -53,7 +53,7 @@ internal sealed class OutboxProcessor(
         await unitOfWork.StartTransactionAsync(cancellationToken);
         
         var outboxMessages = await mongoDbContext.OutboxEvents
-            .Find(@event => @event.ProcessedAt == null && @event.RetryCount > retryCount)
+            .Find(@event => @event.ProcessedAt == null && @event.RetryCount == retryCount)
             .Sort(Builders<OutboxEvent>.Sort.Ascending(x => x.CreatedDate))
             .Limit(BatchSize)
             .ToListAsync(cancellationToken);
