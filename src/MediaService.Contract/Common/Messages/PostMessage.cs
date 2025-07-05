@@ -4,10 +4,8 @@ public enum PostMessage
 {
     [Message("Tạo nháp bài viết thành công.", "post_01")]
     CreateDraftPostSuccessfully,
-    [Message("Tạo bài viết thành công.", "post_02")]
-    CreatePostSuccessfully,
     [Message("Cập nhật bài viết nháp thành công.", "post_03")]
-    UpdateDraftPostSuccessfully,
+    UpdatePostSuccessfully,
     [Message("Xóa bài viết thành công.", "post_04")]
     DeletePostSuccessfully,
     [Message("Toàn bộ bài viết:", "post_05")]

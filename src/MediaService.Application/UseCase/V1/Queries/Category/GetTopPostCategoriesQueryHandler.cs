@@ -35,7 +35,7 @@ public sealed class GetTopPostCategoriesQueryHandler(IMongoDbContext context) : 
                 { "let", new BsonDocument
                     {
                     { "categoryId", "$_id" },
-                        { "userId", request.UserId ?? "" }
+                        { "userId", request.UserId}
                     }
                 },
                 { "pipeline", new BsonArray

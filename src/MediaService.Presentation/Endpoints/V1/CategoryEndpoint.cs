@@ -9,6 +9,7 @@ using MongoDB.Bson;
 using MediaService.Contract.Attributes;
 using MediaService.Contract.Common.Filters;
 using MediaService.Contract.DTOs.PostDTOs.GetAllPostsRequestDTO;
+using MediaService.Contract.Enumarations.User;
 using Filter = MediaService.Contract.Services.Category.Filter;
 
 namespace MediaService.Presentation.Endpoints.V1;
@@ -22,26 +23,27 @@ public static class CategoryEndpoint
         var group = builder.MapGroup(BaseUrl).HasApiVersion(1);
         group.DisableAntiforgery();
 
-        group.MapPost("", HandleCreateCategoryAsync).WithMetadata(new RequireRolesAttribute("Patient"));
-        group.MapGet("", HandleGetAllCategoriesAsync);
-        group.MapGet("/admin", HandleGetAllCategoriesByAdminAsync);
-        group.MapGet("{id}", HandleGetCategoryByIdAsync).WithMetadata(new RequireRolesAttribute("Patient"));
+        group.MapPost("", HandleCreateCategoryAsync).WithMetadata(new RequireRolesAttribute("SystemAdmin"));
+        group.MapGet("", HandleGetAllCategoriesAsync).WithMetadata(new RequireRolesAttribute("Patient", "Moderator"));
+        group.MapGet("/admin", HandleGetAllCategoriesByAdminAsync).WithMetadata(new RequireRolesAttribute("SystemAdmin"));
+        group.MapGet("{id}", HandleGetCategoryByIdAsync).WithMetadata(new RequireRolesAttribute());
         group.MapGet("/top-post", HandleGetTopPostCategoriesAsync).WithMetadata(new RequireRolesAttribute("Patient"));
         //group.MapDelete("delete-category", HandleDeleteCategoryAsync);
-        group.MapPut("", HandleUpdateCategoryAsync);
+        //group.MapPut("", HandleUpdateCategoryAsync);
         return builder;
     }
 
-    private static async Task<IResult> HandleCreateCategoryAsync(ISender sender,
-        [FromForm] CreateCategoryCommand request)
+    private static async Task<IResult> HandleCreateCategoryAsync(ISender sender, IUserContext context, 
+        [FromBody] CreateCategoryCommand request)
     {
         var result = await sender.Send(request);
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
     }
-    private static async Task<IResult> HandleGetAllCategoriesAsync(ISender sender, HttpContext context)
+    private static async Task<IResult> HandleGetAllCategoriesAsync(ISender sender, IUserContext context)
     {
-        var userId = context.Request.Headers["X-User-Id"].ToString();
-        var result = await sender.Send(new GetAllCategoriesQuery(userId));
+        var userRole = context.Role;
+        var userAddedToFavouriteId = context.UserId ?? "";
+        var result = await sender.Send(new GetAllCategoriesQuery(userRole == nameof(RoleType.Patient) ? userAddedToFavouriteId : ""));
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
     }
     
@@ -59,10 +61,10 @@ public static class CategoryEndpoint
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
     }
 
-    private static async Task<IResult> HandleGetTopPostCategoriesAsync(ISender sender, HttpContext context, [AsParameters] GetTopPostCategoriesRequestDto request)
+    private static async Task<IResult> HandleGetTopPostCategoriesAsync(ISender sender, IUserContext context, [AsParameters] GetTopPostCategoriesRequestDto request)
     {
-        var userAddedToFavouriteId = context.Request.Headers["X-User-Id"].ToString();
-        var result = await sender.Send(new GetTopPostCategoriesQuery(userAddedToFavouriteId, request.NumberOfCategories));
+        var userAddedToFavouriteId = context.UserId;
+        var result = await sender.Send(new GetTopPostCategoriesQuery(userAddedToFavouriteId ?? "", request.NumberOfCategories));
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
     }
 

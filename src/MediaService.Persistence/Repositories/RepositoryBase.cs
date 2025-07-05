@@ -66,10 +66,17 @@ public class RepositoryBase<TEntity> : IRepositoryBase<TEntity> where TEntity : 
         await DbSet.ReplaceOneAsync(clientSession, filter, entity, updateOptions, cancellationToken);
     }
     
-    public async Task UpdateFieldsAsync(IClientSessionHandle clientSession, ObjectId id, UpdateDefinition<TEntity> updateDefinition, CancellationToken cancellationToken = default)
+    public async Task UpdateOneAsync(IClientSessionHandle clientSession, ObjectId id, UpdateDefinition<TEntity> updateDefinition, CancellationToken cancellationToken = default)
     {
         var filter = Builders<TEntity>.Filter.Eq("_id", id);
         await DbSet.UpdateOneAsync(clientSession, filter, updateDefinition, cancellationToken: cancellationToken);
+    }
+
+    public async Task UpdateManyAsync(IClientSessionHandle clientSession, Expression<Func<TEntity, bool>> filterExpression, UpdateDefinition<TEntity> updateDefinition,
+        CancellationToken cancellationToken = default)
+    {
+        var filter = Builders<TEntity>.Filter.Where(filterExpression);
+        await DbSet.UpdateManyAsync(clientSession, filter, updateDefinition, cancellationToken: cancellationToken);
     }
 
     public async Task DeleteAsync(IClientSessionHandle clientSession, string id, CancellationToken cancellationToken = default)

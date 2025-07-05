@@ -16,23 +16,23 @@ public static class MediaEndpoint
         var group = builder.MapGroup(BaseUrl).HasApiVersion(1);
         group.DisableAntiforgery();
 
-        group.MapPost("", HandleUploadImagesAsync).WithMetadata(new RequireRolesAttribute("Patient"));
-        group.MapDelete("/many", HandleDeleteImagesAsync);
+        group.MapPost("", HandleUploadFilesAsync).WithMetadata(new RequireRolesAttribute("Patient", "SystemAdmin", "Moderator"));
+        group.MapDelete("", HandleDeleteFilesAsync);
 
         return builder;
     }
-    private static async Task<IResult> HandleUploadImagesAsync(ISender sender, IUserContext context,
+    private static async Task<IResult> HandleUploadFilesAsync(ISender sender, IUserContext context,
         [FromForm] UploadImagesRequestDTO request)
     {
         var userId = context.UserId;
-        var result = await sender.Send(new UploadImagesCommand{Images = request.Images, UploadedBy = userId ?? ""});
+        var result = await sender.Send(new UploadFilesCommand{Images = request.Images, UploadedBy = userId ?? ""});
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
     }
     
-    private static async Task<IResult> HandleDeleteImagesAsync(ISender sender,
+    private static async Task<IResult> HandleDeleteFilesAsync(ISender sender,
         [FromBody] List<string> imageIds)
     {
-        var result = await sender.Send(new DeleteImagesCommand{ImageIds = imageIds});
+        var result = await sender.Send(new DeleteFilesCommand{ImageIds = imageIds});
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
     }
 }

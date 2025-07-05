@@ -27,14 +27,12 @@ public class CloudinaryService : IMediaService
         return result;
     }
 
-    public async Task<UploadResult> UploadImageAsync(IFormFile fileImage)
+    public async Task<UploadResult> UploadFileAsync(IFormFile fileImage, MediaType mediaType)
     {
-        var fileName = fileImage.Name;
-        var isImage = fileImage.ContentType.StartsWith("image");
+        var fileName = fileImage.FileName;
         var fileExtension = Path.GetExtension(fileName); // Get the file extension
         var fileBaseName = Path.GetFileNameWithoutExtension(fileName); // Get filename without extension
-
-        if (isImage)
+        if (mediaType == MediaType.Image)
         {
             var uploadParams = new ImageUploadParams
             {

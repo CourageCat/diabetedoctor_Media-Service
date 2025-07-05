@@ -36,6 +36,23 @@ public class Media : DomainEntity<ObjectId>
             IsDeleted = false
         };
     }
+    
+    public static Media CreateForSeedData(ObjectId id, string publicId, string publicUrl, MediaType type, UserId uploadedBy)
+    {
+        return new Media
+        {
+            Id = id,
+            PublicId = publicId,
+            PublicUrl = publicUrl,
+            Type = type,
+            UploadedBy = uploadedBy,
+            IsUsed = true,
+            ExpiredAt = null,
+            CreatedDate = DateTime.UtcNow,
+            ModifiedDate = DateTime.UtcNow,
+            IsDeleted = false
+        };
+    }
 
     public void Used()
     {

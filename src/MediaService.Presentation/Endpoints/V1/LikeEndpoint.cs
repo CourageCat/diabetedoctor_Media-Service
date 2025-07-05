@@ -18,9 +18,9 @@ public static class LikeEndpoint
         group.MapPost("{postId}", HandleLikePostAsync).WithMetadata(new RequireRolesAttribute("Patient"));
         return builder;
     }
-    private static async Task<IResult> HandleLikePostAsync(ISender sender, HttpContext context, ObjectId postId)
+    private static async Task<IResult> HandleLikePostAsync(ISender sender, IUserContext context, ObjectId postId)
     {
-        var userLikedId = context.Request.Headers["X-User-Id"].ToString();
+        var userLikedId = context.UserId;
         var result = await sender.Send(new LikePostCommand(userLikedId ?? "", postId));
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
     }

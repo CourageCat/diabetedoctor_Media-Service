@@ -2,19 +2,15 @@
 
 public enum MediaMessage
 {
-    [Message("Thêm hình ảnh thành công.", "media_01")]
-    UploadImageSuccessfully,
-    [Message("Thêm nhiều hình ảnh thành công.", "media_02")]
-    UploadImagesSuccessfully,
-    [Message("Xóa hình ảnh thành công.", "media_03")]
-    DeleteImageSuccessfully,
-    [Message("Xóa nhiều hình ảnh thành công.", "media_04")]
-    DeleteImagesSuccessfully,
+    [Message("Thêm tệp tin thành công.", "media_01")]
+    UploadFilesSuccessfully,
+    [Message("Xóa tệp tin thành công.", "media_02")]
+    DeleteFilesSuccessfully,
     
-    [Message("Không tìm thấy hình ảnh!", "media_error_01")]
-    ImageNotFoundException,
-    [Message("Không tìm thấy bất kì hình ảnh!", "media_error_02")]
-    ImagesNotFoundException,
-    [Message("Thêm hình ảnh thất bại!", "media_error_03")]
-    UploadImagesFailedException,
+    [Message("Không tìm thấy tệp tin!", "media_error_01")]
+    FileNotFoundException,
+    [Message("Không tìm thấy bất kì tệp tin!", "media_error_02")]
+    FilesNotFoundException,
+    [Message("Thêm tệp tin thất bại!", "media_error_03")]
+    UploadFilesFailedException,
 }

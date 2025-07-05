@@ -20,18 +20,18 @@ public static class FavouriteCategoryEndpoint
         return builder;
     }
 
-    private static async Task<IResult> HandleUpdateFavouriteCategoryAsync(ISender sender, HttpContext context,
+    private static async Task<IResult> HandleUpdateFavouriteCategoryAsync(ISender sender, IUserContext context,
         [FromBody] List<ObjectId> categoryIds)
     {
-        var userId = context.Request.Headers["X-User-Id"].ToString();
-        var result = await sender.Send(new UpdateFavouriteCategoryCommand(categoryIds, userId));
+        var userId = context.UserId;
+        var result = await sender.Send(new UpdateFavouriteCategoryCommand(categoryIds, userId ?? ""));
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
     }
 
-    private static async Task<IResult> HandleGetAllPostsFromFavouriteCategoryAsync(ISender sender, HttpContext context)
+    private static async Task<IResult> HandleGetAllPostsFromFavouriteCategoryAsync(ISender sender, IUserContext context)
     {
-        var userId = context.Request.Headers["X-User-Id"].ToString();
-        var result = await sender.Send(new GetAllPostsFromFavouriteCategoryQuery(userId));
+        var userId = context.UserId;
+        var result = await sender.Send(new GetAllPostsFromFavouriteCategoryQuery(userId ?? ""));
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
     }
     

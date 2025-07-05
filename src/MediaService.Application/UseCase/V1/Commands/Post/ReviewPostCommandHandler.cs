@@ -46,7 +46,7 @@ public sealed class ReviewPostCommandHandler : ICommandHandler<ReviewPostCommand
             var update = Builders<Domain.Models.Post>.Update
                 .Set(x => x.Status, request.IsApproved ?  PostStatus.Approved : PostStatus.Rejected)
                 .Set(x => x.ReasonRejected, request.ReasonRejected);
-            await _postRepository.UpdateFieldsAsync(_unitOfWork.ClientSession, postFound.Id, update, cancellationToken);
+            await _postRepository.UpdateOneAsync(_unitOfWork.ClientSession, postFound.Id, update, cancellationToken);
             await _unitOfWork.CommitTransactionAsync(cancellationToken);
             // Publish Event
             // var integrationEvent =

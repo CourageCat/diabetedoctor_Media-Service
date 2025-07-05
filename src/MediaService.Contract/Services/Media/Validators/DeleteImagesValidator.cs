@@ -4,7 +4,7 @@ using System.IO;
 
 namespace MediaService.Contract.Services.Media.Validators
 {
-    public class DeleteImagesValidator : AbstractValidator<DeleteImagesCommand>
+    public class DeleteImagesValidator : AbstractValidator<DeleteFilesCommand>
     {
 
         public DeleteImagesValidator()

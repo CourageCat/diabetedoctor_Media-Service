@@ -7,20 +7,20 @@ using MongoDB.Bson;
 
 namespace MediaService.Application.UseCase.V1.Commands.Media;
 
-public sealed class DeleteImagesCommandHandler : ICommandHandler<DeleteImagesCommand, Success>
+public sealed class DeleteFilesCommandHandler : ICommandHandler<DeleteFilesCommand, Success>
 {
     private readonly IMediaService _mediaService;
     private readonly IMediaRepository _mediaRepository;
     private readonly IUnitOfWork _unitOfWork;
 
-    public DeleteImagesCommandHandler(IMediaService mediaService, IMediaRepository mediaRepository, IUnitOfWork unitOfWork)
+    public DeleteFilesCommandHandler(IMediaService mediaService, IMediaRepository mediaRepository, IUnitOfWork unitOfWork)
     {
         _mediaService = mediaService;
         _mediaRepository = mediaRepository;
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<Result<Success>> Handle(DeleteImagesCommand request, CancellationToken cancellationToken)
+    public async Task<Result<Success>> Handle(DeleteFilesCommand request, CancellationToken cancellationToken)
     {
         var imagesFound = (await _mediaRepository.FindListAsync(image => request.ImageIds.Contains(image.Id.ToString()), cancellationToken)).ToList();
         if (imagesFound.Count == 0)
@@ -43,7 +43,7 @@ public sealed class DeleteImagesCommandHandler : ICommandHandler<DeleteImagesCom
             throw;
         }
 
-        return Result.Success(new Success(MediaMessage.DeleteImagesSuccessfully.GetMessage().Message,
-            MediaMessage.DeleteImagesSuccessfully.GetMessage().Code));
+        return Result.Success(new Success(MediaMessage.DeleteFilesSuccessfully.GetMessage().Message,
+            MediaMessage.DeleteFilesSuccessfully.GetMessage().Code));
     }
 }

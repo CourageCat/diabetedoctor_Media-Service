@@ -9,5 +9,4 @@ public record GetAllPostsBySystemRequestDto
     public Status? Status { get; set; }
     public string? ModeratorId { get; set; }
     public string? DoctorId { get; set; }
-    public bool IsAdmin { get; set; }
 }

@@ -16,5 +16,5 @@ public class UserContext : IUserContext
     }
 
     public string? UserId => _httpContextAccessor.HttpContext?.Request.Headers["X-User-Id"].ToString();
-    public string? Role => _httpContextAccessor.HttpContext?.Request.Headers["X-User-Id"].ToString();
+    public string? Role => _httpContextAccessor.HttpContext?.Request.Headers["X-User-Roles"].ToString();
 }

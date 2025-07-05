@@ -19,7 +19,9 @@ public interface IRepositoryBase<TEntity>
     Task UpdateAsync(IClientSessionHandle clientSession, string id, TEntity entity, CancellationToken cancellationToken = default);
     Task UpdateAsync(IClientSessionHandle clientSession, ObjectId id, TEntity entity, CancellationToken cancellationToken = default);
 
-    Task UpdateFieldsAsync(IClientSessionHandle clientSession, ObjectId id, UpdateDefinition<TEntity> updateDefinition,
+    Task UpdateOneAsync(IClientSessionHandle clientSession, ObjectId id, UpdateDefinition<TEntity> updateDefinition,
+        CancellationToken cancellationToken = default);
+    Task UpdateManyAsync(IClientSessionHandle clientSession, Expression<Func<TEntity, bool>> filterExpression, UpdateDefinition<TEntity> updateDefinition,
         CancellationToken cancellationToken = default);
     Task DeleteAsync(IClientSessionHandle clientSession, string id, CancellationToken cancellationToken = default);
     Task DeleteAsync(IClientSessionHandle clientSession, ObjectId id, CancellationToken cancellationToken = default);

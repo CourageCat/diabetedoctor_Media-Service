@@ -23,16 +23,16 @@ public static class BookMarkEndpoint
         group.MapDelete("", HandleRemoveAllPostsFromBookMarkAsync).WithMetadata(new RequireRolesAttribute("Patient"));
         return builder;
     }
-    private static async Task<IResult> HandleUpdateBookMarkAsync(ISender sender, HttpContext context,
+    private static async Task<IResult> HandleUpdateBookMarkAsync(ISender sender, IUserContext context,
         ObjectId postId)
     {
-        var userId = context.Request.Headers["X-User-Id"].ToString();
+        var userId = context.UserId;
         var result = await sender.Send(new UpdateBookMarkCommand(postId, userId ?? ""));
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
     }
-    private static async Task<IResult> HandleRemoveAllPostsFromBookMarkAsync(ISender sender, HttpContext context)
+    private static async Task<IResult> HandleRemoveAllPostsFromBookMarkAsync(ISender sender, IUserContext context)
     {
-        var userId = context.Request.Headers["X-User-Id"].ToString();
+        var userId = context.UserId;
         var result = await sender.Send(new RemoveAllPostsFromBookMarkCommand(userId ?? ""));
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
     }  
