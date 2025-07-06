@@ -96,7 +96,7 @@ public sealed class UpdatePostCommandHandler : ICommandHandler<UpdatePostCommand
             update.Add(Builders<Domain.Models.Post>.Update.Set(x => x.Thumbnail, Image.Of(thumbnailFound.PublicId, thumbnailFound.PublicUrl)));
             imagesUsed.Add(thumbnailFound.Id);
         }
-        if (request.Images != null)
+        if (request.Images != null && request.Images.Count != 0)
         {
             var imagesObjectId = request.Images.Select(ObjectId.Parse).ToList();
             var imagesFound = (await _mediaRepository.FindListAsync(media => imagesObjectId.Contains(media.Id), cancellationToken)).ToList();
@@ -130,7 +130,7 @@ public sealed class UpdatePostCommandHandler : ICommandHandler<UpdatePostCommand
 
         var postCategoriesAdded = new List<PostCategory>();
         // Post Categories
-        if (request.CategoryIds != null)
+        if (request.CategoryIds != null && request.CategoryIds.Count != 0)
         {
             var categoryIds = request.CategoryIds.Select(x => ObjectId.Parse(x));
             var existedCategories =
