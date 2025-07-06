@@ -24,7 +24,7 @@ public static class CategoryEndpoint
         group.DisableAntiforgery();
 
         group.MapPost("", HandleCreateCategoryAsync).WithMetadata(new RequireRolesAttribute("SystemAdmin"));
-        group.MapGet("", HandleGetAllCategoriesAsync).WithMetadata(new RequireRolesAttribute("Patient", "Moderator"));
+        group.MapGet("", HandleGetAllCategoriesAsync).WithMetadata(new RequireRolesAttribute("Patient", "Moderator", "SystemAdmin"));
         group.MapGet("/admin", HandleGetAllCategoriesByAdminAsync).WithMetadata(new RequireRolesAttribute("SystemAdmin"));
         group.MapGet("{id}", HandleGetCategoryByIdAsync).WithMetadata(new RequireRolesAttribute());
         group.MapGet("/top-post", HandleGetTopPostCategoriesAsync).WithMetadata(new RequireRolesAttribute("Patient"));
