@@ -11,4 +11,10 @@ public class KafkaSetting
     public string UserTopic { get; init; } = null!;
     public string UserConnectionName { get; init; } = null!;
     public string UserTopicConsumerGroup { get; init; } = null!;
+    
+    public string PostTopic { get; init; } = null!;
+    
+    public string DeadTopic { get; init; } = null!;
+    
+    public string RetryTopic { get; init; } = null!;
 }

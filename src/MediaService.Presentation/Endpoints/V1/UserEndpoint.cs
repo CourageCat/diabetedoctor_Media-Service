@@ -21,7 +21,7 @@ public static class UserEndpoint
 
     private static async Task<IResult> HandleCreateUserAsync(IEventPublisher  eventPublisher)
     {
-        await eventPublisher.PublishAsync(MediaConstant.DeadTopic, new PostCreatedIntegrationEvent{PostId = "basubesu", Thumbnail = "123", Title = "dasd"}, 1);
+        //await eventPublisher.PublishAsync(MediaConstant.DeadTopic, new PostCreatedIntegrationEvent{PostId = "basubesu", Thumbnail = "123", Title = "dasd"}, 1);
 
         return Results.Ok();
     }

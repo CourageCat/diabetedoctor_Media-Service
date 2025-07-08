@@ -76,7 +76,7 @@ public static class KafkaEventBusExtensions
             var logger = sp.GetRequiredService<ILogger<KafkaSubscriberBase<T>>>();
             var scopeFactory = sp.GetRequiredService<IServiceScopeFactory>();
             var integrationEventFactory = options.IntegrationEventFactory;
-            return new KafkaSubscriberBase<T>(consumer, options, logger, scopeFactory, integrationEventFactory);
+            return new KafkaSubscriberBase<T>(consumer, options, logger, scopeFactory, integrationEventFactory, kafkaSettings);
         });
         return builder;
     }

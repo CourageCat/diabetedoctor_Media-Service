@@ -13,19 +13,22 @@ public class KafkaSubscriberBase<T> : BackgroundService
     private readonly IServiceScopeFactory _serviceScopeFactory;
     private readonly IIntegrationEventFactory _integrationEventFactory;
     private readonly ILogger<KafkaSubscriberBase<T>> _logger;
+    private readonly KafkaSetting _kafkaSetting; 
     
     public KafkaSubscriberBase(
         IConsumer<string, EventEnvelope> consumer,
         ConsumerWorkerOptions options,
         ILogger<KafkaSubscriberBase<T>> logger, 
         IServiceScopeFactory serviceScopeFactory, 
-        IIntegrationEventFactory integrationEventFactory)
+        IIntegrationEventFactory integrationEventFactory, 
+        KafkaSetting kafkaSetting)
     {
         _consumer = consumer;
         _options = options;
         _serviceScopeFactory = serviceScopeFactory;
         _integrationEventFactory = integrationEventFactory;
         _logger = logger;
+        _kafkaSetting = kafkaSetting;
     }
     
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -100,7 +103,7 @@ public class KafkaSubscriberBase<T> : BackgroundService
                     catch (DomainException ex)
                     {
                         var outboxRepo = scope.ServiceProvider.GetRequiredService<IOutboxEventRepository>();
-                        var dlqEvent = OutboxEventExtension.ToOutboxEvent(MediaConstant.DeadTopic, @event);
+                        var dlqEvent = OutboxEventExtension.ToOutboxEvent(_kafkaSetting.DeadTopic, @event);
                         await outboxRepo.SaveAsync(dlqEvent, stoppingToken);
                         _logger.LogWarning("Moved to DLQ: {msg}", ex.Message);
                         return;
@@ -116,12 +119,12 @@ public class KafkaSubscriberBase<T> : BackgroundService
 
                             if (messageValue.RetryCount > _options.MaxRetries)
                             {
-                                var dlqEvent = OutboxEventExtension.ToOutboxEvent(MediaConstant.DeadTopic, @event, messageValue.RetryCount);
+                                var dlqEvent = OutboxEventExtension.ToOutboxEvent(_kafkaSetting.DeadTopic, @event, messageValue.RetryCount);
                                 await outboxRepo.SaveAsync(dlqEvent, stoppingToken);
                                 _logger.LogWarning("Moved to DLQ: {msg}", ex.Message);
                                 return;
                             }
-                            var retryEvent = OutboxEventExtension.ToOutboxEvent(MediaConstant.RetryTopic, @event, messageValue.RetryCount + 1);
+                            var retryEvent = OutboxEventExtension.ToOutboxEvent(_kafkaSetting.RetryTopic, @event, messageValue.RetryCount + 1);
                             await outboxRepo.SaveAsync(retryEvent, stoppingToken);
                             _logger.LogWarning("Moved to Retry topic");
                             return;

@@ -14,12 +14,14 @@ public sealed class ReviewPostCommandHandler : ICommandHandler<ReviewPostCommand
     private readonly IPostRepository _postRepository;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IOutboxEventRepository _outboxEventRepository;
+    private readonly KafkaSetting _kafkaSetting; 
     
-    public ReviewPostCommandHandler(IPostRepository postRepository, IUnitOfWork unitOfWork, IOutboxEventRepository outboxEventRepository)
+    public ReviewPostCommandHandler(IPostRepository postRepository, IUnitOfWork unitOfWork, IOutboxEventRepository outboxEventRepository, IOptions<KafkaSetting> kafkaConfig)
     {
         _postRepository = postRepository;
         _unitOfWork = unitOfWork;
         _outboxEventRepository = outboxEventRepository;
+        _kafkaSetting = kafkaConfig.Value;
     }
     
     public async Task<Result<Success>> Handle(ReviewPostCommand request, CancellationToken cancellationToken)
@@ -50,10 +52,10 @@ public sealed class ReviewPostCommandHandler : ICommandHandler<ReviewPostCommand
             await _unitOfWork.CommitTransactionAsync(cancellationToken);
             // Publish Event
             // var integrationEvent =
-            //     OutboxEventExtension.ToOutboxEvent(MediaConstant.PostTopic,
+            //     OutboxEventExtension.ToOutboxEvent(_kafkaSetting.PostTopic,
             //         MapToPostCreatedIntegrationEvent(postFound));
             // await _outboxEventRepository.CreateAsync(_unitOfWork.ClientSession, integrationEvent, cancellationToken);
-            // await _unitOfWork.CommitTransactionAsync(cancellationToken);
+            await _unitOfWork.CommitTransactionAsync(cancellationToken);
         }
         catch (Exception e)
         {
