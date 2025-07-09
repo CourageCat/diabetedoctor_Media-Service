@@ -2,9 +2,9 @@
 
 public enum RoleType
 {
-    Patient = 0,
-    Doctor = 1,
+    SystemAdmin = 0,
+    Moderator = 1,
     HospitalStaff = 2,
-    SystemAdmin = 3,
-    Moderator = 4,
+    Doctor = 3,
+    Patient = 4,
 }
