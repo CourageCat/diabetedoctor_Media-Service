@@ -19,7 +19,7 @@ public static class SwaggerExtensions
                 Scheme = "Bearer",
                 BearerFormat = "JWT",
                 In = ParameterLocation.Header,
-                Description = "Enter 'Bearer' [space] and then your token in the text input below.\r\n\r\nExample: 'Bearer 12345abcdef'"
+                Description = "Enter your token in the text input below.\r\n\r\nExample: '12345abcdef'"
             });
 
             options.AddSecurityRequirement(new OpenApiSecurityRequirement

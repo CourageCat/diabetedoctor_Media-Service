@@ -1,6 +1,6 @@
 ﻿namespace MediaService.Contract.Common.Filters;
 
-public class QueryPageIndex
+public record QueryPageIndex
 {
     public int? PageIndex { get; set; }
     public int? PageSize { get; set; }

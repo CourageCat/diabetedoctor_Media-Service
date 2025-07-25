@@ -1,6 +1,6 @@
 ﻿namespace MediaService.Contract.Common.Filters;
 
-public class QueryFilter
+public record QueryFilter
 {
     public string? Cursor { get; set; }
     public int? PageSize { get; set; }
