@@ -2,6 +2,7 @@ using MediaService.Application.DependencyInjection.Extensions;
 using MediaService.Domain.Abstractions;
 using MediaService.Infrastructure.Services;
 using MediaService.Persistence.SeedData;
+using MediaService.ServiceDefaults;
 
 var builder = WebApplication.CreateBuilder(args);
 

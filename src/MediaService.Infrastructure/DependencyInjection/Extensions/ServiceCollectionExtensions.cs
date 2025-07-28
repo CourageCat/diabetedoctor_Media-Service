@@ -38,14 +38,14 @@ public static class ServiceCollectionExtensions
         builder.AddKafkaProducer(kafkaSettings);
         builder.AddKafkaEventPublisher();
         
-        // builder.AddKafkaEventConsumer<UserSubscriber>(kafkaSettings, options =>    
-        // {
-        //     options.KafkaGroupId = kafkaSettings.UserTopicConsumerGroup;
-        //     options.Topic = kafkaSettings.UserTopic;
-        //     options.IntegrationEventFactory = IntegrationEventFactory.Instance;
-        //     options.ServiceName = nameof(MediaService);
-        //     options.AcceptEvent = e => e.IsEvent<UserCreatedIntegrationEvent>();
-        // }, kafkaSettings.UserConnectionName );
+        builder.AddKafkaEventConsumer<UserSubscriber>(kafkaSettings, options =>    
+        {
+            options.KafkaGroupId = kafkaSettings.UserTopicConsumerGroup;
+            options.Topic = kafkaSettings.UserTopic;
+            options.IntegrationEventFactory = IntegrationEventFactory.Instance;
+            options.ServiceName = nameof(MediaService);
+            options.AcceptEvent = e => e.IsEvent<UserInfoCreatedProfileIntegrationEvent>();
+        }, kafkaSettings.UserConnectionName );
     }
 
     private static void AddOutboxService(this IHostApplicationBuilder builder)

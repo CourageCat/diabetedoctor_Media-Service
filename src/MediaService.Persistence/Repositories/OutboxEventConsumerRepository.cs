@@ -15,8 +15,8 @@ public class OutboxEventConsumerRepository(IMongoDbContext context) : IOutboxEve
         return await context.OutboxEventConsumers.Find(filter).AnyAsync(cancellationToken); 
     }
 
-    public async Task CreateEventAsync(OutboxEventConsumer eventConsumer, CancellationToken cancellationToken = default)
+    public async Task CreateEventAsync(IClientSessionHandle clientSession, OutboxEventConsumer eventConsumer, CancellationToken cancellationToken = default)
     {
-        await context.OutboxEventConsumers.InsertOneAsync(eventConsumer, cancellationToken: cancellationToken);
+        await context.OutboxEventConsumers.InsertOneAsync(clientSession, eventConsumer, null, cancellationToken: cancellationToken);
     }
 }

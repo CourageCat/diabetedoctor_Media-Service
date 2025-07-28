@@ -26,7 +26,7 @@ public sealed class IdempotenceIntegrationEventHandler<TIntegrationEvent>(
         {
             await decorated.Handle(notification, cancellationToken);
             var eventConsumer = OutboxEventConsumer.Create(notification.EventId.ToString(), consumer);
-            await consumerRepository.CreateEventAsync(eventConsumer, cancellationToken);
+            await consumerRepository.CreateEventAsync(unitOfWork.ClientSession, eventConsumer, cancellationToken);
             await unitOfWork.CommitTransactionAsync(cancellationToken);
         }
         catch (Exception)
