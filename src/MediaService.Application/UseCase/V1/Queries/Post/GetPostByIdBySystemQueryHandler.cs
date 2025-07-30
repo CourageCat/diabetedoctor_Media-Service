@@ -41,7 +41,7 @@ public sealed class GetPostByIdBySystemQueryHandler(IMongoDbContext context, IUn
                 }
             },
             { "status", 1 },
-            { "reason_reject", 1 },
+            { "reason_rejected", 1 },
         };
         var categoryProjection = new BsonDocument()
         {

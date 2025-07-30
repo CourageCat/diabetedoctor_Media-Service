@@ -168,7 +168,6 @@ public sealed class GetAllPostsFromBookMarkQueryHandler(IMongoDbContext context)
                 }
             },
             { "status", 1 },
-            { "reason_reject", 1 },
             { "is_bookmarked", 1 },
             { "is_liked", 1 },
             { "word_count", 1 },

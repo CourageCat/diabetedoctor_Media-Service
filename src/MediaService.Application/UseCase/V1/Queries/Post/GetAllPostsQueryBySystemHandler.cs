@@ -107,7 +107,6 @@ public sealed class GetAllPostsQueryBySystemHandler(IMongoDbContext context, INo
                 }
             },
             { "status", 1 },
-            { "reason_reject", 1 },
         };
         var categoryProjection = new BsonDocument()
         {

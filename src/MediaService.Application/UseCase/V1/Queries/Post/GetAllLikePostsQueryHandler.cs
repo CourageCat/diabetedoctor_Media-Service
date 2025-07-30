@@ -167,7 +167,6 @@ public sealed class GetAllLikePostsQueryHandler(IMongoDbContext context) : IQuer
                 }
             },
             { "status", 1 },
-            { "reason_reject", 1 },
             { "is_bookmarked", 1 },
             { "is_liked", true },
             { "word_count", 1 },
