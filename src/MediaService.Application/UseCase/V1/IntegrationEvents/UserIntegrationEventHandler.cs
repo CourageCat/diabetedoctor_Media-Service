@@ -10,7 +10,7 @@ namespace MediaService.Application.UseCase.V1.IntegrationEvents;
 
 public class UserIntegrationEventHandler
     (ISender sender, ILogger<UserInfoCreatedProfileIntegrationEvent> logger)
-    : IIntegrationEventHandler<UserInfoCreatedProfileIntegrationEvent>, IIntegrationEventHandler<UserChangedAvatarIntegrationEvent>
+    : IIntegrationEventHandler<UserInfoCreatedProfileIntegrationEvent>, IIntegrationEventHandler<UserInfoUpdatedProfileIntegrationEvent>
 {
     public async Task Handle(UserInfoCreatedProfileIntegrationEvent @event, CancellationToken cancellationToken)
     {
@@ -28,8 +28,11 @@ public class UserIntegrationEventHandler
         }
     }
 
-    public async Task Handle(UserChangedAvatarIntegrationEvent notification, CancellationToken cancellationToken)
+    public async Task Handle(UserInfoUpdatedProfileIntegrationEvent notification, CancellationToken cancellationToken)
     {
-        await sender.Send(new ChangeAvatarCommand(notification.UserId, notification.Avatar), cancellationToken);
+        var fullName = notification.FullName is not null ? string.Join(" ",
+            new[] { notification.FullName.FirstName, notification.FullName.MiddleName, notification.FullName.LastName }
+                .Where(x => !string.IsNullOrWhiteSpace(x))) : null;
+        await sender.Send(new UpdateUserCommand(notification.UserId, fullName, notification.Avatar), cancellationToken);
     }
 }

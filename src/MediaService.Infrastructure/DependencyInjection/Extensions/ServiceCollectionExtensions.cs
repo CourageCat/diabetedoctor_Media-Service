@@ -44,7 +44,7 @@ public static class ServiceCollectionExtensions
         //     options.Topic = kafkaSettings.UserTopic;
         //     options.IntegrationEventFactory = IntegrationEventFactory.Instance;
         //     options.ServiceName = nameof(MediaService);
-        //     options.AcceptEvent = e => e.IsEvent<UserInfoCreatedProfileIntegrationEvent>() || e.IsEvent<UserChangedAvatarIntegrationEvent>();
+        //     options.AcceptEvent = e => e.IsEvent<UserInfoCreatedProfileIntegrationEvent>() || e.IsEvent<UserInfoUpdatedProfileIntegrationEvent>();
         // }, kafkaSettings.UserConnectionName );
     }
 
