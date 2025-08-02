@@ -54,7 +54,6 @@ public sealed class GetPostByIdQueryHandler(IMongoDbContext context, IPostReposi
                 }
             },
             { "status", 1 },
-            { "reason_rejected", 1 },
             { "is_bookmarked", 1 },
             { "is_liked", 1 },
             { "word_count", 1 }

@@ -33,8 +33,8 @@ public record PostResponse
     public List<CategoryDto> Categories { get; init; }
     [BsonElement("status")]
     public Status Status { get; init; }
-    [BsonElement("reason_reject")]
-    public string? ReasonReject { get; init; }
+    [BsonElement("reason_rejected")]
+    public string? ReasonRejected { get; init; }
 
     [BsonElement("moderator")] 
     public UserDto Moderator { get; init; } = default!;
