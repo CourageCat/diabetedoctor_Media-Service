@@ -29,13 +29,13 @@ public static class PostEndpoint
         group.MapPut("{id}", HandleUpdatePostAsync).WithMetadata(new RequireRolesAttribute("Moderator"));
         group.MapPut("/review/{id}", HandleReviewPostAsync).WithMetadata(new RequireRolesAttribute("SystemAdmin"));
         group.MapDelete("{id}", HandleDeletePostAsync).WithMetadata(new RequireRolesAttribute("Moderator"));
-        group.MapGet("", HandleGetAllPostsAsync).WithMetadata(new RequireRolesAttribute("Patient"));
+        group.MapGet("", HandleGetAllPostsAsync).WithMetadata(new RequireRolesAttribute("Patient", "Doctor"));
         group.MapGet("/system", HandleGetAllPostsBySystemAsync).WithMetadata(new RequireRolesAttribute("Moderator", "SystemAdmin"));
-        group.MapGet("{id}", HandleGetPostByIdAsync).WithMetadata(new RequireRolesAttribute("Patient"));
+        group.MapGet("{id}", HandleGetPostByIdAsync).WithMetadata(new RequireRolesAttribute("Patient", "Doctor"));
         group.MapGet("/system/{id}", HandleGetPostByIdBySystemAsync).WithMetadata(new RequireRolesAttribute("Moderator", "SystemAdmin"));
-        group.MapGet("/top-view", HandleGetTopViewPostsAsync).WithMetadata(new RequireRolesAttribute("Patient"));
-        group.MapGet("/like", HandleGetAllLikePostsAsync).WithMetadata(new RequireRolesAttribute("Patient"));
-        group.MapGet("/bookmark", HandleGetAllPostsFromBookMarkAsync).WithMetadata(new RequireRolesAttribute("Patient"));
+        group.MapGet("/top-view", HandleGetTopViewPostsAsync).WithMetadata(new RequireRolesAttribute("Patient", "Doctor"));
+        group.MapGet("/like", HandleGetAllLikePostsAsync).WithMetadata(new RequireRolesAttribute("Patient", "Doctor"));
+        group.MapGet("/bookmark", HandleGetAllPostsFromBookMarkAsync).WithMetadata(new RequireRolesAttribute("Patient", "Doctor"));
 
         return builder;
     }
