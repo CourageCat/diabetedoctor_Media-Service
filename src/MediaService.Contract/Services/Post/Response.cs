@@ -35,7 +35,8 @@ public record PostResponse
     public Status Status { get; init; }
     [BsonElement("reason_rejected")]
     public string? ReasonRejected { get; init; }
-
+    [BsonElement("last_reviewed_at")]
+    public DateTime? LastReviewedAt { get; init; }
     [BsonElement("moderator")] 
     public UserDto Moderator { get; init; } = default!;
     [BsonElement("doctor")] 

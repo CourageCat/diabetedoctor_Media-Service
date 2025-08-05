@@ -107,6 +107,7 @@ public sealed class GetAllPostsQueryBySystemHandler(IMongoDbContext context, INo
                 }
             },
             { "status", 1 },
+            { "last_reviewed_at", 1}
         };
         var categoryProjection = new BsonDocument()
         {

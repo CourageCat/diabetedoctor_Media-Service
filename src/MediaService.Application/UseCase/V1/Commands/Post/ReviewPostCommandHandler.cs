@@ -46,8 +46,9 @@ public sealed class ReviewPostCommandHandler : ICommandHandler<ReviewPostCommand
         try
         {
             var update = Builders<Domain.Models.Post>.Update
-                .Set(x => x.Status, request.IsApproved ?  PostStatus.Approved : PostStatus.Rejected)
-                .Set(x => x.ReasonRejected, request.ReasonRejected);
+                .Set(x => x.Status, request.IsApproved ? PostStatus.Approved : PostStatus.Rejected)
+                .Set(x => x.ReasonRejected, request.IsApproved ? null : request.ReasonRejected)
+                .Set(x => x.LastReviewedAt, DateTime.UtcNow);
             await _postRepository.UpdateOneAsync(_unitOfWork.ClientSession, postFound.Id, update, cancellationToken);
             await _unitOfWork.CommitTransactionAsync(cancellationToken);
             // Publish Event
@@ -55,7 +56,6 @@ public sealed class ReviewPostCommandHandler : ICommandHandler<ReviewPostCommand
             //     OutboxEventExtension.ToOutboxEvent(_kafkaSetting.PostTopic,
             //         MapToPostCreatedIntegrationEvent(postFound));
             // await _outboxEventRepository.CreateAsync(_unitOfWork.ClientSession, integrationEvent, cancellationToken);
-            await _unitOfWork.CommitTransactionAsync(cancellationToken);
         }
         catch (Exception e)
         {

@@ -23,6 +23,8 @@ public class Post : DomainEntity<ObjectId>
     public int Like { get; private set; }
     [BsonElement("status")]
     public PostStatus Status { get; private set; }
+    [BsonElement("last_reviewed_at")]
+    public DateTime? LastReviewedAt { get; private set; }
     [BsonElement("reason_rejected")]
     public string? ReasonRejected { get; private set; }
     [BsonElement("thumbnail")]
@@ -46,6 +48,28 @@ public class Post : DomainEntity<ObjectId>
             View = 0,
             Like = 0,
             Status = status,
+            Thumbnail = thumbnail,
+            Images = images,
+            ModeratorId = moderatorId,
+            DoctorId = doctorId,
+            CreatedDate = DateTime.UtcNow,
+            ModifiedDate = DateTime.UtcNow,
+            IsDeleted = false,
+        };       
+    }
+    public static Post CreateForSeedData(ObjectId id, string title, string titleNormalize, string content, string contentHtml, Image thumbnail, List<ObjectId> images, UserId moderatorId, UserId doctorId)
+    {
+        return new Post
+        {
+            Id = id,
+            Title = title,
+            TitleNormalize = titleNormalize,
+            Content = content,
+            ContentHtml = contentHtml,
+            View = 0,
+            Like = 0,
+            Status = PostStatus.Approved,
+            LastReviewedAt = DateTime.UtcNow,
             Thumbnail = thumbnail,
             Images = images,
             ModeratorId = moderatorId,
@@ -85,5 +109,6 @@ public class Post : DomainEntity<ObjectId>
         {
             ReasonRejected = reasonRejected;
         }
+        LastReviewedAt = DateTime.UtcNow;
     }
 }
