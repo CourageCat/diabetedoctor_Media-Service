@@ -22,7 +22,7 @@ public class UserIntegrationEventHandler
         if (@event.Role == (int)RoleType.Doctor)
         {
             var fullName = string.Join(" ",
-                new[] { @event.FullName.FirstName, @event.FullName.MiddleName, @event.FullName.LastName }
+                new[] { @event.FullName.LastName, @event.FullName.MiddleName, @event.FullName.FirstName }
                     .Where(x => !string.IsNullOrWhiteSpace(x)));
             await sender.Send(new CreateUserCommand(@event.UserId, fullName, @event.Avatar), cancellationToken);
         }
@@ -31,7 +31,7 @@ public class UserIntegrationEventHandler
     public async Task Handle(UserInfoUpdatedProfileIntegrationEvent notification, CancellationToken cancellationToken)
     {
         var fullName = notification.FullName is not null ? string.Join(" ",
-            new[] { notification.FullName.FirstName, notification.FullName.MiddleName, notification.FullName.LastName }
+            new[] { notification.FullName.LastName, notification.FullName.MiddleName, notification.FullName.FirstName }
                 .Where(x => !string.IsNullOrWhiteSpace(x))) : null;
         await sender.Send(new UpdateUserCommand(notification.UserId, fullName, notification.Avatar), cancellationToken);
     }
