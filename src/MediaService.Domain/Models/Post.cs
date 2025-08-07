@@ -23,8 +23,6 @@ public class Post : DomainEntity<ObjectId>
     public int Like { get; private set; }
     [BsonElement("status")]
     public PostStatus Status { get; private set; }
-    [BsonElement("last_reviewed_at")]
-    public DateTime? LastReviewedAt { get; private set; }
     [BsonElement("reason_rejected")]
     public string? ReasonRejected { get; private set; }
     [BsonElement("thumbnail")]
@@ -69,7 +67,6 @@ public class Post : DomainEntity<ObjectId>
             View = 0,
             Like = 0,
             Status = PostStatus.Approved,
-            LastReviewedAt = DateTime.UtcNow,
             Thumbnail = thumbnail,
             Images = images,
             ModeratorId = moderatorId,
@@ -109,6 +106,5 @@ public class Post : DomainEntity<ObjectId>
         {
             ReasonRejected = reasonRejected;
         }
-        LastReviewedAt = DateTime.UtcNow;
     }
 }

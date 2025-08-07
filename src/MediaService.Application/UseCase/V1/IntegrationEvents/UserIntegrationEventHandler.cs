@@ -19,7 +19,7 @@ public class UserIntegrationEventHandler
             return;
         }
 
-        if (@event.Role == (int)RoleType.Doctor)
+        if (@event.Role == (int)RoleType.Doctor || @event.Role == (int)RoleType.Moderator)
         {
             var fullName = string.Join(" ",
                 new[] { @event.FullName.LastName, @event.FullName.MiddleName, @event.FullName.FirstName }

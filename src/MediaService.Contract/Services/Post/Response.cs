@@ -25,6 +25,8 @@ public record PostResponse
     public string Thumbnail { get; init; } = default!;
     [BsonElement("created_date")]
     public DateTime CreatedDate { get; init; }
+    [BsonElement("modified_date")]
+    public DateTime? ModifiedDate { get; init; }
     [BsonElement("view")]
     public int View { get; init; }
     [BsonElement("like")]
@@ -35,8 +37,6 @@ public record PostResponse
     public Status Status { get; init; }
     [BsonElement("reason_rejected")]
     public string? ReasonRejected { get; init; }
-    [BsonElement("last_reviewed_at")]
-    public DateTime? LastReviewedAt { get; init; }
     [BsonElement("moderator")] 
     public UserDto Moderator { get; init; } = default!;
     [BsonElement("doctor")] 

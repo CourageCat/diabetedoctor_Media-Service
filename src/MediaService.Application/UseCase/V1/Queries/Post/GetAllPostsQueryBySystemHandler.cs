@@ -21,18 +21,17 @@ public sealed class GetAllPostsQueryBySystemHandler(IMongoDbContext context, INo
     {
         var filter = request.FilterParams;
         var filterExpression = GetExpressionFilter(filter);
-        var countResult = await context.Posts.Aggregate()
-            .Match(filterExpression)
-            .AppendStage<BsonDocument>(new BsonDocument("$count", "total"))
-            .FirstOrDefaultAsync(cancellationToken);
-        var totalCount = countResult?["total"].AsInt32 ?? 0;
+
+        var lookupPipeline = GetLookupPipeline();
+
+        var totalCount = await CountPosts(filterExpression, filter, lookupPipeline, cancellationToken);
         if (totalCount == 0)
         {
             // Return empty List<PostResponse>
             return Result.Success(new Success<PagedResult<PostResponse>>(PostMessage.GetAllPostsSuccessfully.GetMessage().Code, PostMessage.GetAllPostsSuccessfully.GetMessage().Message, new PagedResult<PostResponse>(new List<PostResponse>(), request.PageIndex, request.PageSize, 0, 0)));
         }
         var totalPages = Math.Ceiling(totalCount / (double)request.PageSize);
-        var postsFound = await GetPostsAsync(filterExpression, filter.UserId, filter.CategoryIds, request.SortType, request.IsSortAsc, request.PageIndex, request.PageSize, cancellationToken);
+        var postsFound = await GetPostsAsync(filterExpression, lookupPipeline, filter.CategoryIds, request.SortType, request.IsSortAsc, request.PageIndex, request.PageSize, cancellationToken);
         var result = PagedResult<PostResponse>.Create(postsFound.ToList(), request.PageIndex, request.PageSize, totalCount, totalPages);
         return Result.Success(new Success<PagedResult<PostResponse>>(
             PostMessage.GetAllPostsSuccessfully.GetMessage().Code,
@@ -73,20 +72,21 @@ public sealed class GetAllPostsQueryBySystemHandler(IMongoDbContext context, INo
             };
             filters.Add(builder.Eq(x => x.Status, statusFilter));
         }
+        
         var builderSearches = searches.Count != 0 ? builder.Or(searches) : builder.Empty;
         var builderFilters = builder.And(filters);
         return builder.And(builderSearches, builderFilters);
     }
 
-    private async Task<List<PostResponse>> GetPostsAsync(FilterDefinition<Domain.Models.Post> filterExpression, string? userId, ObjectId[]? categoryIds, string sortType, bool isSortAsc, int pageIndex, int pageSize, CancellationToken cancellationToken)
+    private async Task<List<PostResponse>> GetPostsAsync(FilterDefinition<Domain.Models.Post> filterExpression, PipelineDefinition<PostCategory, Domain.Models.Category>? lookupPipeline, ObjectId[]? categoryIds, string sortType, bool isSortAsc, int pageIndex, int pageSize, CancellationToken cancellationToken)
     {
-
         var postProjection = new BsonDocument()
         {
             { "_id", 1 },
             { "title", 1 },
             { "thumbnail", "$thumbnail.public_url" },
             { "created_date", 1 },
+            { "modified_date", 1},
             { "view", 1 },
             { "like", 1 },
             { "categories", 1 },
@@ -107,7 +107,6 @@ public sealed class GetAllPostsQueryBySystemHandler(IMongoDbContext context, INo
                 }
             },
             { "status", 1 },
-            { "last_reviewed_at", 1}
         };
         var categoryProjection = new BsonDocument()
         {
@@ -123,21 +122,6 @@ public sealed class GetAllPostsQueryBySystemHandler(IMongoDbContext context, INo
         pageSize = pageSize <= 0 ? 10 : pageSize;
         var skip = (pageIndex - 1) * pageSize;
         
-        var lookupPipeline = new EmptyPipelineDefinition<Domain.Models.PostCategory>()
-            .Match(new BsonDocument
-                { { "$expr", new BsonDocument("$eq", new BsonArray { "$post_id", "$$postId" }) } })
-            .Sort(Builders<Domain.Models.PostCategory>.Sort.Descending(postCategory => postCategory.Id))
-            .Lookup<Domain.Models.PostCategory, Domain.Models.PostCategory, Domain.Models.Category, PostCategoryDto>(
-                foreignCollection: context.Categories,
-                localField: postCategory => postCategory.CategoryId,
-                foreignField: category => category.Id,
-                @as: postCategoryDto => postCategoryDto.Category)
-            .Unwind(postCategory => postCategory.Category, new AggregateUnwindOptions<BsonDocument>
-            {
-                PreserveNullAndEmptyArrays = true
-            })
-            .Project(categoryProjection)
-            .As<Domain.Models.PostCategory, BsonDocument, Domain.Models.Category>();
         var documents = await context.Posts.Aggregate()
             // Join
             .Lookup<Domain.Models.PostCategory, Domain.Models.Category, IEnumerable<Domain.Models.Category>, PostResponse>(
@@ -167,7 +151,7 @@ public sealed class GetAllPostsQueryBySystemHandler(IMongoDbContext context, INo
                 PreserveNullAndEmptyArrays = true
             }) 
             // Filter by CategoryId
-            .AppendStage<BsonDocument>(categoryIds != null && categoryIds.Any()
+            .AppendStage<BsonDocument>(categoryIds != null && categoryIds.Length != 0
             ? new BsonDocument("$match", new BsonDocument
             {
                 { "categories._id", new BsonDocument("$in", new BsonArray(categoryIds)) }
@@ -185,5 +169,45 @@ public sealed class GetAllPostsQueryBySystemHandler(IMongoDbContext context, INo
             .As<PostResponse>()
             .ToListAsync(cancellationToken);
         return documents;
+    }
+
+    private PipelineDefinition<PostCategory, Domain.Models.Category>? GetLookupPipeline()
+    {
+        return new EmptyPipelineDefinition<Domain.Models.PostCategory>()
+            .Match(new BsonDocument
+                { { "$expr", new BsonDocument("$eq", new BsonArray { "$post_id", "$$postId" }) } })
+            .Sort(Builders<Domain.Models.PostCategory>.Sort.Descending(postCategory => postCategory.Id))
+            .Lookup<Domain.Models.PostCategory, Domain.Models.PostCategory, Domain.Models.Category, PostCategoryDto>(
+                foreignCollection: context.Categories,
+                localField: postCategory => postCategory.CategoryId,
+                foreignField: category => category.Id,
+                @as: postCategoryDto => postCategoryDto.Category)
+            .Unwind(postCategory => postCategory.Category, new AggregateUnwindOptions<BsonDocument>
+            {
+                PreserveNullAndEmptyArrays = true
+            })
+            .As<Domain.Models.PostCategory, BsonDocument, Domain.Models.Category>();
+    }
+
+    private async Task<int> CountPosts(FilterDefinition<Domain.Models.Post> filterExpression, PostFilter filter, 
+        PipelineDefinition<PostCategory, Domain.Models.Category>? lookupPipeline, CancellationToken cancellationToken)
+    {
+        var countResult = await context.Posts.Aggregate()
+            .Match(filterExpression)
+            .Lookup<Domain.Models.PostCategory, Domain.Models.Category, IEnumerable<Domain.Models.Category>, PostResponse>(
+                foreignCollection: context.PostCategories,
+                let: new BsonDocument("postId", "$_id"),
+                lookupPipeline: lookupPipeline,
+                @as: "categories"
+            )
+            .AppendStage<BsonDocument>(filter.CategoryIds != null && filter.CategoryIds.Length != 0
+                ? new BsonDocument("$match", new BsonDocument
+                {
+                    { "categories._id", new BsonDocument("$in", new BsonArray(filter.CategoryIds)) }
+                })
+                : new BsonDocument("$match", new BsonDocument()))
+            .AppendStage<BsonDocument>(new BsonDocument("$count", "total"))
+            .FirstOrDefaultAsync(cancellationToken);
+        return countResult?["total"].AsInt32 ?? 0; 
     }
 }

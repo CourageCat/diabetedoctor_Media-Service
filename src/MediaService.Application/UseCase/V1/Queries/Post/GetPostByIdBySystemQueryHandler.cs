@@ -21,6 +21,7 @@ public sealed class GetPostByIdBySystemQueryHandler(IMongoDbContext context, IUn
             { "content_html", 1 },
             { "thumbnail", "$thumbnail.public_url" },
             { "created_date", 1 },
+            { "modified_date", 1},
             { "view", 1 },
             { "like", 1 },
             { "categories", 1 },
