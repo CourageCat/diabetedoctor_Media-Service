@@ -7,4 +7,5 @@ public enum RoleType
     HospitalStaff = 2,
     Doctor = 3,
     Patient = 4,
+    HospitalAdmin = 5
 }

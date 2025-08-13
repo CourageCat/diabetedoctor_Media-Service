@@ -108,12 +108,6 @@ public sealed class GetAllPostsQueryBySystemHandler(IMongoDbContext context, INo
             },
             { "status", 1 },
         };
-        var categoryProjection = new BsonDocument()
-        {
-            { "_id", "$category._id" },
-            { "name", "$category.name" },
-            { "image_url", "$category.image.public_url" }
-        };
         // Sorting stage
         var sortDefinition = isSortAsc ? Builders<Domain.Models.Post>.Sort.Ascending(new StringFieldDefinition<Domain.Models.Post>(sortType)).Ascending(post => post.Id) : Builders<Domain.Models.Post>.Sort.Descending(new StringFieldDefinition<Domain.Models.Post>(sortType)).Descending(post => post.Id);
         
@@ -123,7 +117,7 @@ public sealed class GetAllPostsQueryBySystemHandler(IMongoDbContext context, INo
         var skip = (pageIndex - 1) * pageSize;
         
         var documents = await context.Posts.Aggregate()
-            // Join
+            //Join
             .Lookup<Domain.Models.PostCategory, Domain.Models.Category, IEnumerable<Domain.Models.Category>, PostResponse>(
                 foreignCollection: context.PostCategories,
                 let: new BsonDocument("postId", "$_id"),
@@ -173,6 +167,12 @@ public sealed class GetAllPostsQueryBySystemHandler(IMongoDbContext context, INo
 
     private PipelineDefinition<PostCategory, Domain.Models.Category>? GetLookupPipeline()
     {
+        var categoryProjection = new BsonDocument()
+        {
+            { "_id", "$category._id" },
+            { "name", "$category.name" },
+            { "image_url", "$category.image.public_url" }
+        };
         return new EmptyPipelineDefinition<Domain.Models.PostCategory>()
             .Match(new BsonDocument
                 { { "$expr", new BsonDocument("$eq", new BsonArray { "$post_id", "$$postId" }) } })
@@ -186,6 +186,7 @@ public sealed class GetAllPostsQueryBySystemHandler(IMongoDbContext context, INo
             {
                 PreserveNullAndEmptyArrays = true
             })
+            .Project(categoryProjection)
             .As<Domain.Models.PostCategory, BsonDocument, Domain.Models.Category>();
     }
 
