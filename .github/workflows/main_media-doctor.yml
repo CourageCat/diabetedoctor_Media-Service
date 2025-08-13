@@ -4,9 +4,6 @@
 name: Build and deploy ASP.Net Core app to Azure Web App - media-doctor
 
 on:
-  push:
-    branches:
-      - main
   workflow_dispatch:
 
 jobs:
@@ -52,4 +49,5 @@ jobs:
           app-name: 'media-doctor'
           slot-name: 'Production'
           package: .
+
           publish-profile: ${{ secrets.AZUREAPPSERVICE_PUBLISHPROFILE_A1CC01AE09294C4D8F31B0F598D233E8 }}
