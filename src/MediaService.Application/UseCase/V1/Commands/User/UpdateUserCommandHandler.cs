@@ -1,8 +1,10 @@
 ﻿using System.Drawing;
+using MapsterMapper;
 using MediaService.Contract.Services.User;
 using MediaService.Domain.Abstractions.Repositories;
 using MongoDB.Driver;
 using Image = MediaService.Domain.ValueObjects.Image;
+using Mapper = MediaService.Application.Mapping.Mapper;
 
 namespace MediaService.Application.UseCase.V1.Commands.User;
 
@@ -28,7 +30,8 @@ public sealed class UpdateUserCommandHandler  : ICommandHandler<UpdateUserComman
 
         if (command.FullName is not null)
         {
-            update.Add(Builders<Domain.Models.User>.Update.Set(x => x.FullName, command.FullName));
+            var fullname = Mapper.MapFullName(command.FullName);
+            update.Add(Builders<Domain.Models.User>.Update.Set(x => x.FullName, fullname.ToString()));
         }
         if (!string.IsNullOrEmpty(command.Avatar))
         {

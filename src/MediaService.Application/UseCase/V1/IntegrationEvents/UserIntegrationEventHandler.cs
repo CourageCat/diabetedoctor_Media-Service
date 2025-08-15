@@ -8,31 +8,27 @@ using Microsoft.Extensions.Logging;
 
 namespace MediaService.Application.UseCase.V1.IntegrationEvents;
 
-public class UserIntegrationEventHandler
-    (ISender sender, ILogger<UserInfoCreatedProfileIntegrationEvent> logger)
-    : IIntegrationEventHandler<UserInfoCreatedProfileIntegrationEvent>, IIntegrationEventHandler<UserInfoUpdatedProfileIntegrationEvent>
+public class UserIntegrationEventHandler(ISender sender, ILogger<UserInfoCreatedProfileIntegrationEvent> logger)
+    : IIntegrationEventHandler<UserInfoCreatedProfileIntegrationEvent>,
+        IIntegrationEventHandler<UserInfoUpdatedProfileIntegrationEvent>
 {
-    public async Task Handle(UserInfoCreatedProfileIntegrationEvent @event, CancellationToken cancellationToken)
+    public async Task Handle(UserInfoCreatedProfileIntegrationEvent notification, CancellationToken cancellationToken)
     {
-        if (string.IsNullOrEmpty(@event.UserId)){
+        if (string.IsNullOrEmpty(notification.UserId))
+        {
             logger.LogWarning("Skipping because User Id is missing!");
             return;
         }
-
-        if (@event.Role == (int)RoleType.Doctor || @event.Role == (int)RoleType.Moderator)
-        {
-            var fullName = string.Join(" ",
-                new[] { @event.FullName.LastName, @event.FullName.MiddleName, @event.FullName.FirstName }
-                    .Where(x => !string.IsNullOrWhiteSpace(x)));
-            await sender.Send(new CreateUserCommand(@event.UserId, fullName, @event.Avatar), cancellationToken);
-        }
+        await sender.Send(new CreateUserCommand(notification.UserId, notification.FullName, notification.Avatar, notification.Role), cancellationToken);
     }
 
     public async Task Handle(UserInfoUpdatedProfileIntegrationEvent notification, CancellationToken cancellationToken)
     {
-        var fullName = notification.FullName is not null ? string.Join(" ",
-            new[] { notification.FullName.LastName, notification.FullName.MiddleName, notification.FullName.FirstName }
-                .Where(x => !string.IsNullOrWhiteSpace(x))) : null;
-        await sender.Send(new UpdateUserCommand(notification.UserId, fullName, notification.Avatar), cancellationToken);
+        if (string.IsNullOrEmpty(notification.UserId))
+        {
+            logger.LogWarning("Skipping because User Id is missing!");
+            return;
+        }
+        await sender.Send(new UpdateUserCommand(notification.UserId, notification.FullName, notification.Avatar), cancellationToken);
     }
 }

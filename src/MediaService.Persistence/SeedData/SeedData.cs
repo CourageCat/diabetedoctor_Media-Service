@@ -1,4 +1,5 @@
 ﻿using MediaService.Contract.Enumarations.Post;
+using MediaService.Contract.Enumarations.User;
 using MediaService.Contract.Helpers;
 using MediaService.Domain.Abstractions;
 using MediaService.Domain.Enums;
@@ -62,8 +63,8 @@ public class SeedData(IMongoDbContext context)
         {
             var users = new List<User>
             {
-                User.Create(moderatorId, "Quản trị viên", Image.Of("", "https://res.cloudinary.com/dc4eascme/image/upload/v1750172946/diabetesdoctor/professional-service-manager-vector-bicolor-icon-image_1322553-61939_wfhrfn.avif"), UserId.Of(moderatorGuidId)),
-                User.Create(doctorId, "Bác sĩ A", Image.Of("", "https://res.cloudinary.com/dc4eascme/image/upload/v1750172946/diabetesdoctor/vector-illustration-doctor-avatar-photo-doctor-fill-out-questionnaire-banner-set-more-doctor-health-medical-icon_469123-417_nvqosc.avif"), UserId.Of(doctorGuidId))
+                User.Create(moderatorId, "Quản trị viên", Image.Of("Quản trị viên_avatar", "https://res.cloudinary.com/dc4eascme/image/upload/v1750172946/diabetesdoctor/professional-service-manager-vector-bicolor-icon-image_1322553-61939_wfhrfn.avif"), UserId.Of(moderatorGuidId), RoleType.Moderator),
+                User.Create(doctorId, "Bác sĩ A", Image.Of("Bác sĩ A_avatar", "https://res.cloudinary.com/dc4eascme/image/upload/v1750172946/diabetesdoctor/vector-illustration-doctor-avatar-photo-doctor-fill-out-questionnaire-banner-set-more-doctor-health-medical-icon_469123-417_nvqosc.avif"), UserId.Of(doctorGuidId), RoleType.Doctor)
             };
             await context.Users.InsertManyAsync(users);
         }
