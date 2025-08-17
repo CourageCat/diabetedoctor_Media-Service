@@ -2,6 +2,6 @@
 
 public record IntegrationEvent : INotification
 {
-    public Guid EventId { get; private set; } = new UuidV7().Value;
-    public DateTime CreationDate { get; private set; } = DateTime.UtcNow;
+    public Guid EventId { get; set; } = new UuidV7().Value;
+    public DateTime CreationDate { get; set; } = DateTime.UtcNow;
 }
