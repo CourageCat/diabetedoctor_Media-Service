@@ -68,7 +68,7 @@ public static class PostEndpoint
     [AsParameters] QueryFilter paging)
     {
         var userBookMarkedId = context.UserId;
-        var filterParams = new PostFilter(request.SearchContent, request.CategoryIds, Status.Approved, userBookMarkedId, request.ModeratorId, request.DoctorId);
+        var filterParams = new PostFilter(request.SearchContent, request.CategoryIds, Status.Approved, request.TutorialType, userBookMarkedId, request.ModeratorId, request.DoctorId);
         var result = await sender.Send(new GetAllPostsQuery(paging.Cursor, paging.PageSize ?? 10, filterParams, paging.SortType ?? "createdDate", paging.IsSortAsc ?? false));
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
     }
@@ -78,7 +78,7 @@ public static class PostEndpoint
     {
         var userRole = context.Role;
         var userId = context.UserId;
-        var filterParams = new PostFilter(request.SearchContent, request.CategoryIds, request.Status, null, userRole == nameof(RoleType.SystemAdmin) ? request.ModeratorId : userId, request.DoctorId);
+        var filterParams = new PostFilter(request.SearchContent, request.CategoryIds, request.Status, null, null, userRole == nameof(RoleType.SystemAdmin) ? request.ModeratorId : userId, request.DoctorId);
         var result = await sender.Send(new GetAllPostsBySystemQuery(paging.PageIndex ?? 1, paging.PageSize ?? 10, filterParams, paging.SortType ?? "createdDate", paging.IsSortAsc ?? false));
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
     }
@@ -107,7 +107,7 @@ public static class PostEndpoint
     [AsParameters] QueryFilter paging)
     {
         var userId = context.UserId;
-        var filterParams = new PostFilter(request.SearchContent, request.CategoryIds, Status.Approved, userId, request.ModeratorId, request.DoctorId);
+        var filterParams = new PostFilter(request.SearchContent, request.CategoryIds, Status.Approved, null, userId, request.ModeratorId, request.DoctorId);
         var result = await sender.Send(new GetAllLikePostsQuery(paging.Cursor, paging.PageSize ?? 10, filterParams, paging.SortType ?? "createdDate", paging.IsSortAsc ?? false));
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
     }
@@ -116,7 +116,7 @@ public static class PostEndpoint
     [AsParameters] QueryFilter paging)
     {
         var userId = context.UserId;
-        var filterParams = new PostFilter(request.SearchContent, request.CategoryIds, Status.Approved, userId, request.ModeratorId, request.DoctorId);
+        var filterParams = new PostFilter(request.SearchContent, request.CategoryIds, Status.Approved, null, userId, request.ModeratorId, request.DoctorId);
         var result = await sender.Send(new GetAllPostsFromBookMarkQuery(paging.Cursor, paging.PageSize ?? 10, filterParams, paging.SortType ?? "createdDate", paging.IsSortAsc ?? false));
         return result.IsSuccess ? Results.Ok(result.Value) : result.HandlerFailure();
     }

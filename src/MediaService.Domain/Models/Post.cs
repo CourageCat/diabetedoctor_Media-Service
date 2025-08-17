@@ -25,6 +25,8 @@ public class Post : DomainEntity<ObjectId>
     public PostStatus Status { get; private set; }
     [BsonElement("reason_rejected")]
     public string? ReasonRejected { get; private set; }
+    [BsonElement("tutorial_type")]
+    public TutorialType? TutorialType { get; private set; }
     [BsonElement("thumbnail")]
     public Image? Thumbnail { get; private set; } = default!;
     [BsonElement("images")]
@@ -55,7 +57,7 @@ public class Post : DomainEntity<ObjectId>
             IsDeleted = false,
         };       
     }
-    public static Post CreateForSeedData(ObjectId id, string title, string titleNormalize, string content, string contentHtml, Image thumbnail, List<ObjectId> images, UserId moderatorId, UserId doctorId)
+    public static Post CreateForSeedData(ObjectId id, string title, string titleNormalize, string content, string contentHtml, Image thumbnail, List<ObjectId> images, UserId moderatorId, UserId doctorId, TutorialType? tutorialType)
     {
         return new Post
         {
@@ -67,6 +69,7 @@ public class Post : DomainEntity<ObjectId>
             View = 0,
             Like = 0,
             Status = PostStatus.Approved,
+            TutorialType = tutorialType,
             Thumbnail = thumbnail,
             Images = images,
             ModeratorId = moderatorId,

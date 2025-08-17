@@ -130,6 +130,18 @@ public sealed class GetAllPostsQueryHandler(IMongoDbContext context) : IQueryHan
             };
             filters.Add(builder.Eq(x => x.Status, statusFilter));
         }
+        // TutorialType filter
+        if (filter.TutorialType is not null)
+        {
+            var tutorialTypeFilter = filter.TutorialType switch
+            {
+                TutorialEnum.BloodGlucose => TutorialType.BloodGlucose,
+                TutorialEnum.BloodPressure => TutorialType.BloodPressure,
+                TutorialEnum.HbA1c => TutorialType.HbA1c,
+                _ => TutorialType.BloodGlucose
+            };
+            filters.Add(builder.Eq(x => x.TutorialType, tutorialTypeFilter));
+        }
         var builderSearches = searches.Count != 0 ? builder.Or(searches) : builder.Empty;
         var builderFilters = builder.And(filters);
         return builder.And(builderSearches, builderFilters);
