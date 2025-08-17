@@ -26,7 +26,7 @@ public class Post : DomainEntity<ObjectId>
     [BsonElement("reason_rejected")]
     public string? ReasonRejected { get; private set; }
     [BsonElement("thumbnail")]
-    public Image Thumbnail { get; private set; } = default!;
+    public Image? Thumbnail { get; private set; } = default!;
     [BsonElement("images")]
     public List<ObjectId> Images { get; private set; } = default!;
     [BsonElement("moderator_id")]
@@ -89,7 +89,7 @@ public class Post : DomainEntity<ObjectId>
             View = 0,
             Like = 0,
             Status = PostStatus.Drafted,
-            Thumbnail = Image.Of("", ""),
+            Thumbnail = null,
             Images = new List<ObjectId>(),
             ModeratorId = moderatorId,
             DoctorId = UserId.Of(""),
