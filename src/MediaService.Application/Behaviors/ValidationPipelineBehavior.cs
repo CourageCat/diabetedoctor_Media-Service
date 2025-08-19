@@ -27,7 +27,7 @@ public class ValidationPipelineBehavior<TRequest, TResponse> : IPipelineBehavior
             .Where(validationFailure => validationFailure is not null)
             .Select(failure => new Error(
                 failure.PropertyName,
-                failure.ErrorMessage, ErrorType.Failure))
+                failure.ErrorMessage, ErrorType.Validation))
             .Distinct()
             .ToArray();
 
