@@ -16,7 +16,7 @@ namespace MediaService.Presentation.Endpoints.V1;
 public static class CategoryEndpoint
 {
     public const string ApiName = "categories";
-    private const string BaseUrl = $"/api/v{{version:apiVersion}}/{ApiName}";
+    private const string BaseUrl = $"/media-service/api/v{{version:apiVersion}}/{ApiName}";
 
     public static IVersionedEndpointRouteBuilder MapCategoryApiV1(this IVersionedEndpointRouteBuilder builder)
     {

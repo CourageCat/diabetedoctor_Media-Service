@@ -7,7 +7,7 @@ namespace MediaService.Presentation.Endpoints.V1;
 public static class UserEndpoint
 {
     public const string ApiName = "users";
-    private const string BaseUrl = $"/api/v{{version:apiVersion}}/{ApiName}";
+    private const string BaseUrl = $"/media-service/api/v{{version:apiVersion}}/{ApiName}";
 
     public static IVersionedEndpointRouteBuilder MapUserApiV1(this IVersionedEndpointRouteBuilder builder)
     {

@@ -8,7 +8,7 @@ namespace MediaService.Presentation.Endpoints.V1;
 public static class LikeEndpoint
 {
     public const string ApiName = "likes";
-    private const string BaseUrl = $"/api/v{{version:apiVersion}}/{ApiName}";
+    private const string BaseUrl = $"/media-service/api/v{{version:apiVersion}}/{ApiName}";
 
     public static IVersionedEndpointRouteBuilder MapLikeApiV1(this IVersionedEndpointRouteBuilder builder)
     {

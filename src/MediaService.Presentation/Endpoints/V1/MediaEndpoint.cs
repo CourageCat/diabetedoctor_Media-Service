@@ -9,7 +9,7 @@ namespace MediaService.Presentation.Endpoints.V1;
 public static class MediaEndpoint
 {
     public const string ApiName = "media";
-    private const string BaseUrl = $"/api/v{{version:apiVersion}}/{ApiName}";
+    private const string BaseUrl = $"/media-service/api/v{{version:apiVersion}}/{ApiName}";
 
     public static IVersionedEndpointRouteBuilder MapMediaApiV1(this IVersionedEndpointRouteBuilder builder)
     {
