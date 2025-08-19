@@ -34,7 +34,7 @@ public class Post : DomainEntity<ObjectId>
     [BsonElement("moderator_id")]
     public UserId ModeratorId { get; private set; } = default!;
     [BsonElement("doctor_id")]
-    public UserId DoctorId { get; private set; } = default!;
+    public UserId? DoctorId { get; private set; } = default!;
 
     public static Post Create(ObjectId id, string title, string titleNormalize, string content, string contentHtml, PostStatus status, Image thumbnail, List<ObjectId> images, UserId moderatorId, UserId doctorId)
     {
@@ -95,7 +95,7 @@ public class Post : DomainEntity<ObjectId>
             Thumbnail = null,
             Images = new List<ObjectId>(),
             ModeratorId = moderatorId,
-            DoctorId = UserId.Of(""),
+            DoctorId = null,
             CreatedDate = DateTime.UtcNow,
             ModifiedDate = DateTime.UtcNow,
             IsDeleted = false,
