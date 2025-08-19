@@ -59,7 +59,7 @@ public sealed class UpdatePostCommandHandler : ICommandHandler<UpdatePostCommand
             return Result.Failure<Success>(UserErrors.UserNotFoundException);
         }
 
-        if (postFound.ModeratorId.Id == request.ModeratorId)
+        if (postFound.ModeratorId.Id != request.ModeratorId)
         {
             return Result.Failure<Success>(PostErrors.PostIsNotBelongToStaffException);
         }
