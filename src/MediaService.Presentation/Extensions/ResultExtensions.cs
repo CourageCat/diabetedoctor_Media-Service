@@ -14,7 +14,7 @@ public static class ResultExtensions
                     type: GetType(result.Error.ErrorType),
                     extensions: new Dictionary<string, object?>
                     {
-                        { "errors", new[] { validationResult.Errors } }
+                        { "errors",  validationResult.Errors  }
                     }),
             _ =>
                 Results.Problem(
