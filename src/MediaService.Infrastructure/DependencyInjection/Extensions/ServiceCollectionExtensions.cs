@@ -32,8 +32,8 @@ public static class ServiceCollectionExtensions
     private static void AddKafka(this IHostApplicationBuilder builder)
     {
         var kafkaSettings = builder.Configuration
-            .GetSection(KafkaSetting.SectionName)
-            .Get<KafkaSetting>() ?? throw new InvalidOperationException("Kafka config missing");
+            .GetSection(KafkaSettings.SectionName)
+            .Get<KafkaSettings>() ?? throw new InvalidOperationException("Kafka config missing");
         
         builder.AddKafkaProducer(kafkaSettings);
         builder.AddKafkaEventPublisher();

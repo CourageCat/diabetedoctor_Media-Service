@@ -14,14 +14,14 @@ public sealed class ReviewPostCommandHandler : ICommandHandler<ReviewPostCommand
     private readonly IPostRepository _postRepository;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IOutboxEventRepository _outboxEventRepository;
-    private readonly KafkaSetting _kafkaSetting; 
+    private readonly KafkaSettings _kafkaSettings; 
     
-    public ReviewPostCommandHandler(IPostRepository postRepository, IUnitOfWork unitOfWork, IOutboxEventRepository outboxEventRepository, IOptions<KafkaSetting> kafkaConfig)
+    public ReviewPostCommandHandler(IPostRepository postRepository, IUnitOfWork unitOfWork, IOutboxEventRepository outboxEventRepository, IOptions<KafkaSettings> kafkaConfig)
     {
         _postRepository = postRepository;
         _unitOfWork = unitOfWork;
         _outboxEventRepository = outboxEventRepository;
-        _kafkaSetting = kafkaConfig.Value;
+        _kafkaSettings = kafkaConfig.Value;
     }
     
     public async Task<Result<Success>> Handle(ReviewPostCommand request, CancellationToken cancellationToken)

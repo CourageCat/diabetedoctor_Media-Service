@@ -1,8 +1,8 @@
 ﻿namespace MediaService.Contract.Settings;
 
-public class KafkaSetting
+public class KafkaSettings
 {
-    public const string SectionName = "KafkaSetting";
+    public const string SectionName = "KafkaSettings";
     public string BootstrapServer { get; init; } = null!;
     public string SaslUsername { get; init; } = null!;
 

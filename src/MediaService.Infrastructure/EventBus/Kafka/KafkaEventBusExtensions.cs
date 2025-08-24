@@ -6,20 +6,20 @@ namespace MediaService.Infrastructure.EventBus.Kafka;
 
 public static class KafkaEventBusExtensions
 {
-    public static IHostApplicationBuilder AddKafkaProducer(this IHostApplicationBuilder builder, KafkaSetting kafkaSettings, string connectionName = "kafka")
+    public static IHostApplicationBuilder AddKafkaProducer(this IHostApplicationBuilder builder, KafkaSettings kafkaSettingses, string connectionName = "kafka")
     {
         builder.AddKafkaProducer<string, EventEnvelope>(connectionName,
             configureSettings: (settings) =>
             {
-                settings.Config.BootstrapServers = kafkaSettings.BootstrapServer;
+                settings.Config.BootstrapServers = kafkaSettingses.BootstrapServer;
                 settings.Config.Acks = Acks.All;
                 settings.Config.MessageSendMaxRetries = 3;
                 settings.Config.CompressionType = CompressionType.Gzip;
                 settings.Config.MessageTimeoutMs = 10000;
                 settings.Config.RequestTimeoutMs = 10000;
                 settings.Config.RetryBackoffMs = 1000;
-                settings.Config.SaslUsername = kafkaSettings.SaslUsername;
-                settings.Config.SaslPassword = kafkaSettings.SaslPassword;
+                settings.Config.SaslUsername = kafkaSettingses.SaslUsername;
+                settings.Config.SaslPassword = kafkaSettingses.SaslPassword;
                 settings.Config.SecurityProtocol = SecurityProtocol.SaslPlaintext;
                 settings.Config.SaslMechanism = SaslMechanism.Plain;
             },
@@ -37,20 +37,20 @@ public static class KafkaEventBusExtensions
         ));
     }
 
-    private static IHostApplicationBuilder AddKafkaMessageEnvelopConsumer(this IHostApplicationBuilder builder, KafkaSetting kafkaSettings,
+    private static IHostApplicationBuilder AddKafkaMessageEnvelopConsumer(this IHostApplicationBuilder builder, KafkaSettings kafkaSettingses,
         string groupId, string connectionName = "kafka")
     {
         
         builder.AddKafkaConsumer<string, EventEnvelope>(connectionName, configureSettings: (settings) =>
             {
-                settings.Config.BootstrapServers = kafkaSettings.BootstrapServer;
+                settings.Config.BootstrapServers = kafkaSettingses.BootstrapServer;
                 settings.Config.GroupId = groupId;
                 settings.Config.AutoOffsetReset = AutoOffsetReset.Earliest;
                 settings.Config.EnableAutoCommit = false;
                 settings.Config.SaslMechanism = SaslMechanism.Plain;
                 settings.Config.SecurityProtocol = SecurityProtocol.SaslPlaintext;
-                settings.Config.SaslUsername = kafkaSettings.SaslUsername;
-                settings.Config.SaslPassword = kafkaSettings.SaslPassword;
+                settings.Config.SaslUsername = kafkaSettingses.SaslUsername;
+                settings.Config.SaslPassword = kafkaSettingses.SaslPassword;
             },
             configureBuilder: (consumerBuilder) =>
             {
@@ -61,13 +61,13 @@ public static class KafkaEventBusExtensions
         return builder;
     }
 
-    public static IHostApplicationBuilder AddKafkaEventConsumer<T>(this IHostApplicationBuilder builder, KafkaSetting kafkaSettings,
+    public static IHostApplicationBuilder AddKafkaEventConsumer<T>(this IHostApplicationBuilder builder, KafkaSettings kafkaSettingses,
         Action<ConsumerWorkerOptions>? configureOptions = null, string connectionName = "kafka") where T : class
     {
         var options = new ConsumerWorkerOptions();
         configureOptions?.Invoke(options);
 
-        builder.AddKafkaMessageEnvelopConsumer(kafkaSettings, options.KafkaGroupId, connectionName);
+        builder.AddKafkaMessageEnvelopConsumer(kafkaSettingses, options.KafkaGroupId, connectionName);
         // builder.Services.AddSingleton(options);
         // builder.Services.AddSingleton(services => options.IntegrationEventFactory);
         builder.Services.AddHostedService<KafkaSubscriberBase<T>>(sp =>
@@ -76,7 +76,7 @@ public static class KafkaEventBusExtensions
             var logger = sp.GetRequiredService<ILogger<KafkaSubscriberBase<T>>>();
             var scopeFactory = sp.GetRequiredService<IServiceScopeFactory>();
             var integrationEventFactory = options.IntegrationEventFactory;
-            return new KafkaSubscriberBase<T>(consumer, options, logger, scopeFactory, integrationEventFactory, kafkaSettings);
+            return new KafkaSubscriberBase<T>(consumer, options, logger, scopeFactory, integrationEventFactory, kafkaSettingses);
         });
         return builder;
     }
