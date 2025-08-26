@@ -18,53 +18,7 @@ public static class ServiceCollectionExtensions
 
         return services;
     }
-
-    public static IServiceCollection AddAuthenticationAndAuthorization(this IServiceCollection services, IConfiguration configuration)
-    {
-        var authSettings = new AuthSettings();
-        configuration.GetSection(AuthSettings.SectionName).Bind(authSettings);
-
-
-        services.AddAuthentication(options =>
-        {
-            options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
-            options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
-        })
-       .AddJwtBearer(options =>
-       {
-           options.SaveToken = true;
-           options.TokenValidationParameters = new TokenValidationParameters
-           {
-               ValidateIssuer = true,
-               ValidateAudience = true,
-               ValidateLifetime = true,
-               ValidateIssuerSigningKey = true,
-               ValidIssuer = authSettings.Issuer,
-               ValidAudience = authSettings.Audience,
-               IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(authSettings.AccessSecretToken)),
-               ClockSkew = TimeSpan.Zero
-           };
-
-           options.Events = new JwtBearerEvents
-           {
-               OnAuthenticationFailed = context =>
-               {
-                   if (context.Exception.GetType() == typeof(SecurityTokenExpiredException))
-                   {
-                       context.Response.Headers.Add("IS-TOKEN-EXPIRED", "true");
-                   }
-                   return Task.CompletedTask;
-               },
-           };
-       });
-
-        services.AddAuthorization(options =>
-        {
-        });
-
-        return services;
-    }
-
+    
     public static void AddWebService(this IHostApplicationBuilder builder)
     {
         builder.Services.AddConfigurationAppSetting(builder.Configuration);
@@ -72,9 +26,6 @@ public static class ServiceCollectionExtensions
         builder.Services.AddCarter();
 
         builder.Services.AddScoped<ExceptionHandlingMiddleware>();
-        builder.Services.AddAuthenticationAndAuthorization(builder.Configuration);
-        builder.Services.AddAuthentication();
-        builder.Services.AddAuthorization();
         
         builder.Services
             .AddTransient<ExceptionHandlingMiddleware>()
