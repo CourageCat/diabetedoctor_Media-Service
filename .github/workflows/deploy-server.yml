@@ -20,8 +20,8 @@ jobs:
 
       - name: Build and push Docker image
         run: |
-          docker build -t ${{ secrets.DOCKER_USERNAME }}/media-service:lastest .
-          docker push ${{ secrets.DOCKER_USERNAME }}/media-service:lastest
+          docker build -t ${{ secrets.DOCKER_USERNAME }}/media-service:latest .
+          docker push ${{ secrets.DOCKER_USERNAME }}/media-service:latest
 
       - name: Deploy to server
         uses: appleboy/ssh-action@v1.0.3
@@ -30,7 +30,7 @@ jobs:
           username: ${{ secrets.SERVER_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           script: |
-            docker pull ${{ secrets.DOCKER_USERNAME }}/media-service:lastest
+            docker pull ${{ secrets.DOCKER_USERNAME }}/media-service:latest
             docker stop media-service || true
             docker rm media-service || true
-            docker run -d --name media-service -p 32768:8080 --env-file /root/capstone/media-service/.env ${{ secrets.DOCKER_USERNAME }}/media-service:lastest
+            docker run -d --name media-service -p 37413:8080 --env-file /home/media-service/.env ${{ secrets.DOCKER_USERNAME }}/media-service:latest
