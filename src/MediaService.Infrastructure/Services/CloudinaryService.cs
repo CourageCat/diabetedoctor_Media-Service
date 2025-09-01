@@ -8,17 +8,17 @@ namespace MediaService.Infrastructure.Services;
 
 public class CloudinaryService : IMediaService
 {
-    private readonly CloudinarySetting _cloudinarySetting;
+    private readonly CloudinarySettings _cloudinarySettings;
     private readonly Cloudinary _cloudinary;
 
-    public CloudinaryService(IOptions<CloudinarySetting> cloudinaryConfig)
+    public CloudinaryService(IOptions<CloudinarySettings> cloudinaryConfig)
     {
         var account = new Account(cloudinaryConfig.Value.CloudName,
             cloudinaryConfig.Value.ApiKey,
             cloudinaryConfig.Value.ApiSecret);
 
         _cloudinary = new Cloudinary(account);
-        _cloudinarySetting = cloudinaryConfig.Value;
+        _cloudinarySettings = cloudinaryConfig.Value;
     }
 
     public async Task<DelResResult> DeleteFilesAsync(string[] publicIds)
@@ -37,7 +37,7 @@ public class CloudinaryService : IMediaService
             var uploadParams = new ImageUploadParams
             {
                 File = new FileDescription(fileName, fileImage.OpenReadStream()),
-                Folder = _cloudinarySetting.Folder,
+                Folder = _cloudinarySettings.Folder,
                 Overwrite = true,
             };
             return await _cloudinary.UploadAsync(uploadParams);
@@ -48,7 +48,7 @@ public class CloudinaryService : IMediaService
             var uploadParams = new RawUploadParams
             {
                 File = new FileDescription(fileName, fileImage.OpenReadStream()),
-                Folder = _cloudinarySetting.Folder,
+                Folder = _cloudinarySettings.Folder,
                 Overwrite = true,
                 PublicId = safeFileName
             };

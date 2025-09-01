@@ -1,8 +1,8 @@
 ﻿namespace MediaService.Contract.Settings;
 
-public class CloudinarySetting
+public class CloudinarySettings
 {
-    public const string SectionName = "CloudinarySetting";
+    public const string SectionName = "CloudinarySettings";
     public string CloudName { get; set; }
     public string ApiKey { get; set; }
     public string ApiSecret { get; set; }
